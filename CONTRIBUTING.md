@@ -74,7 +74,7 @@ The formats leave out Google's literal text, such as `〒` or the `CH-` prefix, 
 - `VE`: the city, state and postal code on separate lines, as IPOSTEL's sample envelope shows.
 - `ES`: the postal code and city on 1 line, then the province, as in common practice. Correos publishes no layout.
 - `EC`: the regulator's example prints the postal code and city on 1 line.
-- `CA`: `address1` and `address2` on 1 line, which Canada Post accepts with the unit after the street type. 2 spaces between the province and the postal code, as Canada Post asks.
+- `CA`: `address1` and `address2` on 1 line, which Canada Post accepts with the unit after the street type.
 - The city in capitals in `AR`, the countries that reuse its format, `NO` and `SE`. Capitals never harm sorting.
 - A `state` line in `BG`, `HU`, `PY` and `EC`. It prints only when it is set.
 
