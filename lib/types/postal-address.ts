@@ -25,6 +25,7 @@ export default interface PostalAddressInterface {
   setCity(newValue: string): this
   setCompanyName(newValue: string): this
   setCountry(newValue: string): this
+  setDependentLocality(newValue: string): this
   setDo(newValue: string): this
   setDong(newValue: string): this
   setFamilyName(newValue: string): this

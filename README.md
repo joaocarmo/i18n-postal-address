@@ -115,6 +115,7 @@ setCareOf(string)
 setCity(string)
 setCompanyName(string)
 setCountry(string)
+setDependentLocality(string)
 setDo(string)
 setDong(string)
 setFamilyName(string)
@@ -170,6 +171,7 @@ The default type of `CN` prints the name without spaces, and that of `JP` prints
   On by default. Some setters also fill a related attribute:
     setCity() and setSi() set each other
     setAddress1() and setDong() set each other
+    setDependentLocality() and setGu() set each other
     setDo() and setProvince() set each other
     setFamilyName() and setSecondFamilyName() set each other
     setCountry() also sets countryAlpha2, for an English country name: the
@@ -347,7 +349,7 @@ The attributes map to the [HTML autofill tokens][autofill] and to the fields of 
 | `addressNum`                                                  | Part of `address-line1` | Street address (`%A`)      |
 | `state`, `province`, `region`, `prefecture`, `do`, `republic` | `address-level1`        | Administrative area (`%S`) |
 | `city`, `si`                                                  | `address-level2`        | Locality (`%C`)            |
-| `gu`                                                          | `address-level3`        | Dependent locality (`%D`)  |
+| `dependentLocality`, `gu`                                     | `address-level3`        | Dependent locality (`%D`)  |
 | `postalCode`                                                  | `postal-code`           | Postal code (`%Z`)         |
 | `country`                                                     | `country-name`          | None                       |
 | `countryAlpha2`                                               | `country`               | Region code                |

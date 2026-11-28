@@ -10,6 +10,7 @@ const objectInitialState: AddressObject = {
   companyName: '',
   country: '',
   countryAlpha2: '',
+  dependentLocality: '',
   do: '',
   dong: '',
   familyName: '',
