@@ -50,12 +50,16 @@ class PostalAddress implements PostalAddressInterface {
   private propagateToRelatedProperties: boolean = true
 
   public constructor(options: PostalAddressOptions) {
-    const { formats } = options
+    // Country codes in any case, as setFormat() and addFormat() take them.
+    const formats = Object.fromEntries(
+      Object.entries(options.formats).map(([country, format]) => [
+        country.toUpperCase(),
+        format,
+      ]),
+    )
     const formatKeys = Object.keys(formats)
-    // A country code in any case, as setFormat() takes it. An exact key wins.
     const defaultFormat =
-      typeof options.defaultFormat === 'string' &&
-      !formatKeys.includes(options.defaultFormat)
+      typeof options.defaultFormat === 'string'
         ? options.defaultFormat.toUpperCase()
         : options.defaultFormat
 

@@ -116,7 +116,7 @@ describe('Constructor', () => {
     ).toThrow('Default format "42" is not in the provided formats')
   })
 
-  it('should prefer a format key that matches defaultFormat exactly', () => {
+  it('should accept format keys in any case', () => {
     const addr = new PostalAddress({
       formats: { US: formats.US, xx: { default: { array: [['postalCode']] } } },
       defaultFormat: 'xx',
@@ -125,6 +125,9 @@ describe('Constructor', () => {
       .setPostalCode('4049-001')
 
     expect(addr.toArray()).toEqual([['4049-001']])
+    expect(
+      addr.setFormat({ country: 'US' }).setFormat({ country: 'xx' }).toArray(),
+    ).toEqual([['4049-001']])
   })
 
   it('should support the full single-format-then-augment lifecycle', () => {
