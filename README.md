@@ -286,6 +286,7 @@ city
 companyName
 country
 countryAlpha2
+dependentLocality
 do
 dong
 familyName

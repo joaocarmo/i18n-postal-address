@@ -319,6 +319,17 @@ describe('Postal Address', () => {
       ['แขวงพระบรมมหาราชวัง', 'เขตพระนคร'],
       ['กรุงเทพมหานคร', '10200'],
     ])
+    expect(
+      myAddress
+        .setDependentLocality('')
+        .setAddress2('แขวงพระบรมมหาราชวัง')
+        .toArray(),
+    ).toEqual([
+      ['ถนนหน้าพระลาน'],
+      ['แขวงพระบรมมหาราชวัง'],
+      ['เขตพระนคร'],
+      ['กรุงเทพมหานคร', '10200'],
+    ])
   })
 
   it('should print the barangay on the city line (PH)', () => {
@@ -336,6 +347,14 @@ describe('Postal Address', () => {
     expect(myAddress.toArray()).toEqual([
       ['Malacañang Palace, J.P. Laurel Street'],
       ['San Miguel,', 'Manila'],
+      ['1005', 'Metro Manila'],
+    ])
+    expect(
+      myAddress.setDependentLocality('').setAddress2('San Miguel').toArray(),
+    ).toEqual([
+      ['Malacañang Palace, J.P. Laurel Street'],
+      ['San Miguel'],
+      ['Manila'],
       ['1005', 'Metro Manila'],
     ])
   })

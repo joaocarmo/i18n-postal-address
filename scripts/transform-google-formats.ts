@@ -39,7 +39,7 @@ const STATE_TYPE_MAP: Record<string, string> = {
   area: 'region',
 }
 
-// Korea-specific sublocality mapping (overrides generic)
+// Korean formats split the dependent locality into gu and dong. Other countries use dependentLocality.
 const KOREAN_SUBLOCALITY_MAP: Record<string, string> = {
   district: 'gu',
   neighborhood: 'dong',
@@ -66,9 +66,11 @@ function resolveField(token: string, data: GoogleAddressData): string | null {
     case '%Z':
       return 'postalCode'
     case '%D': {
-      const sublocalityType = data.sublocality_name_type ?? 'suburb'
       if (KOREAN_COUNTRIES.has(data.key)) {
-        return KOREAN_SUBLOCALITY_MAP[sublocalityType] ?? 'dependentLocality'
+        return (
+          KOREAN_SUBLOCALITY_MAP[data.sublocality_name_type ?? ''] ??
+          'dependentLocality'
+        )
       }
       return 'dependentLocality'
     }
