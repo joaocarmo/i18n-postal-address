@@ -76,8 +76,9 @@ The formats leave out Google's literal text, such as `〒` or the `CH-` prefix, 
 - `EC`: the regulator's example prints the postal code and city on 1 line.
 - The city in capitals in `AR`, the countries that reuse its format, `NO` and `SE`. Capitals never harm sorting.
 - A `state` line in `BG`, `HU`, `PY` and `EC`. It prints only when it is set.
+- `AR`, `CH` and `ES`: `address1` and `address2` on 1 line, because the floor and flat follow the street and number, such as `Bahnhofstrasse 4a/8` in Swiss Post's example.
 
-Other reports, such as `address1` and `address2` on 1 line in `AR`, `CH` and `ES`, are not reviewed yet.
+Other reports are not reviewed yet.
 
 ## Release
 
