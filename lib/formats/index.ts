@@ -173,7 +173,7 @@ const _ca: AddressFormat = {
     [
       { attribute: 'city', transforms: [capitalize] },
       { attribute: 'province', transforms: [capitalize] },
-      { attribute: 'postalCode', transforms: [capitalize] },
+      { attribute: 'postalCode', transforms: [capitalize], separator: '  ' },
     ],
     [{ attribute: 'country', transforms: [capitalize] }],
   ],
