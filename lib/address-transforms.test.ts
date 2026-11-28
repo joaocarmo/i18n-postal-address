@@ -16,6 +16,10 @@ describe('Address Transforms: addCommaAfter', () => {
   it('should do nothing if empty', () => {
     expect(addCommaAfter('')).toBe('')
   })
+
+  it('should not add a 2nd comma to a value that ends with one', () => {
+    expect(addCommaAfter('114,')).toBe('114,')
+  })
 })
 
 describe('Address Transforms: capitalize', () => {
