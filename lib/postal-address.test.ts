@@ -91,6 +91,42 @@ describe('Constructor', () => {
     ).toThrow('Default format "XX" is not in the provided formats')
   })
 
+  it('should accept a defaultFormat in any case', () => {
+    const porto = (defaultFormat: string) =>
+      new PostalAddress({
+        formats: { US: formats.US, PT: formats.PT },
+        defaultFormat,
+      })
+        .setCity('Porto')
+        .setPostalCode('4049-001')
+        .setState('Porto District')
+        .toArray()
+
+    expect(porto('pt')).toEqual(porto('PT'))
+    expect(porto('pt')).not.toEqual(porto('US'))
+  })
+
+  it('should throw its own error for a defaultFormat that is not a string', () => {
+    expect(
+      () =>
+        new PostalAddress({
+          formats: { US: formats.US, PT: formats.PT },
+          defaultFormat: 42 as unknown as string,
+        }),
+    ).toThrow('Default format "42" is not in the provided formats')
+  })
+
+  it('should prefer a format key that matches defaultFormat exactly', () => {
+    const addr = new PostalAddress({
+      formats: { US: formats.US, xx: { default: { array: [['postalCode']] } } },
+      defaultFormat: 'xx',
+    })
+      .setCity('Porto')
+      .setPostalCode('4049-001')
+
+    expect(addr.toArray()).toEqual([['4049-001']])
+  })
+
   it('should support the full single-format-then-augment lifecycle', () => {
     // 1. Initiate with a single format
     const addr = new PostalAddress({ formats: { PT: formats.PT } })
@@ -1696,6 +1732,10 @@ describe('Propagation', () => {
     ['Lao People’s Democratic Republic', 'LA'],
     [' Portugal ', 'PT'],
     ['Czech Republic', 'CZ'],
+    ['Ivory Coast', 'CI'],
+    ['East Timor', 'TL'],
+    ['UK', 'GB'],
+    ['Congo (DRC)', 'CD'],
   ])('should set countryAlpha2 from %j', (country, countryAlpha2) => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
