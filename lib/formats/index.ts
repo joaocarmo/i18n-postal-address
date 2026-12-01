@@ -13,6 +13,7 @@ export type CountryFormat = {
 export const AR: CountryFormat = {
   default: {
     array: [
+      ['companyName'],
       [
         'honorificPrefix',
         'givenName',
@@ -21,9 +22,9 @@ export const AR: CountryFormat = {
         'secondFamilyName',
         'honorificSuffix',
       ],
-      ['companyName'],
       ['careOf'],
-      ['address1', 'address2'],
+      ['address1'],
+      ['address2'],
       [
         { attribute: 'postalCode', transforms: [capitalize] },
         { attribute: 'city', transforms: [capitalize] },
@@ -47,7 +48,8 @@ const _ar: CountryFormat = {
       ],
       ['companyName'],
       ['careOf'],
-      ['address1', 'address2'],
+      ['address1'],
+      ['address2'],
       [
         { attribute: 'postalCode', transforms: [capitalize] },
         { attribute: 'city', transforms: [capitalize] },
@@ -320,7 +322,7 @@ export const ES: CountryFormat = {
       ],
       ['companyName'],
       ['careOf'],
-      ['address1', 'address2'],
+      [{ attribute: 'address1', transforms: [addCommaAfter] }, 'address2'],
       ['postalCode', { attribute: 'city', transforms: [capitalize] }],
       ['state'],
       [{ attribute: 'country', transforms: [capitalize] }],
