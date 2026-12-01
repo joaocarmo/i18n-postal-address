@@ -1211,6 +1211,32 @@ describe('Korean Address Format', () => {
       ['NORTH KOREA'],
     ])
   })
+
+  it('should print the province and postal code on 1 line (KP, english)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'KP',
+    })
+    myAddress
+      .setFormat({ country: 'KP', type: 'english' })
+      .setFamilyName('Kim')
+      .setGivenName('Chol')
+      .setAddressNum('12')
+      .setDong('Sungri Street')
+      .setAddress2('Room 3')
+      .setGu('Central District')
+      .setSi('Pyongyang')
+      .setDo('Pyongyang')
+      .setPostalCode('00000')
+
+    expect(myAddress.toString()).toBe(
+      'Kim Chol\n12, Sungri Street\nRoom 3\nCentral District\nPyongyang\nPyongyang, 00000',
+    )
+
+    myAddress.setPostalCode('')
+
+    expect(myAddress.toArray().at(-1)).toEqual(['Pyongyang'])
+  })
 })
 
 describe('Care Of', () => {
