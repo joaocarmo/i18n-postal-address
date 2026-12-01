@@ -1,7 +1,7 @@
 import type { TransformFunction } from './types/address-format.js'
 
 export const addCommaAfter: TransformFunction = (value) => {
-  if (value && typeof value === 'string') {
+  if (value && typeof value === 'string' && !value.endsWith(',')) {
     return `${value},`
   }
 

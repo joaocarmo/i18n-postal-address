@@ -50,8 +50,18 @@ class PostalAddress implements PostalAddressInterface {
   private propagateToRelatedProperties: boolean = true
 
   public constructor(options: PostalAddressOptions) {
-    const { formats, defaultFormat } = options
+    // Country codes in any case, as setFormat() and addFormat() take them.
+    const formats = Object.fromEntries(
+      Object.entries(options.formats).map(([country, format]) => [
+        country.toUpperCase(),
+        format,
+      ]),
+    )
     const formatKeys = Object.keys(formats)
+    const defaultFormat =
+      typeof options.defaultFormat === 'string'
+        ? options.defaultFormat.toUpperCase()
+        : options.defaultFormat
 
     if (formatKeys.length === 0) {
       throw new PostalAddressError('At least one format must be provided')
@@ -65,7 +75,7 @@ class PostalAddress implements PostalAddressInterface {
 
     if (defaultFormat && !formatKeys.includes(defaultFormat)) {
       throw new PostalAddressError(
-        `Default format "${defaultFormat}" is not in the provided formats`,
+        `Default format "${options.defaultFormat}" is not in the provided formats`,
       )
     }
 
@@ -136,7 +146,7 @@ class PostalAddress implements PostalAddressInterface {
       property in this.object &&
       typeof this.object[property] === 'string'
     ) {
-      this.object[property] = newValue
+      this.object[property] = newValue.trim()
     }
   }
 

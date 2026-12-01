@@ -105,6 +105,16 @@ describe('arrayParser', () => {
     ).toEqual([['Porto,']])
   })
 
+  it('should print 1 comma when the value already ends with one', () => {
+    expect(
+      arrayParser(
+        { ...object, city: 'Porto,' },
+        [[cityWithComma, 'postalCode'], [cityWithComma]],
+        true,
+      ),
+    ).toEqual([['Porto,', '4049-001'], ['Porto,']])
+  })
+
   const cjk: AddressObject = {
     ...objectInitialState,
     familyName: '李',

@@ -173,7 +173,7 @@ const _ca: AddressFormat = {
     [
       { attribute: 'city', transforms: [capitalize] },
       { attribute: 'province', transforms: [capitalize] },
-      { attribute: 'postalCode', transforms: [capitalize] },
+      { attribute: 'postalCode', transforms: [capitalize], separator: '  ' },
     ],
     [{ attribute: 'country', transforms: [capitalize] }],
   ],
@@ -486,7 +486,8 @@ export const JP: CountryFormat = {
   default: {
     array: [
       [{ attribute: 'country', transforms: [capitalize] }],
-      ['postalCode', 'prefecture', { attribute: 'city', separator: '' }],
+      ['postalCode'],
+      ['prefecture', { attribute: 'city', separator: '' }],
       ['careOf'],
       ['address1', 'address2'],
       ['companyName'],

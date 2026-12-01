@@ -91,6 +91,45 @@ describe('Constructor', () => {
     ).toThrow('Default format "XX" is not in the provided formats')
   })
 
+  it('should accept a defaultFormat in any case', () => {
+    const porto = (defaultFormat: string) =>
+      new PostalAddress({
+        formats: { US: formats.US, PT: formats.PT },
+        defaultFormat,
+      })
+        .setCity('Porto')
+        .setPostalCode('4049-001')
+        .setState('Porto District')
+        .toArray()
+
+    expect(porto('pt')).toEqual(porto('PT'))
+    expect(porto('pt')).not.toEqual(porto('US'))
+  })
+
+  it('should throw its own error for a defaultFormat that is not a string', () => {
+    expect(
+      () =>
+        new PostalAddress({
+          formats: { US: formats.US, PT: formats.PT },
+          defaultFormat: 42 as unknown as string,
+        }),
+    ).toThrow('Default format "42" is not in the provided formats')
+  })
+
+  it('should accept format keys in any case', () => {
+    const addr = new PostalAddress({
+      formats: { US: formats.US, xx: { default: { array: [['postalCode']] } } },
+      defaultFormat: 'xx',
+    })
+      .setCity('Porto')
+      .setPostalCode('4049-001')
+
+    expect(addr.toArray()).toEqual([['4049-001']])
+    expect(
+      addr.setFormat({ country: 'US' }).setFormat({ country: 'xx' }).toArray(),
+    ).toEqual([['4049-001']])
+  })
+
   it('should support the full single-format-then-augment lifecycle', () => {
     // 1. Initiate with a single format
     const addr = new PostalAddress({ formats: { PT: formats.PT } })
@@ -259,7 +298,7 @@ describe('Postal Address', () => {
       .setCountry('日本')
 
     expect(myAddress.toString()).toBe(
-      '日本\n104-0061 東京都中央区\n銀座4-6-16\n鈴木 陽菜',
+      '日本\n104-0061\n東京都中央区\n銀座4-6-16\n鈴木 陽菜',
     )
   })
 
@@ -1532,8 +1571,8 @@ describe('Upper Case', () => {
   it.each([
     ['US', 'default', 'austin', 'tx', '78701', [['AUSTIN,', 'TX', '78701']]],
     ['AU', 'default', 'canberra', 'act', '2600', [['CANBERRA', 'ACT', '2600']]],
-    ['CA', 'default', 'ottawa', 'on', 'k1a 0a6', [['OTTAWA', 'ON', 'K1A 0A6']]],
-    ['CA', 'french', 'ottawa', 'on', 'k1a 0a6', [['OTTAWA', 'ON', 'K1A 0A6']]],
+    ['CA', 'default', 'ottawa', 'on', 'k1a 0a6', [['OTTAWA', 'ON  K1A 0A6']]],
+    ['CA', 'french', 'ottawa', 'on', 'k1a 0a6', [['OTTAWA', 'ON  K1A 0A6']]],
     [
       'MY',
       'default',
@@ -1579,7 +1618,11 @@ describe('Administrative Area', () => {
       .setFormat({ country: 'CA' })
 
   it('should print a value set as state in a format that reads province', () => {
-    expect(caAddress().toArray()).toEqual([['OTTAWA', 'ON', 'K1A 0A6']])
+    expect(caAddress().toArray()).toEqual([['OTTAWA', 'ON  K1A 0A6']])
+  })
+
+  it('should print 2 spaces between the province and the postal code', () => {
+    expect(caAddress().toString()).toBe('OTTAWA ON  K1A 0A6')
   })
 
   it('should not copy the value into the address object', () => {
@@ -1594,7 +1637,7 @@ describe('Administrative Area', () => {
 
   it('should print the value the format reads when it is set', () => {
     expect(caAddress().setState('Ontario').setProvince('ON').toArray()).toEqual(
-      [['OTTAWA', 'ON', 'K1A 0A6']],
+      [['OTTAWA', 'ON  K1A 0A6']],
     )
   })
 
@@ -1711,6 +1754,29 @@ describe('getAddressFormat', () => {
 })
 
 describe('Setters', () => {
+  const usAddress = () =>
+    new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
+
+  it('should trim the value', () => {
+    expect(usAddress().setCity('  Austin ').toObject().city).toBe('Austin')
+  })
+
+  it('should print nothing for a value of only spaces', () => {
+    expect(usAddress().setCity('   ').setPostalCode('78701').toArray()).toEqual(
+      [['78701']],
+    )
+  })
+
+  it('should print 1 comma for a value that ends with a comma and a space', () => {
+    expect(
+      usAddress()
+        .setCity('Austin, ')
+        .setState('TX')
+        .setPostalCode('78701')
+        .toString(),
+    ).toBe('AUSTIN, TX 78701')
+  })
+
   const setters = [
     ['setAddress', 'address1'],
     ['setAdditionalName', 'additionalName'],
@@ -1824,6 +1890,10 @@ describe('Propagation', () => {
     ['Lao People’s Democratic Republic', 'LA'],
     [' Portugal ', 'PT'],
     ['Czech Republic', 'CZ'],
+    ['Ivory Coast', 'CI'],
+    ['East Timor', 'TL'],
+    ['UK', 'GB'],
+    ['Congo (DRC)', 'CD'],
   ])('should set countryAlpha2 from %j', (country, countryAlpha2) => {
     const myAddress = new PostalAddress({
       formats: addressFormats,

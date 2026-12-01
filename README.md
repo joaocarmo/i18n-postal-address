@@ -136,6 +136,8 @@ setState(string)
 setTitle(string)
 ```
 
+The setters and `fromObject()` remove spaces at both ends of a value. A value of only spaces prints nothing.
+
 ### Options
 
 These affect the output format
@@ -175,8 +177,9 @@ The default type of `CN` prints the name without spaces, and that of `JP` prints
     setDo() and setProvince() set each other
     setFamilyName() and setSecondFamilyName() set each other
     setCountry() also sets countryAlpha2, for an English country name: the
-    current or an earlier ISO 3166-1 short name, or the name that browsers
-    show. Case, accents and spaces around the name do not matter
+    current or an earlier ISO 3166-1 short name, the name that browsers show,
+    or a common alternative, such as Ivory Coast. Case, accents and spaces
+    around the name do not matter
 */
 
 postalAddress.setPropagation(false)
@@ -268,7 +271,8 @@ postalAddress.addFormat({
 postalAddress.addFormat({
   country: 'JP',
   format: [
-    ['postalCode', 'prefecture', { attribute: 'city', separator: '' }],
+    ['postalCode'],
+    ['prefecture', { attribute: 'city', separator: '' }],
     ['address1'],
   ],
 })
