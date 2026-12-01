@@ -39,15 +39,7 @@ const STATE_TYPE_MAP: Record<string, string> = {
   area: 'region',
 }
 
-const SUBLOCALITY_TYPE_MAP: Record<string, string> = {
-  district: 'address2',
-  neighborhood: 'address2',
-  suburb: 'address2',
-  townland: 'address2',
-  village_township: 'address2',
-}
-
-// Korea-specific sublocality mapping (overrides generic)
+// Korean formats split the dependent locality into gu and dong. Other countries use dependentLocality.
 const KOREAN_SUBLOCALITY_MAP: Record<string, string> = {
   district: 'gu',
   neighborhood: 'dong',
@@ -74,11 +66,13 @@ function resolveField(token: string, data: GoogleAddressData): string | null {
     case '%Z':
       return 'postalCode'
     case '%D': {
-      const sublocalityType = data.sublocality_name_type ?? 'suburb'
       if (KOREAN_COUNTRIES.has(data.key)) {
-        return KOREAN_SUBLOCALITY_MAP[sublocalityType] ?? 'address2'
+        return (
+          KOREAN_SUBLOCALITY_MAP[data.sublocality_name_type ?? ''] ??
+          'dependentLocality'
+        )
       }
-      return SUBLOCALITY_TYPE_MAP[sublocalityType] ?? 'address2'
+      return 'dependentLocality'
     }
     default:
       return null
@@ -174,10 +168,7 @@ export function transformCountry(
     if (line.includes('%A')) {
       const parts = parseFmtLine(line, data)
       if (parts.length > 0) {
-        // Split: address1 with any other fields on that line, address2 on its own
-        const address1Line = parts.filter((p) => p !== 'address2')
-        if (address1Line.length > 0) result.push(address1Line)
-        result.push(['address2'])
+        result.push(parts, ['address2'])
       }
       continue
     }
@@ -186,27 +177,8 @@ export function transformCountry(
     if (parts.length > 0) result.push(parts)
   }
 
-  // Deduplicate: keep only one standalone ['address2'] line,
-  // and remove address2 from inline positions if it also appears standalone
-  const isStandaloneAddress2 = (line: AddressFormatPart[]) =>
-    line.length === 1 && line[0] === 'address2'
-  const hasStandaloneAddress2 = result.some(isStandaloneAddress2)
-  const deduped = result
-    .filter(
-      (line, index) =>
-        !isStandaloneAddress2(line) ||
-        result.findIndex(isStandaloneAddress2) === index,
-    )
-    .map((line) =>
-      hasStandaloneAddress2 && line.length > 1
-        ? line.filter(
-            (p) => (typeof p === 'object' ? p.attribute : p) !== 'address2',
-          )
-        : line,
-    )
-
   // Inject careOf before the first address line
-  const firstAddressIdx = deduped.findIndex((line) =>
+  const firstAddressIdx = result.findIndex((line) =>
     line.some(
       (p) =>
         p === 'address1' ||
@@ -218,11 +190,11 @@ export function transformCountry(
   const withCareOf =
     firstAddressIdx !== -1
       ? [
-          ...deduped.slice(0, firstAddressIdx),
+          ...result.slice(0, firstAddressIdx),
           ['careOf'] as AddressFormatPart[],
-          ...deduped.slice(firstAddressIdx),
+          ...result.slice(firstAddressIdx),
         ]
-      : deduped
+      : result
 
   // Add country line if not already present
   const hasCountry = withCareOf.some((line) =>

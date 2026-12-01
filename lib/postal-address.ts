@@ -207,6 +207,15 @@ class PostalAddress implements PostalAddressInterface {
     return this
   }
 
+  public setDependentLocality(newValue: string): this {
+    this.setProperty('dependentLocality', newValue)
+
+    if (this.propagateToRelatedProperties) {
+      this.setProperty('gu', newValue)
+    }
+    return this
+  }
+
   public setDo(newValue: string): this {
     this.setProperty('do', newValue)
 
@@ -237,6 +246,10 @@ class PostalAddress implements PostalAddressInterface {
 
   public setGu(newValue: string): this {
     this.setProperty('gu', newValue)
+
+    if (this.propagateToRelatedProperties) {
+      this.setProperty('dependentLocality', newValue)
+    }
     return this
   }
 

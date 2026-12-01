@@ -8,6 +8,7 @@ export type AddressParts =
   | 'companyName'
   | 'country'
   | 'countryAlpha2'
+  | 'dependentLocality'
   | 'do'
   | 'dong'
   | 'familyName'
