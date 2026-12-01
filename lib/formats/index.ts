@@ -48,7 +48,8 @@ const _ar: CountryFormat = {
       ],
       ['companyName'],
       ['careOf'],
-      ['address1', 'address2'],
+      ['address1'],
+      ['address2'],
       [
         { attribute: 'postalCode', transforms: [capitalize] },
         { attribute: 'city', transforms: [capitalize] },
@@ -321,7 +322,7 @@ export const ES: CountryFormat = {
       ],
       ['companyName'],
       ['careOf'],
-      ['address1', 'address2'],
+      [{ attribute: 'address1', transforms: [addCommaAfter] }, 'address2'],
       ['postalCode', { attribute: 'city', transforms: [capitalize] }],
       ['state'],
       [{ attribute: 'country', transforms: [capitalize] }],

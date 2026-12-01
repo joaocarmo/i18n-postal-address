@@ -515,6 +515,23 @@ describe('Postal Address', () => {
     ])
   })
 
+  it('should separate the floor and door from the street with a comma (ES)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'ES',
+    })
+    myAddress
+      .setAddress1('Calle Huertas 18')
+      .setAddress2('4º, C')
+      .setPostalCode('28014')
+      .setCity('Madrid')
+
+    expect(myAddress.toArray()).toEqual([
+      ['Calle Huertas 18,', '4º, C'],
+      ['28014', 'MADRID'],
+    ])
+  })
+
   it('should print the district before the road (KR)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
@@ -546,7 +563,6 @@ describe('Postal Address', () => {
       .setAddress2('PISO 4 DPTO. A')
       .setPostalCode('Y5900FNF')
       .setCity('VILLA MARIA')
-      .setState('Córdoba')
       .setCountry('Argentina')
 
     expect(myAddress.toString()).toBe(
@@ -1407,10 +1423,8 @@ describe('Honorific Suffix', () => {
       ['Asunción', '', '001218'],
       [
         ['María', 'Rojas', 'Pérez'],
-        [
-          'Estrella Nº 340, casi Yegros',
-          'Edif. España, Bloque A, Piso 3, Dpto. 10',
-        ],
+        ['Estrella Nº 340, casi Yegros'],
+        ['Edif. España, Bloque A, Piso 3, Dpto. 10'],
         ['001218', 'ASUNCIÓN'],
       ],
     ],

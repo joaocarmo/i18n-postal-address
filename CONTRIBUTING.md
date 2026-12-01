@@ -78,7 +78,7 @@ The formats leave out Google's literal text, such as `〒` or the `CH-` prefix, 
 - `CA`: `address1` and `address2` on 1 line, which Canada Post accepts with the unit after the street type.
 - The city in capitals in `AR`, the countries that reuse its format, `NO` and `SE`. Capitals never harm sorting.
 - A `state` line in `BG`, `HU`, `PY` and `EC`. It prints only when it is set.
-- `ES`: `address1` and `address2` on 1 line, because the floor and door follow the street and number, such as `Calle Huertas 18, 4º, C` in the UPU addressing sheet.
+- `ES`: `address1` and `address2` on 1 line, after a comma, because the floor and door follow the street and number, such as `Calle Huertas 18, 4º, C` in the UPU addressing sheet.
 - `AR`: the company above the name, as the UPU addressing sheet shows.
 
 Other reports are not reviewed yet. In `CH`, Swiss Post writes the flat on the street line (`Bahnhofstrasse 4a/8`) and a `Postfach` on its own line, so 1 line for `address1` and `address2` fits only the first.
