@@ -175,8 +175,9 @@ The default type of `CN` prints the name without spaces, and that of `JP` prints
     setDo() and setProvince() set each other
     setFamilyName() and setSecondFamilyName() set each other
     setCountry() also sets countryAlpha2, for an English country name: the
-    current or an earlier ISO 3166-1 short name, or the name that browsers
-    show. Case, accents and spaces around the name do not matter
+    current or an earlier ISO 3166-1 short name, the name that browsers show,
+    or a common alternative, such as Ivory Coast. Case, accents and spaces
+    around the name do not matter
 */
 
 postalAddress.setPropagation(false)
