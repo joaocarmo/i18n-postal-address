@@ -1212,7 +1212,7 @@ describe('Korean Address Format', () => {
     ])
   })
 
-  it('should print the province and postal code on 1 line (KP, english)', () => {
+  it('should print address2, and the province and postal code on 1 line (KP, english)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
       defaultFormat: 'KP',
