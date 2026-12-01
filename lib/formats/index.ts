@@ -58,6 +58,75 @@ const _ar: CountryFormat = {
   },
 }
 
+export const BO: CountryFormat = {
+  default: {
+    array: [
+      [
+        'honorificPrefix',
+        'givenName',
+        'additionalName',
+        'firstFamilyName',
+        'secondFamilyName',
+        'honorificSuffix',
+      ],
+      ['companyName'],
+      ['careOf'],
+      ['address1', 'address2'],
+      [{ attribute: 'city', transforms: [capitalize] }],
+      [{ attribute: 'country', transforms: [capitalize] }],
+    ],
+  },
+}
+
+export const CL: CountryFormat = {
+  default: {
+    array: [
+      [
+        'honorificPrefix',
+        'givenName',
+        'additionalName',
+        'firstFamilyName',
+        'secondFamilyName',
+        'honorificSuffix',
+      ],
+      ['companyName'],
+      ['careOf'],
+      ['address1', 'address2'],
+      [
+        { attribute: 'postalCode', transforms: [capitalize] },
+        { attribute: 'city', transforms: [capitalize] },
+      ],
+      [{ attribute: 'state', transforms: [capitalize] }],
+      [{ attribute: 'country', transforms: [capitalize] }],
+    ],
+  },
+}
+
+export const PY: CountryFormat = {
+  default: {
+    array: [
+      [
+        'honorificPrefix',
+        'givenName',
+        'additionalName',
+        'firstFamilyName',
+        'secondFamilyName',
+        'honorificSuffix',
+      ],
+      ['companyName'],
+      ['careOf'],
+      ['address1'],
+      ['address2'],
+      [
+        'postalCode',
+        { attribute: 'city', transforms: [capitalize, addCommaAfter] },
+        { attribute: 'state', transforms: [capitalize] },
+      ],
+      [{ attribute: 'country', transforms: [capitalize] }],
+    ],
+  },
+}
+
 export const AU: CountryFormat = {
   default: {
     array: [
@@ -4534,7 +4603,7 @@ export const ZW: CountryFormat = {
   },
 }
 
-export { _ar as BO, _ar as CL, _ar as EC, _ar as PY }
+export { _ar as EC }
 export { HR as RS, HR as SI }
 
 export { NL as AW, NL as BQ, NL as CW, NL as SX }
