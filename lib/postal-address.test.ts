@@ -1729,6 +1729,28 @@ describe('getAddressFormat', () => {
     expect(unknownFormat).toBeNull()
   })
 
+  it('should return a copy that a change cannot leak into any instance', () => {
+    const create = () =>
+      new PostalAddress({ formats: addressFormats, defaultFormat: 'DE' })
+    const original = create().getAddressFormat({ country: 'DE' })
+    const changed = create().getAddressFormat({ country: 'DE' })
+
+    changed?.push(['jobTitle'])
+    changed?.flat().forEach((part) => {
+      if (typeof part === 'object') {
+        part.transforms?.push(() => 'changed')
+      }
+    })
+
+    const myAddress = create()
+      .setCity('Berlin')
+      .setCountry('Deutschland')
+      .setJobTitle('Ingenieur')
+
+    expect(myAddress.getAddressFormat({ country: 'DE' })).toEqual(original)
+    expect(myAddress.toArray()).toEqual([['Berlin'], ['DEUTSCHLAND']])
+  })
+
   it('should include custom formats added via addFormat', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,

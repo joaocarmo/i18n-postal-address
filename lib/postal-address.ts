@@ -440,7 +440,19 @@ class PostalAddress implements PostalAddressInterface {
 
     const outputType = formatsAvailable?.[type] || formatsAvailable?.default
 
-    return outputType?.array ?? null
+    // A copy, so a caller's change cannot reach the shared built-in formats.
+    return (
+      outputType?.array?.map((line) =>
+        line.map((part) =>
+          typeof part === 'object'
+            ? {
+                ...part,
+                ...(part.transforms && { transforms: [...part.transforms] }),
+              }
+            : part,
+        ),
+      ) ?? null
+    )
   }
 
   public toArray(): AddressOutputFormat {
