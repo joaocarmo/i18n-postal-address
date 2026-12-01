@@ -550,6 +550,23 @@ describe('Postal Address', () => {
     )
   })
 
+  it('should keep a flat written with the house number on the street line (CH)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'CH',
+    })
+    myAddress
+      .setGivenName('Anna')
+      .setFamilyName('Muster')
+      .setAddress1('Bahnhofstrasse 4a/8')
+      .setPostalCode('8001')
+      .setCity('Zürich')
+
+    expect(myAddress.toString()).toBe(
+      'Anna Muster\nBahnhofstrasse 4a/8\n8001 Zürich',
+    )
+  })
+
   it('should print the company first and no comma on the last line (AU)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
