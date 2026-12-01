@@ -2,7 +2,11 @@ import PostalAddress, { addressFormats } from './index.js'
 import PostalAddressError from './postal-address-error.js'
 import objectInitialState from './object-initial-state.js'
 import { addCommaAfter } from './address-transforms.js'
-import type { AddFormatArgs, FormatTypes } from './types/address-format.js'
+import type {
+  AddFormatArgs,
+  AddressFormatPart,
+  FormatTypes,
+} from './types/address-format.js'
 import * as formats from './formats/index.js'
 
 const expectedOutputRUBusiness = `\
@@ -1727,6 +1731,68 @@ describe('getAddressFormat', () => {
     const unknownFormat = myAddress.getAddressFormat({ country: 'ZZ' })
 
     expect(unknownFormat).toBeNull()
+  })
+
+  it('should return a copy that a change cannot leak into any instance', () => {
+    const create = () =>
+      new PostalAddress({ formats: addressFormats, defaultFormat: 'DE' })
+    const changed = create().getAddressFormat({ country: 'DE' })
+
+    changed?.push(['jobTitle'])
+    changed?.flat().forEach((part) => {
+      if (typeof part === 'object') {
+        part.transforms?.push(() => 'changed')
+      }
+    })
+
+    const myAddress = create()
+      .setCity('Berlin')
+      .setCountry('Deutschland')
+      .setJobTitle('Ingenieur')
+
+    expect(myAddress.getAddressFormat({ country: 'DE' })).toEqual([
+      [
+        'honorificPrefix',
+        'title',
+        'givenName',
+        'additionalName',
+        'familyName',
+        'honorificSuffix',
+      ],
+      ['companyName'],
+      ['careOf'],
+      ['address1'],
+      ['address2'],
+      ['postalCode', 'city'],
+      [{ attribute: 'country', transforms: [expect.any(Function)] }],
+    ])
+    expect(myAddress.toArray()).toEqual([['Berlin'], ['DEUTSCHLAND']])
+  })
+
+  it('should keep a format added via addFormat apart from the caller array', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'US',
+    })
+    const customFormat: AddressFormatPart[][] = [
+      ['city'],
+      [{ attribute: 'country', transforms: [(value) => value.toUpperCase()] }],
+    ]
+
+    myAddress
+      .addFormat({ country: 'XX', format: customFormat })
+      .setFormat({ country: 'XX' })
+      .setCity('Berlin')
+      .setCountry('Deutschland')
+      .setJobTitle('Ingenieur')
+    customFormat.push(['jobTitle'])
+    customFormat.flat().forEach((part) => {
+      if (typeof part === 'object') {
+        part.transforms?.push(() => 'changed')
+      }
+    })
+
+    expect(myAddress.toArray()).toEqual([['Berlin'], ['DEUTSCHLAND']])
   })
 
   it('should include custom formats added via addFormat', () => {
