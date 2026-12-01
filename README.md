@@ -268,7 +268,8 @@ postalAddress.addFormat({
 postalAddress.addFormat({
   country: 'JP',
   format: [
-    ['postalCode', 'prefecture', { attribute: 'city', separator: '' }],
+    ['postalCode'],
+    ['prefecture', { attribute: 'city', separator: '' }],
     ['address1'],
   ],
 })

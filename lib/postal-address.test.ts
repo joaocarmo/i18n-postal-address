@@ -259,7 +259,7 @@ describe('Postal Address', () => {
       .setCountry('日本')
 
     expect(myAddress.toString()).toBe(
-      '日本\n104-0061 東京都中央区\n銀座4-6-16\n鈴木 陽菜',
+      '日本\n104-0061\n東京都中央区\n銀座4-6-16\n鈴木 陽菜',
     )
   })
 
