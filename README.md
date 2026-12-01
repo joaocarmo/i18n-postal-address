@@ -218,7 +218,7 @@ const businessFormat = postalAddress.getAddressFormat({
 })
 ```
 
-`getAddressFormat()` returns a copy, so a change to it affects no instance. Use `addFormat()` to change a format.
+`getAddressFormat()` returns a copy. To change a format, use `addFormat()`.
 
 You can also import the full format definitions directly:
 

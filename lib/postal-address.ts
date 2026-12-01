@@ -15,6 +15,7 @@ import arrayParser from './address-parsers.js'
 import {
   constructInitialObject,
   containsValidTokens,
+  copyFormat,
   isValidFormat,
 } from './utils.js'
 import { countryCodesByKey, toCountryKey } from './data/countries.js'
@@ -412,7 +413,7 @@ class PostalAddress implements PostalAddressInterface {
       [countryAlpha2]: {
         ...this.addressFormats[countryAlpha2],
         [type]: {
-          array: format,
+          array: copyFormat(format),
         },
       },
     }
@@ -440,19 +441,8 @@ class PostalAddress implements PostalAddressInterface {
 
     const outputType = formatsAvailable?.[type] || formatsAvailable?.default
 
-    // A copy, so a caller's change cannot reach the shared built-in formats.
-    return (
-      outputType?.array?.map((line) =>
-        line.map((part) =>
-          typeof part === 'object'
-            ? {
-                ...part,
-                ...(part.transforms && { transforms: [...part.transforms] }),
-              }
-            : part,
-        ),
-      ) ?? null
-    )
+    // The stored format can be a built-in export that every instance shares.
+    return outputType?.array ? copyFormat(outputType.array) : null
   }
 
   public toArray(): AddressOutputFormat {

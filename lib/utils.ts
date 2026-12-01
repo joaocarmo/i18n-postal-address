@@ -1,6 +1,7 @@
 import objectInitialState from './object-initial-state.js'
 import type {
   AcceptAddressFormat,
+  AddressFormatPart,
   AddressObject,
 } from './types/address-format.js'
 
@@ -49,3 +50,18 @@ export const isValidFormat = (format: AcceptAddressFormat): boolean => {
   }
   return false
 }
+
+// Copies the lines, part objects and transform lists, and shares the functions.
+export const copyFormat = (
+  format: AddressFormatPart[][],
+): AddressFormatPart[][] =>
+  format.map((line) =>
+    line.map((part) =>
+      typeof part === 'object'
+        ? {
+            ...part,
+            ...(part.transforms && { transforms: [...part.transforms] }),
+          }
+        : part,
+    ),
+  )
