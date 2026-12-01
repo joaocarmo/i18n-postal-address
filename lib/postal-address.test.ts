@@ -533,6 +533,23 @@ describe('Postal Address', () => {
     ])
   })
 
+  it('should print the Postfach on its own line above the town (CH)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'CH',
+    })
+    myAddress
+      .setCompanyName('Meier AG')
+      .setAddress1('Mühlegasse 15, Bolligen')
+      .setAddress2('Postfach')
+      .setPostalCode('3000')
+      .setCity('Bern 8')
+
+    expect(myAddress.toString()).toBe(
+      'Meier AG\nMühlegasse 15, Bolligen\nPostfach\n3000 Bern 8',
+    )
+  })
+
   it('should print the company first and no comma on the last line (AU)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
