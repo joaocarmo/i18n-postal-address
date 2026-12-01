@@ -13,6 +13,7 @@ export type CountryFormat = {
 export const AR: CountryFormat = {
   default: {
     array: [
+      ['companyName'],
       [
         'honorificPrefix',
         'givenName',
@@ -21,9 +22,9 @@ export const AR: CountryFormat = {
         'secondFamilyName',
         'honorificSuffix',
       ],
-      ['companyName'],
       ['careOf'],
-      ['address1', 'address2'],
+      ['address1'],
+      ['address2'],
       [
         { attribute: 'postalCode', transforms: [capitalize] },
         { attribute: 'city', transforms: [capitalize] },

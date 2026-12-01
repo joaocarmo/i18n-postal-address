@@ -533,6 +533,27 @@ describe('Postal Address', () => {
     ])
   })
 
+  it('should print the company first and the floor on its own line (AR)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'AR',
+    })
+    myAddress
+      .setCompanyName('SIGNUM SRL')
+      .setGivenName('JUAN')
+      .setFamilyName('LOPEZ')
+      .setAddress1('SAN MARTIN 230')
+      .setAddress2('PISO 4 DPTO. A')
+      .setPostalCode('Y5900FNF')
+      .setCity('VILLA MARIA')
+      .setState('Córdoba')
+      .setCountry('Argentina')
+
+    expect(myAddress.toString()).toBe(
+      'SIGNUM SRL\nJUAN LOPEZ\nSAN MARTIN 230\nPISO 4 DPTO. A\nY5900FNF VILLA MARIA\nARGENTINA',
+    )
+  })
+
   it('should print the company first and no comma on the last line (AU)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
