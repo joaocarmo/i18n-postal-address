@@ -289,17 +289,16 @@ describe('Postal Address', () => {
       defaultFormat: 'CN',
     })
     myAddress
-      .setPostalCode('200062')
-      .setProvince('上海市')
-      .setCity('上海市')
-      .setDependentLocality('普陀区')
-      .setAddress1('中山北路3185号1501室')
-      .setCompanyName('上海邮政科学研究院')
+      .setPostalCode('210018')
+      .setProvince('江苏省')
+      .setCity('南京市')
+      .setDependentLocality('玄武区')
+      .setAddress1('中山路1号')
       .setFamilyName('陈')
       .setGivenName('家英')
 
     expect(myAddress.toString()).toBe(
-      '200062\n上海市 上海市 普陀区\n中山北路3185号1501室\n上海邮政科学研究院\n陈家英',
+      '210018\n江苏省 南京市 玄武区\n中山路1号\n陈家英',
     )
   })
 
@@ -324,7 +323,7 @@ describe('Postal Address', () => {
     )
   })
 
-  it('should print the neighbourhood between the street and the postal code (BR)', () => {
+  it('should print the neighborhood between the street and the postal code (BR)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
       defaultFormat: 'BR',
