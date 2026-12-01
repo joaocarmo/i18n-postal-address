@@ -136,7 +136,7 @@ class PostalAddress implements PostalAddressInterface {
       property in this.object &&
       typeof this.object[property] === 'string'
     ) {
-      this.object[property] = newValue
+      this.object[property] = newValue.trim()
     }
   }
 

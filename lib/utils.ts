@@ -14,7 +14,7 @@ export const constructInitialObject = (
 
   entries.forEach(([key, value]) => {
     if (key in initialState && typeof value === 'string') {
-      initialState[key] = value
+      initialState[key] = value.trim()
     }
   })
 

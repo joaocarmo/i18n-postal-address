@@ -135,6 +135,8 @@ setState(string)
 setTitle(string)
 ```
 
+The setters and `fromObject()` remove spaces at both ends of a value. A value of only spaces prints nothing.
+
 ### Options
 
 These affect the output format

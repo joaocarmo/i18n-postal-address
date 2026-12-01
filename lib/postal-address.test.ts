@@ -1599,6 +1599,29 @@ describe('getAddressFormat', () => {
 })
 
 describe('Setters', () => {
+  const usAddress = () =>
+    new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
+
+  it('should trim the value', () => {
+    expect(usAddress().setCity('  Austin ').toObject().city).toBe('Austin')
+  })
+
+  it('should print nothing for a value of only spaces', () => {
+    expect(usAddress().setCity('   ').setPostalCode('78701').toArray()).toEqual(
+      [['78701']],
+    )
+  })
+
+  it('should print 1 comma for a value that ends with a comma and a space', () => {
+    expect(
+      usAddress()
+        .setCity('Austin, ')
+        .setState('TX')
+        .setPostalCode('78701')
+        .toString(),
+    ).toBe('AUSTIN, TX 78701')
+  })
+
   const setters = [
     ['setAddress', 'address1'],
     ['setAdditionalName', 'additionalName'],

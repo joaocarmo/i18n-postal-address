@@ -68,6 +68,10 @@ describe('constructInitialObject', () => {
       city: 'Porto',
     })
   })
+
+  it('should trim the values', () => {
+    expect(constructInitialObject({ city: ' Porto ' }).city).toBe('Porto')
+  })
 })
 
 describe('containsValidTokens', () => {
