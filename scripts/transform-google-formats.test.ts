@@ -62,7 +62,7 @@ describe('parseFmtLine', () => {
     expect(parts).toEqual(['gu'])
   })
 
-  it('should map non-Korean sublocality to address2', () => {
+  it('should map non-Korean sublocality to dependentLocality', () => {
     const data = {
       key: 'BR',
       upper: 'CS',
@@ -71,7 +71,7 @@ describe('parseFmtLine', () => {
     }
     const parts = parseFmtLine('%D', data)
 
-    expect(parts).toEqual(['address2'])
+    expect(parts).toEqual(['dependentLocality'])
   })
 
   it('should handle consecutive tokens without separators', () => {
@@ -81,7 +81,7 @@ describe('parseFmtLine', () => {
     expect(parts).toEqual([
       { attribute: 'state', transforms: ['capitalize'] },
       'city',
-      'address2',
+      'dependentLocality',
     ])
   })
 
@@ -155,7 +155,7 @@ describe('transformCountry', () => {
     ])
   })
 
-  it('should print a sublocality on the city line only once', () => {
+  it('should print a sublocality on the city line where Google does', () => {
     const data = {
       key: 'TH',
       fmt: '%N%n%O%n%A%n%D %C%n%S %Z',
@@ -170,7 +170,10 @@ describe('transformCountry', () => {
       ['careOf'],
       ['address1'],
       ['address2'],
-      ['city'],
+      [
+        { attribute: 'dependentLocality', transforms: ['addCommaAfter'] },
+        'city',
+      ],
       [{ attribute: 'state', transforms: ['capitalize'] }, 'postalCode'],
       [{ attribute: 'country', transforms: ['capitalize'] }],
     ])

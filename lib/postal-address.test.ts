@@ -341,19 +341,29 @@ describe('Postal Address', () => {
     )
   })
 
-  it('should print the subdistrict once (TH)', () => {
+  it('should print the subdistrict on the district line (TH)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
       defaultFormat: 'TH',
     })
     myAddress
       .setAddress1('ถนนหน้าพระลาน')
-      .setAddress2('แขวงพระบรมมหาราชวัง')
+      .setDependentLocality('แขวงพระบรมมหาราชวัง')
       .setCity('เขตพระนคร')
       .setState('กรุงเทพมหานคร')
       .setPostalCode('10200')
 
     expect(myAddress.toArray()).toEqual([
+      ['ถนนหน้าพระลาน'],
+      ['แขวงพระบรมมหาราชวัง', 'เขตพระนคร'],
+      ['กรุงเทพมหานคร', '10200'],
+    ])
+    expect(
+      myAddress
+        .setDependentLocality('')
+        .setAddress2('แขวงพระบรมมหาราชวัง')
+        .toArray(),
+    ).toEqual([
       ['ถนนหน้าพระลาน'],
       ['แขวงพระบรมมหาราชวัง'],
       ['เขตพระนคร'],
@@ -361,25 +371,126 @@ describe('Postal Address', () => {
     ])
   })
 
-  it('should print the barangay once (PH)', () => {
+  it('should print the barangay on the city line (PH)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
       defaultFormat: 'PH',
     })
     myAddress
       .setAddress1('Malacañang Palace, J.P. Laurel Street')
-      .setAddress2('San Miguel')
+      .setDependentLocality('San Miguel')
       .setCity('Manila')
       .setState('Metro Manila')
       .setPostalCode('1005')
 
     expect(myAddress.toArray()).toEqual([
       ['Malacañang Palace, J.P. Laurel Street'],
+      ['San Miguel,', 'Manila'],
+      ['1005', 'Metro Manila'],
+    ])
+    expect(
+      myAddress.setDependentLocality('').setAddress2('San Miguel').toArray(),
+    ).toEqual([
+      ['Malacañang Palace, J.P. Laurel Street'],
       ['San Miguel'],
       ['Manila'],
       ['1005', 'Metro Manila'],
     ])
   })
+
+  it.each([
+    [
+      'CO',
+      ['Carrera 8 # 7-26', 'La Candelaria', 'Bogotá', '', '111711'],
+      [['Carrera 8 # 7-26'], ['La Candelaria'], ['BOGOTÁ,', '111711']],
+    ],
+    [
+      'IE',
+      ['Lissadell House', 'Ballinfull', 'Sligo', 'Co. Sligo', ''],
+      [['Lissadell House'], ['Ballinfull'], ['Sligo'], ['Co. Sligo']],
+    ],
+    [
+      'IR',
+      ['Golestan Street', 'Pasdaran', 'Tehran', 'Tehran Province', ''],
+      [['Tehran Province'], ['Tehran,', 'Pasdaran'], ['Golestan Street']],
+    ],
+    [
+      'MX',
+      [
+        'Plaza de la Constitución S/N',
+        'Centro',
+        'Ciudad de México',
+        'CDMX',
+        '06000',
+      ],
+      [
+        ['Plaza de la Constitución S/N'],
+        ['Centro'],
+        ['06000', 'CIUDAD DE MÉXICO,', 'CDMX'],
+      ],
+    ],
+    [
+      'MY',
+      [
+        'Persiaran Perdana',
+        'Presint 1',
+        'Putrajaya',
+        'Wilayah Persekutuan Putrajaya',
+        '62000',
+      ],
+      [
+        ['Persiaran Perdana'],
+        ['Presint 1'],
+        ['62000', 'PUTRAJAYA'],
+        ['WILAYAH PERSEKUTUAN PUTRAJAYA'],
+      ],
+    ],
+    [
+      'NG',
+      ['Plot 1181 Aguiyi Ironsi Street', 'Maitama', 'Abuja', 'FCT', '904101'],
+      [
+        ['Plot 1181 Aguiyi Ironsi Street'],
+        ['Maitama'],
+        ['ABUJA', '904101'],
+        ['FCT'],
+      ],
+    ],
+    [
+      'NZ',
+      ['Molesworth Street', 'Pipitea', 'Wellington', '', '6011'],
+      [['Molesworth Street'], ['Pipitea'], ['Wellington', '6011']],
+    ],
+    [
+      'PK',
+      ['Constitution Avenue', 'G-5/2', 'Islamabad', '', '44000'],
+      [['Constitution Avenue'], ['G-5/2'], ['Islamabad', '44000']],
+    ],
+    [
+      'ZA',
+      ['Government Avenue', 'Arcadia', 'Pretoria', '', '0083'],
+      [['Government Avenue'], ['Arcadia'], ['Pretoria'], ['0083']],
+    ],
+  ] as const)(
+    'should print the dependent locality where Google does (%s)',
+    (
+      country,
+      [address1, dependentLocality, city, state, postalCode],
+      expected,
+    ) => {
+      const myAddress = new PostalAddress({
+        formats: addressFormats,
+        defaultFormat: 'US',
+      })
+        .setAddress1(address1)
+        .setDependentLocality(dependentLocality)
+        .setCity(city)
+        .setState(state)
+        .setPostalCode(postalCode)
+        .setFormat({ country })
+
+      expect(myAddress.toArray()).toEqual(expected)
+    },
+  )
 
   it('should print both surnames on the name line (ES)', () => {
     const myAddress = new PostalAddress({
@@ -777,6 +888,7 @@ describe('Initial Value [full non-empty]', () => {
     companyName: 'Lone Star Survey Co.',
     country: 'United States',
     countryAlpha2: 'US',
+    dependentLocality: '',
     do: '',
     dong: '1100 Congress Ave',
     firstFamilyName: '',
@@ -1668,7 +1780,6 @@ describe('Setters', () => {
   const setters = [
     ['setAddress', 'address1'],
     ['setAdditionalName', 'additionalName'],
-    ['setGu', 'gu'],
     ['setHonorificPrefix', 'honorificPrefix'],
     ['setJobTitle', 'jobTitle'],
     ['setPrefecture', 'prefecture'],
@@ -1693,9 +1804,11 @@ describe('Propagation', () => {
   const setters = [
     ['setAddress1', 'address1', 'dong'],
     ['setCity', 'city', 'si'],
+    ['setDependentLocality', 'dependentLocality', 'gu'],
     ['setDo', 'do', 'province'],
     ['setDong', 'dong', 'address1'],
     ['setFamilyName', 'familyName', 'secondFamilyName'],
+    ['setGu', 'gu', 'dependentLocality'],
     ['setProvince', 'province', 'do'],
     ['setSecondFamilyName', 'secondFamilyName', 'familyName'],
     ['setSi', 'si', 'city'],
@@ -1717,6 +1830,21 @@ describe('Propagation', () => {
     expect(myAddress.toObject().familyName).toBe('Mitchell')
     expect(myAddress.toObject().secondFamilyName).toBe('Carter')
   })
+
+  it.each(setters)(
+    'should propagate %s when propagation is on',
+    (setter, property, related) => {
+      const myAddress = new PostalAddress({
+        formats: addressFormats,
+        defaultFormat: 'US',
+      })
+
+      myAddress[setter]('value')
+
+      expect(myAddress.toObject()[property]).toBe('value')
+      expect(myAddress.toObject()[related]).toBe('value')
+    },
+  )
 
   it.each(setters)(
     'should not propagate %s when propagation is off',
