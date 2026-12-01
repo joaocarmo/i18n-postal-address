@@ -1420,8 +1420,8 @@ describe('Upper Case', () => {
   it.each([
     ['US', 'default', 'austin', 'tx', '78701', [['AUSTIN,', 'TX', '78701']]],
     ['AU', 'default', 'canberra', 'act', '2600', [['CANBERRA', 'ACT', '2600']]],
-    ['CA', 'default', 'ottawa', 'on', 'k1a 0a6', [['OTTAWA', 'ON', 'K1A 0A6']]],
-    ['CA', 'french', 'ottawa', 'on', 'k1a 0a6', [['OTTAWA', 'ON', 'K1A 0A6']]],
+    ['CA', 'default', 'ottawa', 'on', 'k1a 0a6', [['OTTAWA', 'ON  K1A 0A6']]],
+    ['CA', 'french', 'ottawa', 'on', 'k1a 0a6', [['OTTAWA', 'ON  K1A 0A6']]],
     [
       'MY',
       'default',
@@ -1467,7 +1467,11 @@ describe('Administrative Area', () => {
       .setFormat({ country: 'CA' })
 
   it('should print a value set as state in a format that reads province', () => {
-    expect(caAddress().toArray()).toEqual([['OTTAWA', 'ON', 'K1A 0A6']])
+    expect(caAddress().toArray()).toEqual([['OTTAWA', 'ON  K1A 0A6']])
+  })
+
+  it('should print 2 spaces between the province and the postal code', () => {
+    expect(caAddress().toString()).toBe('OTTAWA ON  K1A 0A6')
   })
 
   it('should not copy the value into the address object', () => {
@@ -1482,7 +1486,7 @@ describe('Administrative Area', () => {
 
   it('should print the value the format reads when it is set', () => {
     expect(caAddress().setState('Ontario').setProvince('ON').toArray()).toEqual(
-      [['OTTAWA', 'ON', 'K1A 0A6']],
+      [['OTTAWA', 'ON  K1A 0A6']],
     )
   })
 
