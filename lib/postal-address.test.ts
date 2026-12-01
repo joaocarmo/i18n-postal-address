@@ -283,6 +283,66 @@ describe('Postal Address', () => {
     )
   })
 
+  it('should print the district after the city (CN)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'CN',
+    })
+    myAddress
+      .setPostalCode('200062')
+      .setProvince('上海市')
+      .setCity('上海市')
+      .setDependentLocality('普陀区')
+      .setAddress1('中山北路3185号1501室')
+      .setCompanyName('上海邮政科学研究院')
+      .setFamilyName('陈')
+      .setGivenName('家英')
+
+    expect(myAddress.toString()).toBe(
+      '200062\n上海市 上海市 普陀区\n中山北路3185号1501室\n上海邮政科学研究院\n陈家英',
+    )
+  })
+
+  it('should print the district on its own line above the city (CN, english)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'CN',
+    })
+    myAddress
+      .setFamilyName('Chen')
+      .setGivenName('Jiaying')
+      .setAddress1('3185 Zhongshan North Road, Room 1501')
+      .setDependentLocality('Putuo District')
+      .setCity('Shanghai')
+      .setProvince('Shanghai')
+      .setPostalCode('200062')
+      .setCountry('China')
+      .setFormat({ country: 'CN', type: 'english' })
+
+    expect(myAddress.toString()).toBe(
+      'Chen Jiaying\n3185 Zhongshan North Road, Room 1501\nPutuo District\nShanghai\nSHANGHAI, 200062\nCHINA',
+    )
+  })
+
+  it('should print the neighbourhood between the street and the postal code (BR)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'BR',
+    })
+    myAddress
+      .setGivenName('João')
+      .setFamilyName('da Silva')
+      .setAddress1('Avenida Paulista 123, Loja B')
+      .setDependentLocality('Paraíso')
+      .setPostalCode('01311-000')
+      .setCity('São Paulo')
+      .setState('SP')
+
+    expect(myAddress.toString()).toBe(
+      'João da Silva\nAvenida Paulista 123, Loja B\nParaíso\n01311-000 SÃO PAULO SP',
+    )
+  })
+
   it('should output a valid formatted postal address (JP)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
