@@ -152,6 +152,7 @@ export const BR: CountryFormat = {
       ['careOf'],
       ['address1'],
       ['address2'],
+      ['dependentLocality'],
       ['postalCode', { attribute: 'city', transforms: [capitalize] }, 'state'],
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
@@ -218,6 +219,7 @@ export const CN: CountryFormat = {
       ['careOf'],
       ['address1'],
       ['address2'],
+      ['dependentLocality'],
       ['city'],
       [
         { attribute: 'province', transforms: [capitalize, addCommaAfter] },
@@ -230,7 +232,7 @@ export const CN: CountryFormat = {
     array: [
       [{ attribute: 'country', transforms: [capitalize] }],
       ['postalCode'],
-      ['province', 'city'],
+      ['province', 'city', 'dependentLocality'],
       ['careOf'],
       ['address1', 'address2'],
       ['companyName'],
