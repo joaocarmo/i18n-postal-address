@@ -80,8 +80,26 @@ describe('parseFmtLine', () => {
 
     expect(parts).toEqual([
       { attribute: 'state', transforms: ['capitalize'] },
+      { attribute: 'city', separator: '' },
+      { attribute: 'dependentLocality', separator: '' },
+    ])
+  })
+
+  it('should join a part only to a part that printed', () => {
+    expect(parseFmtLine('%C%X%S', { key: 'XX' })).toEqual(['city', 'state'])
+    expect(parseFmtLine('%C%O', { key: 'XX' })).toEqual([
       'city',
-      'dependentLocality',
+      { attribute: 'companyName', separator: '' },
+    ])
+  })
+
+  it('should set no separator for tokens with text between them', () => {
+    const parts = parseFmtLine('%Z %C, %S', { key: 'XX' })
+
+    expect(parts).toEqual([
+      'postalCode',
+      { attribute: 'city', transforms: ['addCommaAfter'] },
+      'state',
     ])
   })
 

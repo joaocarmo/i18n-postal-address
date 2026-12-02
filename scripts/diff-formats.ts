@@ -9,7 +9,8 @@ const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 const TRANSFORMED_PATH = resolve(SCRIPT_DIR, '.cache/transformed-formats.json')
 const PROPOSED_PATH = resolve(SCRIPT_DIR, '.cache/proposed-formats.json')
 
-type FormatPart = string | { attribute: string; transforms?: string[] }
+type FormatPart =
+  string | { attribute: string; transforms?: string[]; separator?: string }
 
 interface FormatEntry {
   default: {
@@ -29,7 +30,11 @@ function normalizePart(part: FormatPart): string {
     .map(normalizeTransform)
     .sort()
     .join(',')
-  return transforms ? `${part.attribute}[${transforms}]` : part.attribute
+  const separator =
+    part.separator === undefined
+      ? ''
+      : `{sep=${JSON.stringify(part.separator)}}`
+  return `${part.attribute}${transforms ? `[${transforms}]` : ''}${separator}`
 }
 
 function normalizeFormat(format: FormatPart[][]): string {
@@ -42,9 +47,16 @@ function formatLine(line: FormatPart[]): string {
     line
       .map((p) => {
         if (typeof p === 'string') return `'${p}'`
-        const transforms = (p.transforms ?? []).join(', ')
-        return transforms
-          ? `{ attribute: '${p.attribute}', transforms: [${transforms}] }`
+        const transforms = (p.transforms ?? [])
+          .map(normalizeTransform)
+          .join(', ')
+        const options = [
+          transforms && `transforms: [${transforms}]`,
+          p.separator !== undefined &&
+            `separator: ${JSON.stringify(p.separator)}`,
+        ].filter(Boolean)
+        return options.length > 0
+          ? `{ attribute: '${p.attribute}', ${options.join(', ')} }`
           : `'${p.attribute}'`
       })
       .join(', ') +
