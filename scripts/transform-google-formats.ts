@@ -6,7 +6,8 @@ const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 const INPUT_PATH = resolve(SCRIPT_DIR, '.cache/google-formats.json')
 const OUTPUT_PATH = resolve(SCRIPT_DIR, '.cache/transformed-formats.json')
 
-type AddressFormatPart = string | { attribute: string; transforms: string[] }
+type AddressFormatPart =
+  string | { attribute: string; transforms?: string[]; separator?: string }
 
 interface GoogleAddressData {
   key: string
@@ -84,14 +85,24 @@ function shouldUppercase(token: string, upperStr: string): boolean {
   return code !== undefined && upperStr.includes(code)
 }
 
-function wrapField(field: string, transforms: string[]): AddressFormatPart {
-  if (transforms.length === 0) return field
-  return { attribute: field, transforms }
+function wrapField(
+  field: string,
+  transforms: string[],
+  joined: boolean,
+): AddressFormatPart {
+  if (transforms.length === 0 && !joined) return field
+  return {
+    attribute: field,
+    ...(transforms.length > 0 && { transforms }),
+    ...(joined && { separator: '' }),
+  }
 }
 
 interface TokenMatch {
   token: string
   trailingLiteral: string
+  // No text at all between this token and the one before, such as %S%C.
+  joined: boolean
 }
 
 function tokenize(segment: string): TokenMatch[] {
@@ -108,7 +119,8 @@ function tokenize(segment: string): TokenMatch[] {
     const nextStart =
       i + 1 < matches.length ? matches[i + 1].index : segment.length
     const trailing = segment.slice(tokenEnd, nextStart).trim()
-    return { token: m.token, trailingLiteral: trailing }
+    const joined = i > 0 && matches[i - 1].index + 2 === m.index
+    return { token: m.token, trailingLiteral: trailing, joined }
   })
 }
 
@@ -119,7 +131,7 @@ export function parseFmtLine(
   const parts: AddressFormatPart[] = []
   const upperStr = data.upper ?? ''
 
-  for (const { token, trailingLiteral } of tokenize(segment)) {
+  for (const { token, trailingLiteral, joined } of tokenize(segment)) {
     if (token === '%X') continue // skip sorting code
 
     if (token === '%N') {
@@ -145,7 +157,7 @@ export function parseFmtLine(
     if (shouldUppercase(token, upperStr)) transforms.push('capitalize')
     if (trailingLiteral.startsWith(',')) transforms.push('addCommaAfter')
 
-    parts.push(wrapField(field, transforms))
+    parts.push(wrapField(field, transforms, joined))
   }
 
   return parts
