@@ -1213,6 +1213,83 @@ describe('Korean Address Format', () => {
   })
 })
 
+describe('fromObject propagation', () => {
+  const create = () =>
+    new PostalAddress({ formats: addressFormats, defaultFormat: 'KR' })
+
+  it('should print the same as the setters (KR)', () => {
+    const address = {
+      province: '경기도',
+      city: '성남시',
+      address1: '판교역로',
+      addressNum: '235',
+      postalCode: '13494',
+    }
+
+    expect(create().fromObject(address).toString()).toBe(
+      create()
+        .setProvince(address.province)
+        .setCity(address.city)
+        .setAddress1(address.address1)
+        .setAddressNum(address.addressNum)
+        .setPostalCode(address.postalCode)
+        .toString(),
+    )
+  })
+
+  it.each([
+    ['setAddress1', 'address1'],
+    ['setDong', 'dong'],
+    ['setCity', 'city'],
+    ['setSi', 'si'],
+    ['setDependentLocality', 'dependentLocality'],
+    ['setGu', 'gu'],
+    ['setDo', 'do'],
+    ['setProvince', 'province'],
+    ['setFamilyName', 'familyName'],
+    ['setSecondFamilyName', 'secondFamilyName'],
+    ['setCountry', 'country'],
+  ] as const)('should fill what %s fills', (setter, attribute) => {
+    expect(
+      create()
+        .fromObject({ [attribute]: 'Portugal' })
+        .toObject(),
+    ).toEqual(create()[setter]('Portugal').toObject())
+  })
+
+  it('should keep a value the caller sets', () => {
+    expect(
+      create()
+        .fromObject({
+          city: 'A',
+          si: 'B',
+          country: 'Portugal',
+          countryAlpha2: 'BR',
+        })
+        .toObject(),
+    ).toMatchObject({ city: 'A', si: 'B', countryAlpha2: 'BR' })
+  })
+
+  it('should fill nothing while propagation is off', () => {
+    expect(
+      create()
+        .setPropagation(false)
+        .fromObject({ city: 'Porto', country: 'Portugal' })
+        .toObject(),
+    ).toMatchObject({ si: '', countryAlpha2: '' })
+  })
+
+  it('should give back the same object', () => {
+    const object = create()
+      .setCity('Porto')
+      .setAddress1('Rua de Santa Catarina')
+      .setCountry('Portugal')
+      .toObject()
+
+    expect(create().fromObject(object).toObject()).toEqual(object)
+  })
+})
+
 describe('Care Of', () => {
   it('should include care-of line when set', () => {
     const myAddress = new PostalAddress({

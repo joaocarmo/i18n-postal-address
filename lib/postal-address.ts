@@ -28,6 +28,15 @@ const adminAreas = [
   'state',
 ] as const satisfies (keyof AddressObject)[]
 
+// The setters fill these pairs too, while propagation is on.
+const relatedAttributes = [
+  ['address1', 'dong'],
+  ['city', 'si'],
+  ['dependentLocality', 'gu'],
+  ['do', 'province'],
+  ['familyName', 'secondFamilyName'],
+] as const satisfies [keyof AddressObject, keyof AddressObject][]
+
 class PostalAddress implements PostalAddressInterface {
   private formatForCountry: string
 
@@ -423,7 +432,19 @@ class PostalAddress implements PostalAddressInterface {
   }
 
   public fromObject(presetState: Partial<AddressObject>): this {
-    this.object = constructInitialObject(presetState)
+    const object = constructInitialObject(presetState)
+
+    // A value the caller sets wins over a propagated one.
+    if (this.propagateToRelatedProperties) {
+      relatedAttributes.forEach(([first, second]) => {
+        object[first] ||= object[second]
+        object[second] ||= object[first]
+      })
+      object.countryAlpha2 ||=
+        countryCodesByKey.get(toCountryKey(object.country)) ?? ''
+    }
+
+    this.object = object
 
     return this
   }
