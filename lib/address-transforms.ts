@@ -8,13 +8,11 @@ export const addCommaAfter: TransformFunction = (value) => {
   return value
 }
 
-// Romanian text often has s and t with a cedilla where comma below is correct.
+// In the formats that use it, a region and a city that differ only by accents
+// are the same place. Dropping the marks also matches a Romanian cedilla
+// with the correct comma below.
 const comparable = (value: string) =>
-  value
-    .normalize('NFD')
-    .replace(/([st])\u0326/gi, '$1\u0327')
-    .trim()
-    .toLowerCase()
+  value.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase()
 
 export const omitIfSameAsCity: TransformFunction = (value, address) => {
   if (
