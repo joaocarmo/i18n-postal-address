@@ -1228,9 +1228,10 @@ describe('Chinese type', () => {
         .setRegion('臺北市')
         .setCity('中正區')
         .setAddress1('忠孝東路一段1號')
+        .setAddress2('5樓')
         .setCountry('臺灣')
         .toString(),
-    ).toBe('臺灣\n100\n臺北市中正區\n忠孝東路一段1號\n中華郵政\n陳大文')
+    ).toBe('臺灣\n100\n臺北市中正區\n忠孝東路一段1號 5樓\n中華郵政\n陳大文')
   })
 
   it('should print the area and district on separate lines (HK)', () => {

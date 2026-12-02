@@ -1,7 +1,4 @@
-import type {
-  AddressFormat,
-  AddressFormatPart,
-} from '../types/address-format.js'
+import type { AddressFormat } from '../types/address-format.js'
 import {
   addCommaAfter,
   capitalize,
@@ -12,14 +9,6 @@ import {
 export type CountryFormat = {
   [key: string]: AddressFormat
 }
-
-const _zhName: AddressFormatPart[] = [
-  'familyName',
-  { attribute: 'givenName', separator: '' },
-  { attribute: 'additionalName', separator: '' },
-  'honorificPrefix',
-  'honorificSuffix',
-]
 
 export const AR: CountryFormat = {
   default: {
@@ -1956,10 +1945,15 @@ export const HK: CountryFormat = {
       ['region'],
       ['city'],
       ['careOf'],
-      ['address1'],
-      ['address2'],
+      ['address1', 'address2'],
       ['companyName'],
-      _zhName,
+      [
+        'familyName',
+        { attribute: 'givenName', separator: '' },
+        { attribute: 'additionalName', separator: '' },
+        'honorificPrefix',
+        'honorificSuffix',
+      ],
     ],
   },
   default: {
@@ -2858,10 +2852,15 @@ export const MO: CountryFormat = {
     array: [
       [{ attribute: 'country', transforms: [capitalize] }],
       ['careOf'],
-      ['address1'],
-      ['address2'],
+      ['address1', 'address2'],
       ['companyName'],
-      _zhName,
+      [
+        'familyName',
+        { attribute: 'givenName', separator: '' },
+        { attribute: 'additionalName', separator: '' },
+        'honorificPrefix',
+        'honorificSuffix',
+      ],
     ],
   },
   default: {
@@ -3908,10 +3907,15 @@ export const TW: CountryFormat = {
       ['postalCode'],
       ['region', { attribute: 'city', separator: '' }],
       ['careOf'],
-      ['address1'],
-      ['address2'],
+      ['address1', 'address2'],
       ['companyName'],
-      _zhName,
+      [
+        'familyName',
+        { attribute: 'givenName', separator: '' },
+        { attribute: 'additionalName', separator: '' },
+        'honorificPrefix',
+        'honorificSuffix',
+      ],
     ],
   },
   default: {
