@@ -32,6 +32,8 @@ export const containsValidTokens = (format: AcceptAddressFormat): boolean =>
       )
     : false
 
+const partKeys = new Set(['attribute', 'separator', 'transforms'])
+
 const isValidPart = (cell: unknown): boolean => {
   if (typeof cell === 'string') {
     return true
@@ -45,16 +47,22 @@ const isValidPart = (cell: unknown): boolean => {
     cell as Partial<AddressFormatOptions>
 
   return (
+    Object.keys(cell).every((key) => partKeys.has(key)) &&
     typeof attribute === 'string' &&
-    (separator === undefined || typeof separator === 'string') &&
-    (transforms === undefined ||
+    (separator == null || typeof separator === 'string') &&
+    (transforms == null ||
       (Array.isArray(transforms) &&
-        transforms.every((transform) => typeof transform === 'function')))
+        Array.from(transforms).every(
+          (transform) => transform == null || typeof transform === 'function',
+        )))
   )
 }
 
+// Array.from() turns holes into undefined, which every() would skip.
 export const isValidFormat = (format: AcceptAddressFormat): boolean =>
   Array.isArray(format) &&
   Array.isArray(format[0]) &&
   format[0].length > 0 &&
-  format.every((row) => Array.isArray(row) && row.every(isValidPart))
+  Array.from(format).every(
+    (row) => Array.isArray(row) && Array.from(row).every(isValidPart),
+  )

@@ -2,7 +2,11 @@ import PostalAddress, { addressFormats } from './index.js'
 import PostalAddressError from './postal-address-error.js'
 import objectInitialState from './object-initial-state.js'
 import { addCommaAfter } from './address-transforms.js'
-import type { AddFormatArgs, FormatTypes } from './types/address-format.js'
+import type {
+  AddFormatArgs,
+  FormatTypes,
+  PostalAddressOptions,
+} from './types/address-format.js'
 import * as formats from './formats/index.js'
 
 const expectedOutputRUBusiness = `\
@@ -724,7 +728,7 @@ describe('Custom Formats', () => {
         country: 'PT',
         format: [],
       },
-      'Format is invalid, should be an array of arrays of strings or objects',
+      'Format is invalid: each part must be a string or an object with a string attribute, an optional string separator and an optional array of functions as transforms',
     ],
     [
       {
@@ -1958,10 +1962,45 @@ describe('Format part checks', () => {
       }),
     ).toThrow(
       new PostalAddressError(
-        'Format is invalid, should be an array of arrays of strings or objects',
+        'Format is invalid: each part must be a string or an object with a string attribute, an optional string separator and an optional array of functions as transforms',
       ),
     )
   })
+})
+
+describe('Format checks in the constructor', () => {
+  const create = (formats: unknown) =>
+    new PostalAddress({
+      formats: formats as PostalAddressOptions['formats'],
+      defaultFormat: 'ZZ',
+    })
+
+  it('should reject a format part with a wrong option', () => {
+    expect(() =>
+      create({
+        ZZ: { default: { array: [[{ attribute: 'city', separator: 5 }]] } },
+      }),
+    ).toThrow(
+      new PostalAddressError(
+        'Format "default" of "ZZ" is invalid: each part must be a string or an object with a string attribute, an optional string separator and an optional array of functions as transforms',
+      ),
+    )
+  })
+
+  it('should reject an unknown attribute', () => {
+    expect(() => create({ ZZ: { default: { array: [['town']] } } })).toThrow(
+      new PostalAddressError(
+        'Format "default" of "ZZ" contains invalid tokens',
+      ),
+    )
+  })
+
+  it.each([[{ default: {} }], [{ default: null }], [null]])(
+    'should accept a country with no format array: %o',
+    (country) => {
+      expect(create({ ZZ: country }).toArray()).toEqual([])
+    },
+  )
 })
 
 describe('Format type checks', () => {
