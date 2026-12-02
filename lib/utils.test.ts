@@ -46,8 +46,22 @@ describe('test the format validator fn', () => {
     ['invalid', ['string'], false],
     ['invalid', [{ attribute: 'string' }], false],
     ['invalid', [[{}]], false],
+    ['invalid', [[{ attribute: 'city', separator: 5 }]], false],
+    ['invalid', [[{ attribute: 'city', transforms: 'capitalize' }]], false],
+    ['invalid', [[{ attribute: 'city', transforms: ['capitalize'] }]], false],
+    ['invalid', [['city'], [1]], false],
+    ['invalid', [['city'], [null]], false],
+    ['invalid', [['city'], 'postalCode'], false],
     ['valid', [['string']], true],
     ['valid', [[{ attribute: 'string' }]], true],
+    [
+      'valid',
+      [
+        ['givenName', { attribute: 'familyName', separator: '' }],
+        [{ attribute: 'city', transforms: [(value: string) => value] }],
+      ],
+      true,
+    ],
   ]
 
   it.each(formats)('testing %s format: %s', (description, format, expected) => {

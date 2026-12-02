@@ -1941,6 +1941,29 @@ describe('Format without a matching type', () => {
   })
 })
 
+describe('Format part checks', () => {
+  it.each([
+    [{ attribute: 'familyName', separator: 5 }],
+    [{ attribute: 'city', transforms: 'capitalize' }],
+  ])('should reject a part with a wrong option in addFormat: %o', (part) => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'US',
+    })
+
+    expect(() =>
+      myAddress.addFormat({
+        country: 'ZZ',
+        format: [['givenName', part]] as AddFormatArgs['format'],
+      }),
+    ).toThrow(
+      new PostalAddressError(
+        'Format is invalid, should be an array of arrays of strings or objects',
+      ),
+    )
+  })
+})
+
 describe('Format type checks', () => {
   it('should reject an unknown type in setFormat', () => {
     const myAddress = new PostalAddress({

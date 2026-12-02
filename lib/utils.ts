@@ -1,6 +1,7 @@
 import objectInitialState from './object-initial-state.js'
 import type {
   AcceptAddressFormat,
+  AddressFormatOptions,
   AddressObject,
 } from './types/address-format.js'
 
@@ -31,21 +32,29 @@ export const containsValidTokens = (format: AcceptAddressFormat): boolean =>
       )
     : false
 
-export const isValidFormat = (format: AcceptAddressFormat): boolean => {
-  if (Array.isArray(format)) {
-    const [row] = format
-
-    if (Array.isArray(row)) {
-      const [cell] = row
-
-      if (typeof cell === 'string') {
-        return true
-      }
-
-      if (typeof cell === 'object' && typeof cell.attribute === 'string') {
-        return true
-      }
-    }
+const isValidPart = (cell: unknown): boolean => {
+  if (typeof cell === 'string') {
+    return true
   }
-  return false
+
+  if (typeof cell !== 'object' || cell === null) {
+    return false
+  }
+
+  const { attribute, separator, transforms } =
+    cell as Partial<AddressFormatOptions>
+
+  return (
+    typeof attribute === 'string' &&
+    (separator === undefined || typeof separator === 'string') &&
+    (transforms === undefined ||
+      (Array.isArray(transforms) &&
+        transforms.every((transform) => typeof transform === 'function')))
+  )
 }
+
+export const isValidFormat = (format: AcceptAddressFormat): boolean =>
+  Array.isArray(format) &&
+  Array.isArray(format[0]) &&
+  format[0].length > 0 &&
+  format.every((row) => Array.isArray(row) && row.every(isValidPart))
