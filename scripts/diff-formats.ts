@@ -47,10 +47,13 @@ function formatLine(line: FormatPart[]): string {
     line
       .map((p) => {
         if (typeof p === 'string') return `'${p}'`
-        const transforms = (p.transforms ?? []).join(', ')
+        const transforms = (p.transforms ?? [])
+          .map(normalizeTransform)
+          .join(', ')
         const options = [
           transforms && `transforms: [${transforms}]`,
-          p.separator !== undefined && `separator: '${p.separator}'`,
+          p.separator !== undefined &&
+            `separator: ${JSON.stringify(p.separator)}`,
         ].filter(Boolean)
         return options.length > 0
           ? `{ attribute: '${p.attribute}', ${options.join(', ')} }`

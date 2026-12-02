@@ -85,6 +85,14 @@ describe('parseFmtLine', () => {
     ])
   })
 
+  it('should join a part only to a part that printed', () => {
+    expect(parseFmtLine('%C%X%S', { key: 'XX' })).toEqual(['city', 'state'])
+    expect(parseFmtLine('%C%O', { key: 'XX' })).toEqual([
+      'city',
+      { attribute: 'companyName', separator: '' },
+    ])
+  })
+
   it('should set no separator for tokens with text between them', () => {
     const parts = parseFmtLine('%Z %C, %S', { key: 'XX' })
 

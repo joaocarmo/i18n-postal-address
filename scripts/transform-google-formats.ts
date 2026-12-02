@@ -124,29 +124,33 @@ function tokenize(segment: string): TokenMatch[] {
   })
 }
 
+// %A adds address1. The caller adds address2 as a separate line.
+const FIXED_PARTS: Record<string, string[]> = {
+  '%N': ['honorificPrefix', 'givenName', 'additionalName', 'familyName'],
+  '%O': ['companyName'],
+  '%A': ['address1'],
+}
+
 export function parseFmtLine(
   segment: string,
   data: GoogleAddressData,
 ): AddressFormatPart[] {
   const parts: AddressFormatPart[] = []
   const upperStr = data.upper ?? ''
+  // A part joins the one before only if the token before printed a part.
+  let previousPrinted = false
 
   for (const { token, trailingLiteral, joined } of tokenize(segment)) {
+    const join = joined && previousPrinted
+    previousPrinted = false
+
     if (token === '%X') continue // skip sorting code
 
-    if (token === '%N') {
-      parts.push('honorificPrefix', 'givenName', 'additionalName', 'familyName')
-      continue
-    }
-
-    if (token === '%O') {
-      parts.push('companyName')
-      continue
-    }
-
-    if (token === '%A') {
-      // %A on a line adds address1; address2 added as separate line by caller
-      parts.push('address1')
+    const fixed = FIXED_PARTS[token]
+    if (fixed) {
+      const [first, ...rest] = fixed
+      parts.push(wrapField(first, [], join), ...rest)
+      previousPrinted = true
       continue
     }
 
@@ -157,7 +161,8 @@ export function parseFmtLine(
     if (shouldUppercase(token, upperStr)) transforms.push('capitalize')
     if (trailingLiteral.startsWith(',')) transforms.push('addCommaAfter')
 
-    parts.push(wrapField(field, transforms, joined))
+    parts.push(wrapField(field, transforms, join))
+    previousPrinted = true
   }
 
   return parts
