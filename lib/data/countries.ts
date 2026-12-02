@@ -1,3 +1,5 @@
+import { toComparable } from '../utils.js'
+
 const countries = {
   Afghanistan: 'AF',
   'Aland Islands': 'AX',
@@ -341,12 +343,7 @@ export type CountryAlpha2 = (typeof countries)[CountryName]
 
 // Names match regardless of case, accents, apostrophe style and surrounding spaces.
 export const toCountryKey = (name: string): string =>
-  name
-    .trim()
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .replace(/\u2019/g, "'")
-    .toLowerCase()
+  toComparable(name).replace(/\u2019/g, "'")
 
 export const countryCodesByKey: ReadonlyMap<string, CountryAlpha2> = new Map(
   Object.entries(countries).map(([name, code]) => [toCountryKey(name), code]),
