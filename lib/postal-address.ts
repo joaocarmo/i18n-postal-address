@@ -34,7 +34,6 @@ const relatedAttributes = [
   ['city', 'si'],
   ['dependentLocality', 'gu'],
   ['do', 'province'],
-  ['familyName', 'secondFamilyName'],
 ] as const satisfies [keyof AddressObject, keyof AddressObject][]
 
 class PostalAddress implements PostalAddressInterface {
@@ -440,6 +439,11 @@ class PostalAddress implements PostalAddressInterface {
         object[first] ||= object[second]
         object[second] ||= object[first]
       })
+      // With a first surname set, familyName can hold both surnames.
+      if (!object.firstFamilyName) {
+        object.familyName ||= object.secondFamilyName
+        object.secondFamilyName ||= object.familyName
+      }
       object.countryAlpha2 ||=
         countryCodesByKey.get(toCountryKey(object.country)) ?? ''
     }

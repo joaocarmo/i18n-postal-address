@@ -180,7 +180,8 @@ The default type of `CN` prints the name without spaces, and that of `JP` prints
     current or an earlier ISO 3166-1 short name, the name that browsers show,
     or a common alternative, such as Ivory Coast. Case, accents and spaces
     around the name do not matter
-  fromObject() fills the same attributes, but keeps a value it is given
+  fromObject() fills the same attributes, but keeps a value it is given.
+    It fills familyName and secondFamilyName only without a firstFamilyName
 */
 
 postalAddress.setPropagation(false)
@@ -191,8 +192,9 @@ Propagation also covers the first administrative level. Formats read it as `stat
 ### Objects
 
 ```js
-// Replaces every attribute; attributes left out become empty.
-// While propagation is on, it fills related attributes as the setters do.
+// Replaces every attribute. While propagation is on, it fills related
+// attributes as the setters do; the others left out become empty.
+// Turn propagation off to restore a saved object exactly.
 postalAddress.fromObject({ givenName: 'Ana', city: 'Porto' })
 
 // Returns a copy of every attribute

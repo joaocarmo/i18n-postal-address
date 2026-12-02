@@ -1237,24 +1237,36 @@ describe('fromObject propagation', () => {
     )
   })
 
-  it.each([
-    ['setAddress1', 'address1'],
-    ['setDong', 'dong'],
-    ['setCity', 'city'],
-    ['setSi', 'si'],
-    ['setDependentLocality', 'dependentLocality'],
-    ['setGu', 'gu'],
-    ['setDo', 'do'],
-    ['setProvince', 'province'],
-    ['setFamilyName', 'familyName'],
-    ['setSecondFamilyName', 'secondFamilyName'],
-    ['setCountry', 'country'],
-  ] as const)('should fill what %s fills', (setter, attribute) => {
+  // Every setter named after an attribute, so a new propagation shows here.
+  const setters = Object.getOwnPropertyNames(PostalAddress.prototype)
+    .filter((name) => name.startsWith('set'))
+    .map((name) => [name, name[3].toLowerCase() + name.slice(4)])
+    .filter(([, attribute]) => attribute in objectInitialState)
+
+  it.each(setters)('should fill what %s fills', (setter, attribute) => {
+    const viaSetter = create()
+    ;(viaSetter as unknown as Record<string, (value: string) => unknown>)[
+      setter
+    ]('Portugal')
+
     expect(
       create()
         .fromObject({ [attribute]: 'Portugal' })
         .toObject(),
-    ).toEqual(create()[setter]('Portugal').toObject())
+    ).toEqual(viaSetter.toObject())
+  })
+
+  it('should keep both surnames in familyName when a first surname is set (ES)', () => {
+    expect(
+      new PostalAddress({ formats: addressFormats, defaultFormat: 'ES' })
+        .fromObject({
+          givenName: 'Ana',
+          firstFamilyName: 'García',
+          familyName: 'García López',
+          city: 'Madrid',
+        })
+        .toArray(),
+    ).toEqual([['Ana', 'García'], ['MADRID']])
   })
 
   it('should keep a value the caller sets', () => {
@@ -1268,6 +1280,14 @@ describe('fromObject propagation', () => {
         })
         .toObject(),
     ).toMatchObject({ city: 'A', si: 'B', countryAlpha2: 'BR' })
+  })
+
+  it('should restore an object exactly while propagation is off', () => {
+    const object = create().setPropagation(false).setCity('Seoul').toObject()
+
+    expect(
+      create().setPropagation(false).fromObject(object).toObject(),
+    ).toEqual(object)
   })
 
   it('should fill nothing while propagation is off', () => {
