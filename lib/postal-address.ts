@@ -85,7 +85,14 @@ class PostalAddress implements PostalAddressInterface {
     this.object = constructInitialObject()
     this.allowed = {
       formatForCountry: formatKeys,
-      formatForType: ['business', 'default', 'english', 'french', 'personal'],
+      formatForType: [
+        'business',
+        'chinese',
+        'default',
+        'english',
+        'french',
+        'personal',
+      ],
     }
     this.addressFormats = { ...formats }
   }

@@ -148,7 +148,7 @@ These affect the output format
   Define whether text transformations should be executed
 
   country: 'CA' | ... (an ISO 3166-1 alpha-2 code, in any case)
-  type: 'business' | 'english' | 'default' | 'french' | 'personal'
+  type: 'business' | 'chinese' | 'english' | 'default' | 'french' | 'personal'
   useTransforms: true | false
 */
 
@@ -161,6 +161,8 @@ postalAddress.setFormat({ country, type, useTransforms })
 ```
 
 The `english` type of `CN`, `JP`, `KR` and `KP` gives the Latin-script order, for an address written in Latin script. It does not transliterate the values.
+
+The `chinese` type of `TW`, `HK` and `MO` gives the Chinese-script order, from the largest area to the name, for an address written in Chinese. Their default type gives the Latin-script order. In `CN`, the `chinese` type is the default type.
 
 In the default type of `CN`, `JP`, `KR` and `KP`, `honorificPrefix` and `honorificSuffix` both print after the name, in that order, because these languages put honorifics there: `郵政 太郎 様`, `李志敏 先生 收`. The `english` type prints `honorificPrefix` before the name.
 
