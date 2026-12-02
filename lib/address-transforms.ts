@@ -1,4 +1,5 @@
 import type { TransformFunction } from './types/address-format.js'
+import { toComparable } from './utils.js'
 
 export const addCommaAfter: TransformFunction = (value) => {
   if (value && typeof value === 'string' && !value.endsWith(',')) {
@@ -8,17 +9,12 @@ export const addCommaAfter: TransformFunction = (value) => {
   return value
 }
 
-// In the formats that use it, a region and a city that differ only by accents
-// are the same place. Dropping the marks also matches a Romanian cedilla
-// with the correct comma below.
-const comparable = (value: string) =>
-  value.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase()
-
+// Ignores case and accents, so a Romanian cedilla matches the comma below.
 export const omitIfSameAsCity: TransformFunction = (value, address) => {
   if (
     typeof value === 'string' &&
     typeof address?.city === 'string' &&
-    comparable(value) === comparable(address.city)
+    toComparable(value) === toComparable(address.city)
   ) {
     return ''
   }

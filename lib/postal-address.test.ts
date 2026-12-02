@@ -1495,6 +1495,8 @@ describe('Region Same As City', () => {
       [['20100', 'PUNTA DEL ESTE,', 'MALDONADO']],
     ],
     ['UY', 'Canelones', 'Canelones', '90000', [['90000', 'CANELONES']]],
+    ['UY', 'Paysandu', 'Paysandú', '60000', [['60000', 'PAYSANDU']]],
+    ['RO', 'Constanta', 'Constanța', '900001', [['900001', 'CONSTANTA']]],
     ['RO', 'Brașov', 'Brașov', '500030', [['500030', 'BRAȘOV']]],
     [
       'RO',
