@@ -304,7 +304,11 @@ export const CN: CountryFormat = {
     array: [
       [{ attribute: 'country', transforms: [capitalize] }],
       ['postalCode'],
-      ['province', 'city', 'dependentLocality'],
+      [
+        { attribute: 'province', transforms: [omitIfSameAsCity] },
+        'city',
+        'dependentLocality',
+      ],
       ['careOf'],
       ['address1', 'address2'],
       ['companyName'],
