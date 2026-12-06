@@ -537,6 +537,40 @@ describe('Postal Address', () => {
     ])
   })
 
+  it('should print the Postfach on its own line above the town (CH)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'CH',
+    })
+    myAddress
+      .setCompanyName('Meier AG')
+      .setAddress1('Mühlegasse 15, Bolligen')
+      .setAddress2('Postfach')
+      .setPostalCode('3000')
+      .setCity('Bern 8')
+
+    expect(myAddress.toString()).toBe(
+      'Meier AG\nMühlegasse 15, Bolligen\nPostfach\n3000 Bern 8',
+    )
+  })
+
+  it('should keep a flat written with the house number on the street line (CH)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'CH',
+    })
+    myAddress
+      .setGivenName('Anna')
+      .setFamilyName('Muster')
+      .setAddress1('Bahnhofstrasse 4a/8')
+      .setPostalCode('8001')
+      .setCity('Zürich')
+
+    expect(myAddress.toString()).toBe(
+      'Anna Muster\nBahnhofstrasse 4a/8\n8001 Zürich',
+    )
+  })
+
   it('should print the company first and no comma on the last line (AU)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
