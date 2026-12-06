@@ -148,7 +148,7 @@ These affect the output format
   Define whether text transformations should be executed
 
   country: 'CA' | ... (an ISO 3166-1 alpha-2 code, in any case)
-  type: 'business' | 'english' | 'default' | 'french' | 'personal'
+  type: 'business' | 'chinese' | 'english' | 'default' | 'french' | 'personal'
   useTransforms: true | false
 */
 
@@ -161,6 +161,8 @@ postalAddress.setFormat({ country, type, useTransforms })
 ```
 
 The `english` type of `CN`, `JP`, `KR` and `KP` gives the Latin-script order, for an address written in Latin script. It does not transliterate the values.
+
+The `chinese` type of `TW`, `HK` and `MO` gives the Chinese-script order, from the largest area to the name, for an address written in Chinese. Their default type gives the Latin-script order. In `CN`, the `chinese` type is the default type.
 
 In the default type of `CN`, `JP`, `KR` and `KP`, `honorificPrefix` and `honorificSuffix` both print after the name, in that order, because these languages put honorifics there: `郵政 太郎 様`, `李志敏 先生 收`. The `english` type prints `honorificPrefix` before the name.
 
@@ -218,6 +220,8 @@ const businessFormat = postalAddress.getAddressFormat({
 })
 ```
 
+`getAddressFormat()` returns a copy. To change a format, use `addFormat()`.
+
 You can also import the full format definitions directly:
 
 ```js
@@ -250,6 +254,8 @@ Additional formats can be added or existing ones can be replaced
       between the part and the part before it, when both have a value. An
       empty part with a separator is skipped, so the next part with a
       separator joins the part before it
+    - Any other key, or a value of the wrong type, throws a
+      PostalAddressError in addFormat() and in the constructor
 */
 
 const addCommaAfter = (value) => `${value},`
@@ -316,6 +322,8 @@ Only the `KR` and `KP` formats print `addressNum`. Other formats ignore it.
 Only the `KR` default format prints `jobTitle`, before the name, as Korea Post asks.
 
 In `KR`, `si` holds a city or county (`-si`, `-gun`), and `gu` holds the level below it (`-gu`, `-eup`, `-myeon`). Leave `si` empty for an autonomous district of Seoul or a metropolitan city, which goes in `gu`. `address2` holds the detailed address (building, floor, unit) and the reference item in brackets, such as `(어진동)`.
+
+In `CH`, write the flat with the house number in `address1`, such as `Bahnhofstrasse 4a/8`. `address2` prints on its own line, for a `Postfach`.
 
 In `RU`, `region` holds the district (район) and prints below the town. `republic` or `state` holds the subject (republic, krai or oblast).
 

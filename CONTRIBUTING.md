@@ -30,6 +30,7 @@ CI runs the smoke test on Node.js 18 and 22, the oldest version `engines` allows
   - major: a removal. Deprecate first.
 - Code, comments and commit messages use American English. Docs, PRs and issues use British English, short sentences and digits for quantities.
 - A comment says only what the code cannot show. Leave ticket IDs, dates and history out of comments and test names, except in `TODO(#123)`. A reason for leaving something out goes in the commit or PR, not in a comment.
+- A comment that documents a declaration uses JSDoc (`/** */`), with no types or `@param` and `@returns` that repeat the signature. A function's comment starts with a verb in the third person. A comment about the implementation uses `//`.
 - Test names start with "should".
 - A new dependency needs a reason that a few lines of code cannot cover, and a healthy project: recent releases, active maintenance and wide use on GitHub and npm.
 - GitHub Actions use a full version tag, such as `uses: actions/checkout@v7.0.1`. `.github/workflows/actions.lock` pins each action to a commit. After you change a `uses:` line, run [`gh actions-lock`][gh-actions-lock] and commit the lockfile.
@@ -52,7 +53,7 @@ When sources disagree, follow the first that applies:
 
 1. The format that the national postal operator or regulator publishes, or a government standard, such as the order of a romanised name.
 2. A format this library wrote for that country. Keep it unless a higher source contradicts it or it harms delivery.
-3. Google's data. It is the baseline where the library has no format of its own, including the countries that reuse the format of `AR`.
+3. Google's data. It is the baseline where the library has no format of its own.
 
 Cite the source of each format change in the PR. A change that only matches Google, against a format written for that country, needs another reason.
 
@@ -78,11 +79,15 @@ The formats leave out Google's literal text, such as `〒` or the `CH-` prefix, 
 - `CA`: `address1` and `address2` on 1 line, which Canada Post accepts with the unit after the street type.
 - `CA`: 2 spaces between the province and the postal code, as Canada Post asks.
 - `MZ`: a space between the city and the province. Google writes none, which would run the 2 names together.
-- The city in capitals in `AR`, the countries that reuse its format, `NO` and `SE`. Capitals never harm sorting.
-- A `state` line in `BG`, `HU`, `PY` and `EC`. It prints only when it is set.
-- `AR` and `ES`: `address1` and `address2` on 1 line, because the floor and flat follow the street and number, such as `Calle Ledesma, 20, 4.º bis`.
+- The city in capitals in `CL`, `PY`, `NO` and `SE`. Capitals never harm sorting.
+- A `state` line in `BG`, `HU` and `EC`. It prints only when it is set.
+- `CL`: the region in capitals, as the UPU addressing sheet shows.
+- `PY`: the department after the locality, on the postal code line, as the UPU addressing sheet shows.
+- `CL`: `address1` and `address2` on 1 line, because the floor and flat follow the street and number. The UPU sheet shows `Avenida Palena 1084, Depto. 505, Piso 5`.
+- `ES`: `address1` and `address2` on 1 line, after a comma, because the floor and door follow the street and number, such as `Calle Huertas 18, 4º, C` in the UPU addressing sheet.
+- `AR`: the company above the name, as the UPU addressing sheet shows.
 
-Other reports are not reviewed yet. In `CH`, Swiss Post writes the flat on the street line (`Bahnhofstrasse 4a/8`) and a `Postfach` on its own line, so 1 line for `address1` and `address2` fits only the first.
+Other reports are not reviewed yet.
 
 ## Release
 

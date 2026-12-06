@@ -13,6 +13,7 @@ export type CountryFormat = {
 export const AR: CountryFormat = {
   default: {
     array: [
+      ['companyName'],
       [
         'honorificPrefix',
         'givenName',
@@ -21,9 +22,9 @@ export const AR: CountryFormat = {
         'secondFamilyName',
         'honorificSuffix',
       ],
-      ['companyName'],
       ['careOf'],
-      ['address1', 'address2'],
+      ['address1'],
+      ['address2'],
       [
         { attribute: 'postalCode', transforms: [capitalize] },
         { attribute: 'city', transforms: [capitalize] },
@@ -47,12 +48,82 @@ const _ar: CountryFormat = {
       ],
       ['companyName'],
       ['careOf'],
-      ['address1', 'address2'],
+      ['address1'],
+      ['address2'],
       [
         { attribute: 'postalCode', transforms: [capitalize] },
         { attribute: 'city', transforms: [capitalize] },
       ],
       ['state'],
+      [{ attribute: 'country', transforms: [capitalize] }],
+    ],
+  },
+}
+
+export const BO: CountryFormat = {
+  default: {
+    array: [
+      [
+        'honorificPrefix',
+        'givenName',
+        'additionalName',
+        'firstFamilyName',
+        'secondFamilyName',
+        'honorificSuffix',
+      ],
+      ['companyName'],
+      ['careOf'],
+      ['address1', 'address2'],
+      [{ attribute: 'city', transforms: [capitalize] }],
+      [{ attribute: 'country', transforms: [capitalize] }],
+    ],
+  },
+}
+
+export const CL: CountryFormat = {
+  default: {
+    array: [
+      [
+        'honorificPrefix',
+        'givenName',
+        'additionalName',
+        'firstFamilyName',
+        'secondFamilyName',
+        'honorificSuffix',
+      ],
+      ['companyName'],
+      ['careOf'],
+      ['address1', 'address2'],
+      [
+        { attribute: 'postalCode', transforms: [capitalize] },
+        { attribute: 'city', transforms: [capitalize] },
+      ],
+      [{ attribute: 'state', transforms: [capitalize] }],
+      [{ attribute: 'country', transforms: [capitalize] }],
+    ],
+  },
+}
+
+export const PY: CountryFormat = {
+  default: {
+    array: [
+      [
+        'honorificPrefix',
+        'givenName',
+        'additionalName',
+        'firstFamilyName',
+        'secondFamilyName',
+        'honorificSuffix',
+      ],
+      ['companyName'],
+      ['careOf'],
+      ['address1'],
+      ['address2'],
+      [
+        'postalCode',
+        { attribute: 'city', transforms: [capitalize, addCommaAfter] },
+        { attribute: 'state', transforms: [capitalize] },
+      ],
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
@@ -152,6 +223,7 @@ export const BR: CountryFormat = {
       ['careOf'],
       ['address1'],
       ['address2'],
+      ['dependentLocality'],
       ['postalCode', { attribute: 'city', transforms: [capitalize] }, 'state'],
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
@@ -197,7 +269,8 @@ export const CH: CountryFormat = {
         'honorificSuffix',
       ],
       ['careOf'],
-      ['address1', 'address2'],
+      ['address1'],
+      ['address2'],
       ['postalCode', 'city'],
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
@@ -218,6 +291,7 @@ export const CN: CountryFormat = {
       ['careOf'],
       ['address1'],
       ['address2'],
+      ['dependentLocality'],
       ['city'],
       [
         { attribute: 'province', transforms: [capitalize, addCommaAfter] },
@@ -230,7 +304,7 @@ export const CN: CountryFormat = {
     array: [
       [{ attribute: 'country', transforms: [capitalize] }],
       ['postalCode'],
-      ['province', 'city'],
+      ['province', 'city', 'dependentLocality'],
       ['careOf'],
       ['address1', 'address2'],
       ['companyName'],
@@ -320,7 +394,7 @@ export const ES: CountryFormat = {
       ],
       ['companyName'],
       ['careOf'],
-      ['address1', 'address2'],
+      [{ attribute: 'address1', transforms: [addCommaAfter] }, 'address2'],
       ['postalCode', { attribute: 'city', transforms: [capitalize] }],
       ['state'],
       [{ attribute: 'country', transforms: [capitalize] }],
@@ -515,10 +589,10 @@ export const KP: CountryFormat = {
       ['companyName'],
       ['careOf'],
       [{ attribute: 'addressNum', transforms: [addCommaAfter] }, 'dong'],
+      ['address2'],
       ['gu'],
       ['si'],
-      ['do'],
-      ['postalCode'],
+      [{ attribute: 'do', transforms: [addCommaAfter] }, 'postalCode'],
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
@@ -1939,6 +2013,23 @@ export const GY: CountryFormat = {
 }
 
 export const HK: CountryFormat = {
+  chinese: {
+    array: [
+      [{ attribute: 'country', transforms: [capitalize] }],
+      ['region'],
+      ['city'],
+      ['careOf'],
+      ['address1', 'address2'],
+      ['companyName'],
+      [
+        'familyName',
+        { attribute: 'givenName', separator: '' },
+        { attribute: 'additionalName', separator: '' },
+        'honorificPrefix',
+        'honorificSuffix',
+      ],
+    ],
+  },
   default: {
     array: [
       [
@@ -2831,6 +2922,21 @@ export const MN: CountryFormat = {
 }
 
 export const MO: CountryFormat = {
+  chinese: {
+    array: [
+      [{ attribute: 'country', transforms: [capitalize] }],
+      ['careOf'],
+      ['address1', 'address2'],
+      ['companyName'],
+      [
+        'familyName',
+        { attribute: 'givenName', separator: '' },
+        { attribute: 'additionalName', separator: '' },
+        'honorificPrefix',
+        'honorificSuffix',
+      ],
+    ],
+  },
   default: {
     array: [
       [
@@ -3869,6 +3975,23 @@ export const TV: CountryFormat = {
 }
 
 export const TW: CountryFormat = {
+  chinese: {
+    array: [
+      [{ attribute: 'country', transforms: [capitalize] }],
+      ['postalCode'],
+      ['region', { attribute: 'city', separator: '' }],
+      ['careOf'],
+      ['address1', 'address2'],
+      ['companyName'],
+      [
+        'familyName',
+        { attribute: 'givenName', separator: '' },
+        { attribute: 'additionalName', separator: '' },
+        'honorificPrefix',
+        'honorificSuffix',
+      ],
+    ],
+  },
   default: {
     array: [
       [
@@ -4534,7 +4657,7 @@ export const ZW: CountryFormat = {
   },
 }
 
-export { _ar as BO, _ar as CL, _ar as EC, _ar as PY }
+export { _ar as EC }
 export { HR as RS, HR as SI }
 
 export { NL as AW, NL as BQ, NL as CW, NL as SX }

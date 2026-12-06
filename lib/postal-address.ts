@@ -13,11 +13,15 @@ import type {
 } from './types/address-format.js'
 import arrayParser from './address-parsers.js'
 import {
+  assertValidFormat,
   constructInitialObject,
-  containsValidTokens,
-  isValidFormat,
+  copyFormat,
 } from './utils.js'
 import { countryCodesByKey, toCountryKey } from './data/countries.js'
+
+// Callers pass the same format objects to every instance, so each is checked once.
+// A change after the first check goes unchecked.
+const checkedFormats = new WeakSet<object>()
 
 const adminAreas = [
   'do',
@@ -79,13 +83,32 @@ class PostalAddress implements PostalAddressInterface {
       )
     }
 
+    if (!checkedFormats.has(options.formats)) {
+      Object.entries(formats).forEach(([country, types]) => {
+        Object.entries(types ?? {}).forEach(([type, format]) => {
+          if (format?.array !== undefined && !checkedFormats.has(format)) {
+            assertValidFormat(format.array, `Format "${type}" of "${country}"`)
+            checkedFormats.add(format)
+          }
+        })
+      })
+      checkedFormats.add(options.formats)
+    }
+
     this.formatForCountry = defaultFormat ?? formatKeys[0]
     this.formatForType = 'default'
     this.useTransforms = true
     this.object = constructInitialObject()
     this.allowed = {
       formatForCountry: formatKeys,
-      formatForType: ['business', 'default', 'english', 'french', 'personal'],
+      formatForType: [
+        'business',
+        'chinese',
+        'default',
+        'english',
+        'french',
+        'personal',
+      ],
     }
     this.addressFormats = { ...formats }
   }
@@ -395,15 +418,7 @@ class PostalAddress implements PostalAddressInterface {
       throw new PostalAddressError(`Format type "${type}" is not valid`)
     }
 
-    if (!isValidFormat(format)) {
-      throw new PostalAddressError(
-        'Format is invalid, should be an array of arrays of strings or objects',
-      )
-    }
-
-    if (!containsValidTokens(format)) {
-      throw new PostalAddressError('Format contains invalid tokens')
-    }
+    assertValidFormat(format, 'Format')
 
     const countryAlpha2 = country.toUpperCase()
 
@@ -412,7 +427,7 @@ class PostalAddress implements PostalAddressInterface {
       [countryAlpha2]: {
         ...this.addressFormats[countryAlpha2],
         [type]: {
-          array: format,
+          array: copyFormat(format),
         },
       },
     }
@@ -440,7 +455,8 @@ class PostalAddress implements PostalAddressInterface {
 
     const outputType = formatsAvailable?.[type] || formatsAvailable?.default
 
-    return outputType?.array ?? null
+    // The stored format can be a built-in export that every instance shares.
+    return outputType?.array ? copyFormat(outputType.array) : null
   }
 
   public toArray(): AddressOutputFormat {

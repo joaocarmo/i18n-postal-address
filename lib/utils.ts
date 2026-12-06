@@ -1,6 +1,9 @@
 import objectInitialState from './object-initial-state.js'
+import PostalAddressError from './postal-address-error.js'
 import type {
   AcceptAddressFormat,
+  AddressFormatOptions,
+  AddressFormatPart,
   AddressObject,
 } from './types/address-format.js'
 
@@ -31,21 +34,77 @@ export const containsValidTokens = (format: AcceptAddressFormat): boolean =>
       )
     : false
 
-export const isValidFormat = (format: AcceptAddressFormat): boolean => {
-  if (Array.isArray(format)) {
-    const [row] = format
+const allowedPartKeys = new Set(['attribute', 'separator', 'transforms'])
 
-    if (Array.isArray(row)) {
-      const [cell] = row
-
-      if (typeof cell === 'string') {
-        return true
-      }
-
-      if (typeof cell === 'object' && typeof cell.attribute === 'string') {
-        return true
-      }
-    }
+/**
+ * Checks 1 part of a format. `null` counts as absent, for an option and for
+ * an entry of `transforms`, as the parser treats it.
+ */
+const isValidPart = (part: unknown): boolean => {
+  if (typeof part === 'string') {
+    return true
   }
-  return false
+
+  if (typeof part !== 'object' || part === null) {
+    return false
+  }
+
+  const { attribute, separator, transforms } =
+    part as Partial<AddressFormatOptions>
+
+  return (
+    Object.keys(part).every((key) => allowedPartKeys.has(key)) &&
+    typeof attribute === 'string' &&
+    (separator == null || typeof separator === 'string') &&
+    (transforms == null ||
+      (Array.isArray(transforms) &&
+        Array.from(transforms).every(
+          (transform) => transform == null || typeof transform === 'function',
+        )))
+  )
 }
+
+export const isValidFormat = (format: AcceptAddressFormat): boolean =>
+  Array.isArray(format) &&
+  Array.isArray(format[0]) &&
+  format[0].length > 0 &&
+  // Array.from() turns holes into undefined, which every() would skip.
+  Array.from(format).every(
+    (line) => Array.isArray(line) && Array.from(line).every(isValidPart),
+  )
+
+const invalidFormatMessage =
+  'each part must be a string or an object with a string attribute, an optional string separator and an optional array of functions as transforms'
+
+export const assertValidFormat = (
+  format: AcceptAddressFormat,
+  label: string,
+): void => {
+  if (!isValidFormat(format)) {
+    throw new PostalAddressError(`${label} is invalid: ${invalidFormatMessage}`)
+  }
+
+  if (!containsValidTokens(format)) {
+    throw new PostalAddressError(`${label} contains invalid tokens`)
+  }
+}
+
+/**
+ * Returns a deep copy of a format and shares the transform functions.
+ * Keeps a `transforms` value that is not an array, which the parser ignores.
+ */
+export const copyFormat = (
+  format: AddressFormatPart[][],
+): AddressFormatPart[][] =>
+  format.map((line) =>
+    line.map((part) =>
+      typeof part === 'object'
+        ? {
+            ...part,
+            ...(Array.isArray(part.transforms) && {
+              transforms: [...part.transforms],
+            }),
+          }
+        : part,
+    ),
+  )
