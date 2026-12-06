@@ -77,6 +77,8 @@ The formats leave out Google's literal text, such as `〒` or the `CH-` prefix, 
 - `EC`: the regulator's example prints the postal code and city on 1 line.
 - `TH`: the subdistrict and district with no comma between them, as in Google's Thai-script format. The script compares `TH` with the Latin-script format.
 - `CA`: `address1` and `address2` on 1 line, which Canada Post accepts with the unit after the street type.
+- `CA`: 2 spaces between the province and the postal code, as Canada Post asks.
+- `MZ`: a space between the city and the province. Google writes none, which would run the 2 names together.
 - The city in capitals in `CL`, `PY`, `NO` and `SE`. Capitals never harm sorting.
 - A `state` line in `BG`, `HU` and `EC`. It prints only when it is set.
 - `CL`: the region in capitals, as the UPU addressing sheet shows.
