@@ -4,6 +4,7 @@ import objectInitialState from './object-initial-state.js'
 import { addCommaAfter } from './address-transforms.js'
 import type {
   AddFormatArgs,
+  AddressFormatPart,
   FormatTypes,
   PostalAddressOptions,
 } from './types/address-format.js'
@@ -287,6 +288,65 @@ describe('Postal Address', () => {
     )
   })
 
+  it('should print the district after the city (CN)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'CN',
+    })
+    myAddress
+      .setPostalCode('210018')
+      .setProvince('江苏省')
+      .setCity('南京市')
+      .setDependentLocality('玄武区')
+      .setAddress1('中山路1号')
+      .setFamilyName('陈')
+      .setGivenName('家英')
+
+    expect(myAddress.toString()).toBe(
+      '210018\n江苏省 南京市 玄武区\n中山路1号\n陈家英',
+    )
+  })
+
+  it('should print the district on its own line above the city (CN, english)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'CN',
+    })
+    myAddress
+      .setFamilyName('Chen')
+      .setGivenName('Jiaying')
+      .setAddress1('3185 Zhongshan North Road, Room 1501')
+      .setDependentLocality('Putuo District')
+      .setCity('Shanghai')
+      .setProvince('Shanghai')
+      .setPostalCode('200062')
+      .setCountry('China')
+      .setFormat({ country: 'CN', type: 'english' })
+
+    expect(myAddress.toString()).toBe(
+      'Chen Jiaying\n3185 Zhongshan North Road, Room 1501\nPutuo District\nShanghai\nSHANGHAI, 200062\nCHINA',
+    )
+  })
+
+  it('should print the neighborhood between the street and the postal code (BR)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'BR',
+    })
+    myAddress
+      .setGivenName('João')
+      .setFamilyName('da Silva')
+      .setAddress1('Avenida Paulista 123, Loja B')
+      .setDependentLocality('Paraíso')
+      .setPostalCode('01311-000')
+      .setCity('São Paulo')
+      .setState('SP')
+
+    expect(myAddress.toString()).toBe(
+      'João da Silva\nAvenida Paulista 123, Loja B\nParaíso\n01311-000 SÃO PAULO SP',
+    )
+  })
+
   it('should output a valid formatted postal address (JP)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
@@ -519,6 +579,23 @@ describe('Postal Address', () => {
     ])
   })
 
+  it('should separate the floor and door from the street with a comma (ES)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'ES',
+    })
+    myAddress
+      .setAddress1('Calle Huertas 18')
+      .setAddress2('4º, C')
+      .setPostalCode('28014')
+      .setCity('Madrid')
+
+    expect(myAddress.toArray()).toEqual([
+      ['Calle Huertas 18,', '4º, C'],
+      ['28014', 'MADRID'],
+    ])
+  })
+
   it('should print the district before the road (KR)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
@@ -535,6 +612,130 @@ describe('Postal Address', () => {
       ['서울특별시', '중구', '세종대로', '110'],
       ['04524'],
     ])
+  })
+
+  it('should print the company first and the floor on its own line (AR)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'AR',
+    })
+    myAddress
+      .setCompanyName('SIGNUM SRL')
+      .setGivenName('JUAN')
+      .setFamilyName('LOPEZ')
+      .setAddress1('SAN MARTIN 230')
+      .setAddress2('PISO 4 DPTO. A')
+      .setPostalCode('Y5900FNF')
+      .setCity('VILLA MARIA')
+      .setCountry('Argentina')
+
+    expect(myAddress.toString()).toBe(
+      'SIGNUM SRL\nJUAN LOPEZ\nSAN MARTIN 230\nPISO 4 DPTO. A\nY5900FNF VILLA MARIA\nARGENTINA',
+    )
+  })
+
+  it('should print no postal code and no department (BO)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'BO',
+    })
+    myAddress
+      .setHonorificPrefix('Señor')
+      .setGivenName('Freddy')
+      .setFirstFamilyName('Landivar')
+      .setSecondFamilyName('G')
+      .setAddress1('Calle Azurduy 158')
+      .setCity('Sucre')
+      .setState('Chuquisaca')
+      .setPostalCode('0000')
+      .setCountry('Bolivia')
+
+    expect(myAddress.toString()).toBe(
+      'Señor Freddy Landivar G\nCalle Azurduy 158\nSUCRE\nBOLIVIA',
+    )
+  })
+
+  it('should print the region in capitals on its own line (CL)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'CL',
+    })
+    myAddress
+      .setAddress1('Avenida Palena 1084')
+      .setAddress2('Depto. 505, Piso 5')
+      .setPostalCode('9180794')
+      .setCity('Estación Central')
+      .setState('Región Metropolitana')
+      .setCountry('Chile')
+
+    expect(myAddress.toString()).toBe(
+      'Avenida Palena 1084 Depto. 505, Piso 5\n9180794 ESTACIÓN CENTRAL\nREGIÓN METROPOLITANA\nCHILE',
+    )
+  })
+
+  it('should print the department after the locality (PY)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'PY',
+    })
+    myAddress
+      .setHonorificPrefix('Mr')
+      .setGivenName('Juan')
+      .setFirstFamilyName('Pérez')
+      .setAddress1('Estrella Nº 340, casi Yegros')
+      .setAddress2('Edif. España, Bloque A, Piso 3, Depto. 10')
+      .setPostalCode('001218')
+      .setCity('Asunción')
+      .setState('Central')
+      .setCountry('Paraguay')
+
+    expect(myAddress.toString()).toBe(
+      'Mr Juan Pérez\nEstrella Nº 340, casi Yegros\nEdif. España, Bloque A, Piso 3, Depto. 10\n001218 ASUNCIÓN, CENTRAL\nPARAGUAY',
+    )
+  })
+
+  it('should print no comma after the locality without a department (PY)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'PY',
+    })
+    myAddress.setPostalCode('001218').setCity('Asunción')
+
+    expect(myAddress.toArray()).toEqual([['001218', 'ASUNCIÓN']])
+  })
+
+  it('should print the Postfach on its own line above the town (CH)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'CH',
+    })
+    myAddress
+      .setCompanyName('Meier AG')
+      .setAddress1('Mühlegasse 15, Bolligen')
+      .setAddress2('Postfach')
+      .setPostalCode('3000')
+      .setCity('Bern 8')
+
+    expect(myAddress.toString()).toBe(
+      'Meier AG\nMühlegasse 15, Bolligen\nPostfach\n3000 Bern 8',
+    )
+  })
+
+  it('should keep a flat written with the house number on the street line (CH)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'CH',
+    })
+    myAddress
+      .setGivenName('Anna')
+      .setFamilyName('Muster')
+      .setAddress1('Bahnhofstrasse 4a/8')
+      .setPostalCode('8001')
+      .setCity('Zürich')
+
+    expect(myAddress.toString()).toBe(
+      'Anna Muster\nBahnhofstrasse 4a/8\n8001 Zürich',
+    )
   })
 
   it('should print the company first and no comma on the last line (AU)', () => {
@@ -1215,6 +1416,78 @@ describe('Korean Address Format', () => {
       ['NORTH KOREA'],
     ])
   })
+
+  it('should print address2, and the province and postal code on 1 line (KP, english)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'KP',
+    })
+    myAddress
+      .setFormat({ country: 'KP', type: 'english' })
+      .setFamilyName('Kim')
+      .setGivenName('Chol')
+      .setAddressNum('12')
+      .setDong('Sungri Street')
+      .setAddress2('Room 3')
+      .setGu('Central District')
+      .setSi('Pyongyang')
+      .setDo('Pyongyang')
+      .setPostalCode('00000')
+
+    expect(myAddress.toString()).toBe(
+      'Kim Chol\n12, Sungri Street\nRoom 3\nCentral District\nPyongyang\nPyongyang, 00000',
+    )
+
+    myAddress.setPostalCode('')
+
+    expect(myAddress.toArray().at(-1)).toEqual(['Pyongyang'])
+  })
+})
+
+describe('Chinese type', () => {
+  const chinese = (country: string) =>
+    new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
+      .setFormat({ country, type: 'chinese' })
+      .setFamilyName('陳')
+      .setGivenName('大文')
+      .setCompanyName('中華郵政')
+
+  it('should print the postal code first and the county and district on 1 line (TW)', () => {
+    expect(
+      chinese('TW')
+        .setPostalCode('100')
+        .setRegion('臺北市')
+        .setCity('中正區')
+        .setAddress1('忠孝東路一段1號')
+        .setAddress2('5樓')
+        .setCountry('臺灣')
+        .toString(),
+    ).toBe('臺灣\n100\n臺北市中正區\n忠孝東路一段1號 5樓\n中華郵政\n陳大文')
+  })
+
+  it('should print the area and district on separate lines (HK)', () => {
+    expect(
+      chinese('HK')
+        .setRegion('香港島')
+        .setCity('中西區')
+        .setAddress1('干諾道中2號')
+        .toString(),
+    ).toBe('香港島\n中西區\n干諾道中2號\n中華郵政\n陳大文')
+  })
+
+  it('should print the address before the name (MO)', () => {
+    expect(chinese('MO').setAddress1('議事亭前地').toString()).toBe(
+      '議事亭前地\n中華郵政\n陳大文',
+    )
+  })
+
+  it('should fall back to the default order (CN)', () => {
+    const myAddress = chinese('CN').setProvince('北京市').setCity('海淀区')
+
+    expect(myAddress.toArray()).toEqual(
+      myAddress.setFormat({ type: 'default' }).toArray(),
+    )
+  })
 })
 
 describe('Care Of', () => {
@@ -1365,7 +1638,7 @@ describe('Honorific Suffix', () => {
         ['María', 'Rojas', 'Pérez'],
         ['Moneda 1152'],
         ['8340648', 'SANTIAGO'],
-        ['Región Metropolitana'],
+        ['REGIÓN METROPOLITANA'],
       ],
     ],
     [
@@ -1390,10 +1663,8 @@ describe('Honorific Suffix', () => {
       ['Asunción', '', '001218'],
       [
         ['María', 'Rojas', 'Pérez'],
-        [
-          'Estrella Nº 340, casi Yegros',
-          'Edif. España, Bloque A, Piso 3, Dpto. 10',
-        ],
+        ['Estrella Nº 340, casi Yegros'],
+        ['Edif. España, Bloque A, Piso 3, Dpto. 10'],
         ['001218', 'ASUNCIÓN'],
       ],
     ],
@@ -1550,7 +1821,7 @@ describe('Province With A Full CPA', () => {
     [
       'CL',
       'C1064AAB',
-      [['C1064AAB', 'BUENOS AIRES'], ['Ciudad Autónoma de Buenos Aires']],
+      [['C1064AAB', 'BUENOS AIRES'], ['CIUDAD AUTÓNOMA DE BUENOS AIRES']],
     ],
   ])(
     'should print the province only when needed in %s with %s',
@@ -1731,6 +2002,68 @@ describe('getAddressFormat', () => {
     const unknownFormat = myAddress.getAddressFormat({ country: 'ZZ' })
 
     expect(unknownFormat).toBeNull()
+  })
+
+  it('should return a copy that a change cannot leak into any instance', () => {
+    const create = () =>
+      new PostalAddress({ formats: addressFormats, defaultFormat: 'DE' })
+    const changed = create().getAddressFormat({ country: 'DE' })
+
+    changed?.push(['jobTitle'])
+    changed?.flat().forEach((part) => {
+      if (typeof part === 'object') {
+        part.transforms?.push(() => 'changed')
+      }
+    })
+
+    const myAddress = create()
+      .setCity('Berlin')
+      .setCountry('Deutschland')
+      .setJobTitle('Ingenieur')
+
+    expect(myAddress.getAddressFormat({ country: 'DE' })).toEqual([
+      [
+        'honorificPrefix',
+        'title',
+        'givenName',
+        'additionalName',
+        'familyName',
+        'honorificSuffix',
+      ],
+      ['companyName'],
+      ['careOf'],
+      ['address1'],
+      ['address2'],
+      ['postalCode', 'city'],
+      [{ attribute: 'country', transforms: [expect.any(Function)] }],
+    ])
+    expect(myAddress.toArray()).toEqual([['Berlin'], ['DEUTSCHLAND']])
+  })
+
+  it('should keep a format added via addFormat apart from the caller array', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'US',
+    })
+    const customFormat: AddressFormatPart[][] = [
+      ['city'],
+      [{ attribute: 'country', transforms: [(value) => value.toUpperCase()] }],
+    ]
+
+    myAddress
+      .addFormat({ country: 'XX', format: customFormat })
+      .setFormat({ country: 'XX' })
+      .setCity('Berlin')
+      .setCountry('Deutschland')
+      .setJobTitle('Ingenieur')
+    customFormat.push(['jobTitle'])
+    customFormat.flat().forEach((part) => {
+      if (typeof part === 'object') {
+        part.transforms?.push(() => 'changed')
+      }
+    })
+
+    expect(myAddress.toArray()).toEqual([['Berlin'], ['DEUTSCHLAND']])
   })
 
   it('should include custom formats added via addFormat', () => {

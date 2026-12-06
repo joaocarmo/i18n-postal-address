@@ -2,6 +2,7 @@ import objectInitialState from './object-initial-state.js'
 import type {
   AcceptAddressFormat,
   AddressFormatOptions,
+  AddressFormatPart,
   AddressObject,
 } from './types/address-format.js'
 
@@ -65,4 +66,24 @@ export const isValidFormat = (format: AcceptAddressFormat): boolean =>
   format[0].length > 0 &&
   Array.from(format).every(
     (row) => Array.isArray(row) && Array.from(row).every(isValidPart),
+  )
+
+/**
+ * Returns a deep copy of a format and shares the transform functions.
+ * Keeps a `transforms` value that is not an array, which the parser ignores.
+ */
+export const copyFormat = (
+  format: AddressFormatPart[][],
+): AddressFormatPart[][] =>
+  format.map((line) =>
+    line.map((part) =>
+      typeof part === 'object'
+        ? {
+            ...part,
+            ...(Array.isArray(part.transforms) && {
+              transforms: [...part.transforms],
+            }),
+          }
+        : part,
+    ),
   )

@@ -2,6 +2,7 @@ import {
   allowedTokens,
   constructInitialObject,
   containsValidTokens,
+  copyFormat,
   isValidFormat,
 } from './utils.js'
 import objectInitialState from './object-initial-state.js'
@@ -101,5 +102,45 @@ describe('containsValidTokens', () => {
     expect(
       containsValidTokens('city' as unknown as AddressFormatPart[][]),
     ).toBe(false)
+  })
+})
+
+describe('copyFormat', () => {
+  it('should copy the lines, parts and transform lists and share the functions', () => {
+    const transform = (value: string) => value.toUpperCase()
+    const format: AddressFormatPart[][] = [
+      ['city', { attribute: 'postalCode', separator: '-' }],
+      [{ attribute: 'country', transforms: [transform] }],
+    ]
+    const copy = copyFormat(format)
+
+    copy.push(['jobTitle'])
+    copy[0].push('state')
+    copy.flat().forEach((part) => {
+      if (typeof part === 'object') {
+        part.separator = ','
+        part.transforms?.push(() => 'changed')
+      }
+    })
+
+    expect(format).toEqual([
+      ['city', { attribute: 'postalCode', separator: '-' }],
+      [{ attribute: 'country', transforms: [transform] }],
+    ])
+    expect(copy[0][1]).not.toHaveProperty('transforms')
+    expect((copy[1][0] as { transforms: unknown[] }).transforms[0]).toBe(
+      transform,
+    )
+  })
+
+  it('should keep a transforms value that is not an array', () => {
+    const transform = (value: string) => value.toUpperCase()
+    const format = [
+      [{ attribute: 'city', transforms: transform }],
+    ] as unknown as AddressFormatPart[][]
+
+    expect(copyFormat(format)).toEqual([
+      [{ attribute: 'city', transforms: transform }],
+    ])
   })
 })
