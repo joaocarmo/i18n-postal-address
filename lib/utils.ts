@@ -51,7 +51,10 @@ export const isValidFormat = (format: AcceptAddressFormat): boolean => {
   return false
 }
 
-// Copies the lines, part objects and transform lists, and shares the functions.
+/**
+ * Returns a deep copy of a format and shares the transform functions.
+ * Keeps a `transforms` value that is not an array, which the parser ignores.
+ */
 export const copyFormat = (
   format: AddressFormatPart[][],
 ): AddressFormatPart[][] =>
@@ -60,7 +63,9 @@ export const copyFormat = (
       typeof part === 'object'
         ? {
             ...part,
-            ...(part.transforms && { transforms: [...part.transforms] }),
+            ...(Array.isArray(part.transforms) && {
+              transforms: [...part.transforms],
+            }),
           }
         : part,
     ),
