@@ -254,6 +254,8 @@ Additional formats can be added or existing ones can be replaced
       between the part and the part before it, when both have a value. An
       empty part with a separator is skipped, so the next part with a
       separator joins the part before it
+    - Any other key, or a value of the wrong type, throws a
+      PostalAddressError in addFormat() and in the constructor
 */
 
 const addCommaAfter = (value) => `${value},`
