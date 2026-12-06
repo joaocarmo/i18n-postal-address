@@ -596,6 +596,76 @@ describe('Postal Address', () => {
     ])
   })
 
+  it('should print no postal code and no department (BO)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'BO',
+    })
+    myAddress
+      .setHonorificPrefix('Señor')
+      .setGivenName('Freddy')
+      .setFirstFamilyName('Landivar')
+      .setSecondFamilyName('G')
+      .setAddress1('Calle Azurduy 158')
+      .setCity('Sucre')
+      .setState('Chuquisaca')
+      .setPostalCode('0000')
+      .setCountry('Bolivia')
+
+    expect(myAddress.toString()).toBe(
+      'Señor Freddy Landivar G\nCalle Azurduy 158\nSUCRE\nBOLIVIA',
+    )
+  })
+
+  it('should print the region in capitals on its own line (CL)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'CL',
+    })
+    myAddress
+      .setAddress1('Avenida Palena 1084')
+      .setAddress2('Depto. 505, Piso 5')
+      .setPostalCode('9180794')
+      .setCity('Estación Central')
+      .setState('Región Metropolitana')
+      .setCountry('Chile')
+
+    expect(myAddress.toString()).toBe(
+      'Avenida Palena 1084 Depto. 505, Piso 5\n9180794 ESTACIÓN CENTRAL\nREGIÓN METROPOLITANA\nCHILE',
+    )
+  })
+
+  it('should print the department after the locality (PY)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'PY',
+    })
+    myAddress
+      .setHonorificPrefix('Mr')
+      .setGivenName('Juan')
+      .setFirstFamilyName('Pérez')
+      .setAddress1('Estrella Nº 340, casi Yegros')
+      .setAddress2('Edif. España, Bloque A, Piso 3, Depto. 10')
+      .setPostalCode('001218')
+      .setCity('Asunción')
+      .setState('Central')
+      .setCountry('Paraguay')
+
+    expect(myAddress.toString()).toBe(
+      'Mr Juan Pérez\nEstrella Nº 340, casi Yegros\nEdif. España, Bloque A, Piso 3, Depto. 10\n001218 ASUNCIÓN, CENTRAL\nPARAGUAY',
+    )
+  })
+
+  it('should print no comma after the locality without a department (PY)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'PY',
+    })
+    myAddress.setPostalCode('001218').setCity('Asunción')
+
+    expect(myAddress.toArray()).toEqual([['001218', 'ASUNCIÓN']])
+  })
+
   it('should print the Postfach on its own line above the town (CH)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
@@ -1458,7 +1528,7 @@ describe('Honorific Suffix', () => {
         ['María', 'Rojas', 'Pérez'],
         ['Moneda 1152'],
         ['8340648', 'SANTIAGO'],
-        ['Región Metropolitana'],
+        ['REGIÓN METROPOLITANA'],
       ],
     ],
     [
@@ -1483,10 +1553,8 @@ describe('Honorific Suffix', () => {
       ['Asunción', '', '001218'],
       [
         ['María', 'Rojas', 'Pérez'],
-        [
-          'Estrella Nº 340, casi Yegros',
-          'Edif. España, Bloque A, Piso 3, Dpto. 10',
-        ],
+        ['Estrella Nº 340, casi Yegros'],
+        ['Edif. España, Bloque A, Piso 3, Dpto. 10'],
         ['001218', 'ASUNCIÓN'],
       ],
     ],
@@ -1643,7 +1711,7 @@ describe('Province With A Full CPA', () => {
     [
       'CL',
       'C1064AAB',
-      [['C1064AAB', 'BUENOS AIRES'], ['Ciudad Autónoma de Buenos Aires']],
+      [['C1064AAB', 'BUENOS AIRES'], ['CIUDAD AUTÓNOMA DE BUENOS AIRES']],
     ],
   ])(
     'should print the province only when needed in %s with %s',

@@ -53,7 +53,7 @@ When sources disagree, follow the first that applies:
 
 1. The format that the national postal operator or regulator publishes, or a government standard, such as the order of a romanised name.
 2. A format this library wrote for that country. Keep it unless a higher source contradicts it or it harms delivery.
-3. Google's data. It is the baseline where the library has no format of its own, including the countries that reuse the format of `AR`.
+3. Google's data. It is the baseline where the library has no format of its own.
 
 Cite the source of each format change in the PR. A change that only matches Google, against a format written for that country, needs another reason.
 
@@ -77,9 +77,11 @@ The formats leave out Google's literal text, such as `〒` or the `CH-` prefix, 
 - `EC`: the regulator's example prints the postal code and city on 1 line.
 - `TH`: the subdistrict and district with no comma between them, as in Google's Thai-script format. The script compares `TH` with the Latin-script format.
 - `CA`: `address1` and `address2` on 1 line, which Canada Post accepts with the unit after the street type.
-- The city in capitals in `AR`, the countries that reuse its format, `NO` and `SE`. Capitals never harm sorting.
-- A `state` line in `BG`, `HU`, `PY` and `EC`. It prints only when it is set.
-- `AR` and `ES`: `address1` and `address2` on 1 line, because the floor and flat follow the street and number, such as `Calle Ledesma, 20, 4.º bis`.
+- The city in capitals in `CL`, `PY`, `NO` and `SE`. Capitals never harm sorting.
+- A `state` line in `BG`, `HU` and `EC`. It prints only when it is set.
+- `CL`: the region in capitals, as the UPU addressing sheet shows.
+- `PY`: the department after the locality, on the postal code line, as the UPU addressing sheet shows.
+- `AR`, `CL` and `ES`: `address1` and `address2` on 1 line, because the floor and flat follow the street and number, such as `Calle Ledesma, 20, 4.º bis`. The UPU sheet for `CL` shows `Avenida Palena 1084, Depto. 505, Piso 5`.
 
 Other reports are not reviewed yet.
 
