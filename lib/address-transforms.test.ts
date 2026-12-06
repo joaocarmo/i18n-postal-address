@@ -96,9 +96,12 @@ describe('Address Transforms: omitIfSameAsCity', () => {
     ).toBe('')
   })
 
-  it('should compare letters with and without accents as different', () => {
+  it('should compare letters with and without accents as equal', () => {
     expect(omitIfSameAsCity('San José', { ...address, city: 'San Jose' })).toBe(
-      'San José',
+      '',
+    )
+    expect(omitIfSameAsCity('Paysandú', { ...address, city: 'PAYSANDU' })).toBe(
+      '',
     )
   })
 

@@ -69,7 +69,7 @@ The formats leave out Google's literal text, such as `〒` or the `CH-` prefix, 
 - `AR`: no province line when the postal code is a full CPA, such as `C1043AAZ`. Correo Argentino: the CPA makes the province unnecessary.
 - `TT`: TTPost prints the postal code on the city line.
 - `RO`: Poșta Română prints the postal code and locality, then the county.
-- `UY` and `RO` leave out the department or county when it repeats the city, as Correo Uruguayo and Poșta Română ask.
+- `UY` and `RO` leave out the department or county when it repeats the city, ignoring case and accents, as Correo Uruguayo and Poșta Română ask.
 - `BR`: Correios accept the postal code, city and state on 1 line.
 - `RU`: the district (`region`) and the subject (`republic` or `state`) on separate lines, and the postal code after the country, as Order 382 and Russian Post's UPU sheet show.
 - `VE`: the city, state and postal code on separate lines, as IPOSTEL's sample envelope shows.
