@@ -70,6 +70,7 @@ The formats leave out Google's literal text, such as `〒` or the `CH-` prefix, 
 - `TT`: TTPost prints the postal code on the city line.
 - `RO`: Poșta Română prints the postal code and locality, then the county.
 - `UY` and `RO` leave out the department or county when it repeats the city, ignoring case and accents, as Correo Uruguayo and Poșta Română ask.
+- `CN`: the default type leaves out the province when it repeats the city, such as `上海市`. GB/T 22657.1 starts the address of a municipality with the city.
 - `BR`: Correios accept the postal code, city and state on 1 line.
 - `RU`: the district (`region`) and the subject (`republic` or `state`) on separate lines, and the postal code after the country, as Order 382 and Russian Post's UPU sheet show.
 - `VE`: the city, state and postal code on separate lines, as IPOSTEL's sample envelope shows.

@@ -307,6 +307,25 @@ describe('Postal Address', () => {
     )
   })
 
+  it('should leave out a province that repeats the city (CN)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'CN',
+    })
+    myAddress
+      .setPostalCode('200062')
+      .setProvince('上海市')
+      .setCity('上海市')
+      .setDependentLocality('普陀区')
+      .setAddress1('中山北路3185号1501室')
+      .setFamilyName('陈')
+      .setGivenName('家英')
+
+    expect(myAddress.toString()).toBe(
+      '200062\n上海市 普陀区\n中山北路3185号1501室\n陈家英',
+    )
+  })
+
   it('should print the district on its own line above the city (CN, english)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
