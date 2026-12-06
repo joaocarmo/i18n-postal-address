@@ -1,4 +1,5 @@
 import objectInitialState from './object-initial-state.js'
+import PostalAddressError from './postal-address-error.js'
 import type {
   AcceptAddressFormat,
   AddressFormatOptions,
@@ -71,6 +72,22 @@ export const isValidFormat = (format: AcceptAddressFormat): boolean =>
   Array.from(format).every(
     (line) => Array.isArray(line) && Array.from(line).every(isValidPart),
   )
+
+const invalidFormatMessage =
+  'each part must be a string or an object with a string attribute, an optional string separator and an optional array of functions as transforms'
+
+export const assertValidFormat = (
+  format: AcceptAddressFormat,
+  label: string,
+): void => {
+  if (!isValidFormat(format)) {
+    throw new PostalAddressError(`${label} is invalid: ${invalidFormatMessage}`)
+  }
+
+  if (!containsValidTokens(format)) {
+    throw new PostalAddressError(`${label} contains invalid tokens`)
+  }
+}
 
 /**
  * Returns a deep copy of a format and shares the transform functions.

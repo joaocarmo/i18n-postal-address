@@ -13,32 +13,15 @@ import type {
 } from './types/address-format.js'
 import arrayParser from './address-parsers.js'
 import {
+  assertValidFormat,
   constructInitialObject,
-  containsValidTokens,
   copyFormat,
-  isValidFormat,
 } from './utils.js'
 import { countryCodesByKey, toCountryKey } from './data/countries.js'
-
-const invalidFormatMessage =
-  'each part must be a string or an object with a string attribute, an optional string separator and an optional array of functions as transforms'
 
 // Callers pass the same format objects to every instance, so each is checked once.
 // A change after the first check goes unchecked.
 const checkedFormats = new WeakSet<object>()
-
-const assertValidFormat = (
-  format: AcceptAddressFormat,
-  label: string,
-): void => {
-  if (!isValidFormat(format)) {
-    throw new PostalAddressError(`${label} is invalid: ${invalidFormatMessage}`)
-  }
-
-  if (!containsValidTokens(format)) {
-    throw new PostalAddressError(`${label} contains invalid tokens`)
-  }
-}
 
 const adminAreas = [
   'do',
