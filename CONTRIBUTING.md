@@ -30,6 +30,7 @@ CI runs the smoke test on Node.js 18 and 22, the oldest version `engines` allows
   - major: a removal. Deprecate first.
 - Code, comments and commit messages use American English. Docs, PRs and issues use British English, short sentences and digits for quantities.
 - A comment says only what the code cannot show. Leave ticket IDs, dates and history out of comments and test names, except in `TODO(#123)`. A reason for leaving something out goes in the commit or PR, not in a comment.
+- A comment that documents a declaration uses JSDoc (`/** */`), with no types or `@param` and `@returns` that repeat the signature. A function's comment starts with a verb in the third person. A comment about the implementation uses `//`.
 - Test names start with "should".
 - A new dependency needs a reason that a few lines of code cannot cover, and a healthy project: recent releases, active maintenance and wide use on GitHub and npm.
 - GitHub Actions use a full version tag, such as `uses: actions/checkout@v7.0.1`. `.github/workflows/actions.lock` pins each action to a commit. After you change a `uses:` line, run [`gh actions-lock`][gh-actions-lock] and commit the lockfile.
@@ -82,7 +83,7 @@ The formats leave out Google's literal text, such as `〒` or the `CH-` prefix, 
 - `PY`: the department after the locality, on the postal code line, as the UPU addressing sheet shows.
 - `AR`, `CL` and `ES`: `address1` and `address2` on 1 line, because the floor and flat follow the street and number, such as `Calle Ledesma, 20, 4.º bis`. The UPU sheet for `CL` shows `Avenida Palena 1084, Depto. 505, Piso 5`.
 
-Other reports are not reviewed yet. In `CH`, Swiss Post writes the flat on the street line (`Bahnhofstrasse 4a/8`) and a `Postfach` on its own line, so 1 line for `address1` and `address2` fits only the first.
+Other reports are not reviewed yet.
 
 ## Release
 

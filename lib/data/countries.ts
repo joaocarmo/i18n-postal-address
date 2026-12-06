@@ -339,7 +339,10 @@ const countries = {
 export type CountryName = keyof typeof countries
 export type CountryAlpha2 = (typeof countries)[CountryName]
 
-// Names match regardless of case, accents, apostrophe style and surrounding spaces.
+/**
+ * Returns the lookup key for a country name. Names match regardless of case,
+ * accents, apostrophe style and surrounding spaces.
+ */
 export const toCountryKey = (name: string): string =>
   name
     .trim()

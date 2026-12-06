@@ -28,7 +28,10 @@ export const omitIfSameAsCity: TransformFunction = (value, address) => {
   return value
 }
 
-// A full Argentine postal code (CPA), such as C1043AAZ, already encodes the province.
+/**
+ * Omits the province when the postal code is a full Argentine CPA, such as
+ * C1043AAZ, which already encodes it.
+ */
 export const omitIfArgentineCpa: TransformFunction = (value, address) => {
   if (
     /^[A-Z]\d{4}[A-Z]{3}$/i.test(
