@@ -1443,6 +1443,52 @@ describe('Korean Address Format', () => {
   })
 })
 
+describe('Chinese type', () => {
+  const chinese = (country: string) =>
+    new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
+      .setFormat({ country, type: 'chinese' })
+      .setFamilyName('陳')
+      .setGivenName('大文')
+      .setCompanyName('中華郵政')
+
+  it('should print the postal code first and the county and district on 1 line (TW)', () => {
+    expect(
+      chinese('TW')
+        .setPostalCode('100')
+        .setRegion('臺北市')
+        .setCity('中正區')
+        .setAddress1('忠孝東路一段1號')
+        .setAddress2('5樓')
+        .setCountry('臺灣')
+        .toString(),
+    ).toBe('臺灣\n100\n臺北市中正區\n忠孝東路一段1號 5樓\n中華郵政\n陳大文')
+  })
+
+  it('should print the area and district on separate lines (HK)', () => {
+    expect(
+      chinese('HK')
+        .setRegion('香港島')
+        .setCity('中西區')
+        .setAddress1('干諾道中2號')
+        .toString(),
+    ).toBe('香港島\n中西區\n干諾道中2號\n中華郵政\n陳大文')
+  })
+
+  it('should print the address before the name (MO)', () => {
+    expect(chinese('MO').setAddress1('議事亭前地').toString()).toBe(
+      '議事亭前地\n中華郵政\n陳大文',
+    )
+  })
+
+  it('should fall back to the default order (CN)', () => {
+    const myAddress = chinese('CN').setProvince('北京市').setCity('海淀区')
+
+    expect(myAddress.toArray()).toEqual(
+      myAddress.setFormat({ type: 'default' }).toArray(),
+    )
+  })
+})
+
 describe('Care Of', () => {
   it('should include care-of line when set', () => {
     const myAddress = new PostalAddress({
