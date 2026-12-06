@@ -578,6 +578,23 @@ describe('Postal Address', () => {
     ])
   })
 
+  it('should separate the floor and door from the street with a comma (ES)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'ES',
+    })
+    myAddress
+      .setAddress1('Calle Huertas 18')
+      .setAddress2('4º, C')
+      .setPostalCode('28014')
+      .setCity('Madrid')
+
+    expect(myAddress.toArray()).toEqual([
+      ['Calle Huertas 18,', '4º, C'],
+      ['28014', 'MADRID'],
+    ])
+  })
+
   it('should print the district before the road (KR)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
@@ -594,6 +611,26 @@ describe('Postal Address', () => {
       ['서울특별시', '중구', '세종대로', '110'],
       ['04524'],
     ])
+  })
+
+  it('should print the company first and the floor on its own line (AR)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'AR',
+    })
+    myAddress
+      .setCompanyName('SIGNUM SRL')
+      .setGivenName('JUAN')
+      .setFamilyName('LOPEZ')
+      .setAddress1('SAN MARTIN 230')
+      .setAddress2('PISO 4 DPTO. A')
+      .setPostalCode('Y5900FNF')
+      .setCity('VILLA MARIA')
+      .setCountry('Argentina')
+
+    expect(myAddress.toString()).toBe(
+      'SIGNUM SRL\nJUAN LOPEZ\nSAN MARTIN 230\nPISO 4 DPTO. A\nY5900FNF VILLA MARIA\nARGENTINA',
+    )
   })
 
   it('should print no postal code and no department (BO)', () => {

@@ -81,7 +81,9 @@ The formats leave out Google's literal text, such as `〒` or the `CH-` prefix, 
 - A `state` line in `BG`, `HU` and `EC`. It prints only when it is set.
 - `CL`: the region in capitals, as the UPU addressing sheet shows.
 - `PY`: the department after the locality, on the postal code line, as the UPU addressing sheet shows.
-- `AR`, `CL` and `ES`: `address1` and `address2` on 1 line, because the floor and flat follow the street and number, such as `Calle Ledesma, 20, 4.º bis`. The UPU sheet for `CL` shows `Avenida Palena 1084, Depto. 505, Piso 5`.
+- `CL`: `address1` and `address2` on 1 line, because the floor and flat follow the street and number. The UPU sheet shows `Avenida Palena 1084, Depto. 505, Piso 5`.
+- `ES`: `address1` and `address2` on 1 line, after a comma, because the floor and door follow the street and number, such as `Calle Huertas 18, 4º, C` in the UPU addressing sheet.
+- `AR`: the company above the name, as the UPU addressing sheet shows.
 
 Other reports are not reviewed yet.
 
