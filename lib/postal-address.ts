@@ -20,15 +20,19 @@ import {
 } from './utils.js'
 import { countryCodesByKey, toCountryKey } from './data/countries.js'
 
-const invalidFormat =
+const invalidFormatMessage =
   'each part must be a string or an object with a string attribute, an optional string separator and an optional array of functions as transforms'
 
 // Callers pass the same format objects to every instance, so each is checked once.
+// A change after the first check goes unchecked.
 const checkedFormats = new WeakSet<object>()
 
-const checkFormat = (format: AcceptAddressFormat, label: string): void => {
+const assertValidFormat = (
+  format: AcceptAddressFormat,
+  label: string,
+): void => {
   if (!isValidFormat(format)) {
-    throw new PostalAddressError(`${label} is invalid: ${invalidFormat}`)
+    throw new PostalAddressError(`${label} is invalid: ${invalidFormatMessage}`)
   }
 
   if (!containsValidTokens(format)) {
@@ -100,7 +104,7 @@ class PostalAddress implements PostalAddressInterface {
       Object.entries(formats).forEach(([country, types]) => {
         Object.entries(types ?? {}).forEach(([type, format]) => {
           if (format?.array !== undefined && !checkedFormats.has(format)) {
-            checkFormat(format.array, `Format "${type}" of "${country}"`)
+            assertValidFormat(format.array, `Format "${type}" of "${country}"`)
             checkedFormats.add(format)
           }
         })
@@ -431,7 +435,7 @@ class PostalAddress implements PostalAddressInterface {
       throw new PostalAddressError(`Format type "${type}" is not valid`)
     }
 
-    checkFormat(format, 'Format')
+    assertValidFormat(format, 'Format')
 
     const countryAlpha2 = country.toUpperCase()
 

@@ -33,22 +33,26 @@ export const containsValidTokens = (format: AcceptAddressFormat): boolean =>
       )
     : false
 
-const partKeys = new Set(['attribute', 'separator', 'transforms'])
+const allowedPartKeys = new Set(['attribute', 'separator', 'transforms'])
 
-const isValidPart = (cell: unknown): boolean => {
-  if (typeof cell === 'string') {
+/**
+ * Checks 1 part of a format. `null` counts as absent, for an option and for
+ * an entry of `transforms`, as the parser treats it.
+ */
+const isValidPart = (part: unknown): boolean => {
+  if (typeof part === 'string') {
     return true
   }
 
-  if (typeof cell !== 'object' || cell === null) {
+  if (typeof part !== 'object' || part === null) {
     return false
   }
 
   const { attribute, separator, transforms } =
-    cell as Partial<AddressFormatOptions>
+    part as Partial<AddressFormatOptions>
 
   return (
-    Object.keys(cell).every((key) => partKeys.has(key)) &&
+    Object.keys(part).every((key) => allowedPartKeys.has(key)) &&
     typeof attribute === 'string' &&
     (separator == null || typeof separator === 'string') &&
     (transforms == null ||
@@ -59,13 +63,13 @@ const isValidPart = (cell: unknown): boolean => {
   )
 }
 
-// Array.from() turns holes into undefined, which every() would skip.
 export const isValidFormat = (format: AcceptAddressFormat): boolean =>
   Array.isArray(format) &&
   Array.isArray(format[0]) &&
   format[0].length > 0 &&
+  // Array.from() turns holes into undefined, which every() would skip.
   Array.from(format).every(
-    (row) => Array.isArray(row) && Array.from(row).every(isValidPart),
+    (line) => Array.isArray(line) && Array.from(line).every(isValidPart),
   )
 
 /**
