@@ -1490,6 +1490,103 @@ describe('Chinese type', () => {
   })
 })
 
+describe('fromObject propagation', () => {
+  const create = () =>
+    new PostalAddress({ formats: addressFormats, defaultFormat: 'KR' })
+
+  it('should print the same as the setters (KR)', () => {
+    const address = {
+      province: '경기도',
+      city: '성남시',
+      address1: '판교역로',
+      addressNum: '235',
+      postalCode: '13494',
+    }
+
+    expect(create().fromObject(address).toString()).toBe(
+      create()
+        .setProvince(address.province)
+        .setCity(address.city)
+        .setAddress1(address.address1)
+        .setAddressNum(address.addressNum)
+        .setPostalCode(address.postalCode)
+        .toString(),
+    )
+  })
+
+  // Every setter named after an attribute, so a new propagation shows here.
+  const setters = Object.getOwnPropertyNames(PostalAddress.prototype)
+    .filter((name) => name.startsWith('set'))
+    .map((name) => [name, name[3].toLowerCase() + name.slice(4)])
+    .filter(([, attribute]) => attribute in objectInitialState)
+
+  it.each(setters)('should fill what %s fills', (setter, attribute) => {
+    const viaSetter = create()
+    ;(viaSetter as unknown as Record<string, (value: string) => unknown>)[
+      setter
+    ]('Portugal')
+
+    expect(
+      create()
+        .fromObject({ [attribute]: 'Portugal' })
+        .toObject(),
+    ).toEqual(viaSetter.toObject())
+  })
+
+  it('should keep both surnames in familyName when a first surname is set (ES)', () => {
+    expect(
+      new PostalAddress({ formats: addressFormats, defaultFormat: 'ES' })
+        .fromObject({
+          givenName: 'Ana',
+          firstFamilyName: 'García',
+          familyName: 'García López',
+          city: 'Madrid',
+        })
+        .toArray(),
+    ).toEqual([['Ana', 'García'], ['MADRID']])
+  })
+
+  it('should keep a value the caller sets', () => {
+    expect(
+      create()
+        .fromObject({
+          city: 'A',
+          si: 'B',
+          country: 'Portugal',
+          countryAlpha2: 'BR',
+        })
+        .toObject(),
+    ).toMatchObject({ city: 'A', si: 'B', countryAlpha2: 'BR' })
+  })
+
+  it('should restore an object exactly while propagation is off', () => {
+    const object = create().setPropagation(false).setCity('Seoul').toObject()
+
+    expect(
+      create().setPropagation(false).fromObject(object).toObject(),
+    ).toEqual(object)
+  })
+
+  it('should fill nothing while propagation is off', () => {
+    expect(
+      create()
+        .setPropagation(false)
+        .fromObject({ city: 'Porto', country: 'Portugal' })
+        .toObject(),
+    ).toMatchObject({ si: '', countryAlpha2: '' })
+  })
+
+  it('should give back the same object', () => {
+    const object = create()
+      .setCity('Porto')
+      .setAddress1('Rua de Santa Catarina')
+      .setCountry('Portugal')
+      .toObject()
+
+    expect(create().fromObject(object).toObject()).toEqual(object)
+  })
+})
+
 describe('Care Of', () => {
   it('should include care-of line when set', () => {
     const myAddress = new PostalAddress({
