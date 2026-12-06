@@ -39,7 +39,10 @@ const STATE_TYPE_MAP: Record<string, string> = {
   area: 'region',
 }
 
-// Korean formats split the dependent locality into gu and dong. Other countries use dependentLocality.
+/**
+ * Korean formats split the dependent locality into gu and dong. Other
+ * countries use dependentLocality.
+ */
 const KOREAN_SUBLOCALITY_MAP: Record<string, string> = {
   district: 'gu',
   neighborhood: 'dong',
