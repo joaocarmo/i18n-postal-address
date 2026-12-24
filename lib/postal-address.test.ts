@@ -2460,18 +2460,44 @@ describe('Format checks in the constructor', () => {
 
     format.array[0].push('town')
     format.array.push(['postalCode'])
-    formats.ZZ.default = { array: [['postalCode']] }
 
     expect(before.toArray()).toEqual([['Porto']])
     expect(
       create(formats).setCity('Porto').setPostalCode('4000-001').toArray(),
     ).toEqual([['Porto']])
+  })
+
+  it('should check a format that replaces a checked one when it is used', () => {
+    const formats: Record<string, { default: { array: string[][] } }> = {
+      ZZ: { default: { array: [['city']] } },
+    }
+    const myAddress = create(formats).setCity('Porto')
+
+    formats.ZZ.default = { array: [['town']] }
+
+    expect(() => myAddress.toArray()).toThrow(
+      new PostalAddressError(
+        'Format "default" of "ZZ" contains invalid tokens',
+      ),
+    )
+  })
+
+  it('should use a country added to the formats after construction', () => {
+    const formats: Record<string, { default: { array: string[][] } }> = {
+      ZZ: { default: { array: [['city']] } },
+    }
+    create(formats)
+
+    formats.YY = { default: { array: [['postalCode']] } }
+
     expect(
-      create({ ZZ: { default: format } })
-        .setCity('Porto')
+      new PostalAddress({
+        formats: formats as PostalAddressOptions['formats'],
+        defaultFormat: 'YY',
+      })
         .setPostalCode('4000-001')
         .toArray(),
-    ).toEqual([['Porto']])
+    ).toEqual([['4000-001']])
   })
 })
 

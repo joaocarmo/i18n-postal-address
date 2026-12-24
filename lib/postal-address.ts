@@ -20,43 +20,21 @@ import {
 } from './utils.js'
 import { countryCodesByKey, toCountryKey } from './data/countries.js'
 
-// Callers pass the same objects to every instance, so each format, and each
-// set of formats, is checked and copied once. Every instance reads the copies,
-// so a later change to the caller's objects reaches none of them.
-const checkedCopies = new WeakMap<AddressFormat, AddressFormat>()
-const checkedSets = new WeakMap<AddressFormats, AddressFormats>()
+// Callers pass the same format objects to every instance, so each is checked
+// and copied once. Every instance reads the copy, so a later change inside a
+// checked format reaches none of them.
+const checkedCopies = new WeakMap<AddressFormat, AddressFormatPart[][]>()
+const checkedSets = new WeakSet<AddressFormats>()
 
-const toCheckedCopy = (format: AddressFormat, label: string): AddressFormat => {
+const toCheckedCopy = (
+  format: AddressFormat,
+  label: string,
+): AddressFormatPart[][] => {
   let copy = checkedCopies.get(format)
   if (copy === undefined) {
     assertValidFormat(format.array, label)
-    copy = { ...format, array: copyFormat(format.array) }
+    copy = copyFormat(format.array)
     checkedCopies.set(format, copy)
-  }
-  return copy
-}
-
-const toCheckedFormats = (formats: AddressFormats): AddressFormats => {
-  let copy = checkedSets.get(formats)
-  if (copy === undefined) {
-    copy = Object.fromEntries(
-      Object.entries(formats).map(([country, types]) => {
-        // Country codes in any case, as setFormat() and addFormat() take them.
-        const code = country.toUpperCase()
-        return [
-          code,
-          Object.fromEntries(
-            Object.entries(types ?? {}).map(([type, format]) => [
-              type,
-              format?.array === undefined
-                ? format
-                : toCheckedCopy(format, `Format "${type}" of "${code}"`),
-            ]),
-          ),
-        ]
-      }),
-    )
-    checkedSets.set(formats, copy)
   }
   return copy
 }
@@ -100,8 +78,14 @@ class PostalAddress implements PostalAddressInterface {
   private propagateToRelatedProperties: boolean = true
 
   public constructor(options: PostalAddressOptions) {
-    const addressFormats = toCheckedFormats(options.formats)
-    const formatKeys = Object.keys(addressFormats)
+    // Country codes in any case, as setFormat() and addFormat() take them.
+    const formats = Object.fromEntries(
+      Object.entries(options.formats).map(([country, format]) => [
+        country.toUpperCase(),
+        format,
+      ]),
+    )
+    const formatKeys = Object.keys(formats)
     const defaultFormat =
       typeof options.defaultFormat === 'string'
         ? options.defaultFormat.toUpperCase()
@@ -123,6 +107,17 @@ class PostalAddress implements PostalAddressInterface {
       )
     }
 
+    if (!checkedSets.has(options.formats)) {
+      Object.entries(formats).forEach(([country, types]) => {
+        Object.entries(types ?? {}).forEach(([type, format]) => {
+          if (format?.array !== undefined) {
+            toCheckedCopy(format, `Format "${type}" of "${country}"`)
+          }
+        })
+      })
+      checkedSets.add(options.formats)
+    }
+
     this.formatForCountry = defaultFormat ?? formatKeys[0]
     this.formatForType = 'default'
     this.useTransforms = true
@@ -138,16 +133,26 @@ class PostalAddress implements PostalAddressInterface {
         'personal',
       ],
     }
-    this.addressFormats = addressFormats
+    this.addressFormats = { ...formats }
+  }
+
+  // Reads the checked copy, so a format added or replaced after construction
+  // is checked when it is first used.
+  private findFormat(
+    country: string,
+    type: FormatTypes,
+  ): AddressFormatPart[][] | null {
+    const formatsAvailable = this.addressFormats[country]
+    const found = formatsAvailable?.[type] ? type : 'default'
+    const format = formatsAvailable?.[found]
+
+    return format?.array === undefined
+      ? null
+      : toCheckedCopy(format, `Format "${found}" of "${country}"`)
   }
 
   private getFormat(): AcceptAddressFormat | null {
-    const { formatForCountry, formatForType, addressFormats } = this
-    const formatsAvailable = addressFormats[formatForCountry]
-    const outputType =
-      formatsAvailable?.[formatForType] || formatsAvailable?.default
-
-    return outputType?.array ?? null
+    return this.findFormat(this.formatForCountry, this.formatForType)
   }
 
   // Formats name the first administrative level differently, so a value set
@@ -495,13 +500,10 @@ class PostalAddress implements PostalAddressInterface {
     country: string
     type?: FormatTypes
   }): AcceptAddressFormat | null {
-    const { addressFormats } = this
-    const formatsAvailable = addressFormats[country?.toUpperCase()]
+    const format = this.findFormat(country?.toUpperCase(), type)
 
-    const outputType = formatsAvailable?.[type] || formatsAvailable?.default
-
-    // Every instance shares the stored format.
-    return outputType?.array ? copyFormat(outputType.array) : null
+    // Every instance shares the checked copy.
+    return format ? copyFormat(format) : null
   }
 
   public toArray(): AddressOutputFormat {
