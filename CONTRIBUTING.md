@@ -83,6 +83,7 @@ The formats leave out Google's literal text, such as `〒` or the `CH-` prefix, 
 - The city in capitals in `CL`, `PY`, `NO` and `SE`. Capitals never harm sorting.
 - A `state` line in `BG`, `HU` and `EC`. It prints only when it is set.
 - `CL`: the region in capitals, as the UPU addressing sheet shows.
+- `BO` and `CL`: the title (`honorificPrefix`) on its own line, above the name, as the UPU addressing sheets show: `Señor`, then `Juan Pérez`.
 - `PY`: the department after the locality, on the postal code line, as the UPU addressing sheet shows.
 - `CL`: `address1` and `address2` on 1 line, because the floor and flat follow the street and number. The UPU sheet shows `Avenida Palena 1084, Depto. 505, Piso 5`.
 - `ES`: `address1` and `address2` on 1 line, after a comma, because the floor and door follow the street and number, such as `Calle Huertas 18, 4º, C` in the UPU addressing sheet.
