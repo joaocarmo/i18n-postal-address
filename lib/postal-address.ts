@@ -3,6 +3,7 @@ import type PostalAddressInterface from './types/postal-address.js'
 import type {
   AcceptAddressFormat,
   AddFormatArgs,
+  AddressFormat,
   AddressFormatPart,
   AddressFormats,
   AddressObject,
@@ -19,9 +20,46 @@ import {
 } from './utils.js'
 import { countryCodesByKey, toCountryKey } from './data/countries.js'
 
-// Callers pass the same format objects to every instance, so each is checked once.
-// A change after the first check goes unchecked.
-const checkedFormats = new WeakSet<object>()
+// Callers pass the same objects to every instance, so each format, and each
+// set of formats, is checked and copied once. Every instance reads the copies,
+// so a later change to the caller's objects reaches none of them.
+const checkedCopies = new WeakMap<AddressFormat, AddressFormat>()
+const checkedSets = new WeakMap<AddressFormats, AddressFormats>()
+
+const toCheckedCopy = (format: AddressFormat, label: string): AddressFormat => {
+  let copy = checkedCopies.get(format)
+  if (copy === undefined) {
+    assertValidFormat(format.array, label)
+    copy = { ...format, array: copyFormat(format.array) }
+    checkedCopies.set(format, copy)
+  }
+  return copy
+}
+
+const toCheckedFormats = (formats: AddressFormats): AddressFormats => {
+  let copy = checkedSets.get(formats)
+  if (copy === undefined) {
+    copy = Object.fromEntries(
+      Object.entries(formats).map(([country, types]) => {
+        // Country codes in any case, as setFormat() and addFormat() take them.
+        const code = country.toUpperCase()
+        return [
+          code,
+          Object.fromEntries(
+            Object.entries(types ?? {}).map(([type, format]) => [
+              type,
+              format?.array === undefined
+                ? format
+                : toCheckedCopy(format, `Format "${type}" of "${code}"`),
+            ]),
+          ),
+        ]
+      }),
+    )
+    checkedSets.set(formats, copy)
+  }
+  return copy
+}
 
 const adminAreas = [
   'do',
@@ -62,14 +100,8 @@ class PostalAddress implements PostalAddressInterface {
   private propagateToRelatedProperties: boolean = true
 
   public constructor(options: PostalAddressOptions) {
-    // Country codes in any case, as setFormat() and addFormat() take them.
-    const formats = Object.fromEntries(
-      Object.entries(options.formats).map(([country, format]) => [
-        country.toUpperCase(),
-        format,
-      ]),
-    )
-    const formatKeys = Object.keys(formats)
+    const addressFormats = toCheckedFormats(options.formats)
+    const formatKeys = Object.keys(addressFormats)
     const defaultFormat =
       typeof options.defaultFormat === 'string'
         ? options.defaultFormat.toUpperCase()
@@ -91,18 +123,6 @@ class PostalAddress implements PostalAddressInterface {
       )
     }
 
-    if (!checkedFormats.has(options.formats)) {
-      Object.entries(formats).forEach(([country, types]) => {
-        Object.entries(types ?? {}).forEach(([type, format]) => {
-          if (format?.array !== undefined && !checkedFormats.has(format)) {
-            assertValidFormat(format.array, `Format "${type}" of "${country}"`)
-            checkedFormats.add(format)
-          }
-        })
-      })
-      checkedFormats.add(options.formats)
-    }
-
     this.formatForCountry = defaultFormat ?? formatKeys[0]
     this.formatForType = 'default'
     this.useTransforms = true
@@ -118,7 +138,7 @@ class PostalAddress implements PostalAddressInterface {
         'personal',
       ],
     }
-    this.addressFormats = { ...formats }
+    this.addressFormats = addressFormats
   }
 
   private getFormat(): AcceptAddressFormat | null {
@@ -480,7 +500,7 @@ class PostalAddress implements PostalAddressInterface {
 
     const outputType = formatsAvailable?.[type] || formatsAvailable?.default
 
-    // The stored format can be a built-in export that every instance shares.
+    // Every instance shares the stored format.
     return outputType?.array ? copyFormat(outputType.array) : null
   }
 

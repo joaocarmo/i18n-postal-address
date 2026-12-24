@@ -2452,6 +2452,27 @@ describe('Format checks in the constructor', () => {
       expect(create({ ZZ: country }).toArray()).toEqual([])
     },
   )
+
+  it('should keep the format it checked when the caller changes it later', () => {
+    const format = { array: [['city']] }
+    const formats = { ZZ: { default: format } }
+    const before = create(formats).setCity('Porto').setPostalCode('4000-001')
+
+    format.array[0].push('town')
+    format.array.push(['postalCode'])
+    formats.ZZ.default = { array: [['postalCode']] }
+
+    expect(before.toArray()).toEqual([['Porto']])
+    expect(
+      create(formats).setCity('Porto').setPostalCode('4000-001').toArray(),
+    ).toEqual([['Porto']])
+    expect(
+      create({ ZZ: { default: format } })
+        .setCity('Porto')
+        .setPostalCode('4000-001')
+        .toArray(),
+    ).toEqual([['Porto']])
+  })
 })
 
 describe('Format type checks', () => {

@@ -224,7 +224,7 @@ const businessFormat = postalAddress.getAddressFormat({
 })
 ```
 
-`getAddressFormat()` returns a copy. To change a format, use `addFormat()`.
+`getAddressFormat()` returns a copy. To change a format, use `addFormat()`. The constructor checks and copies the formats the first time it gets them, so a later change to the objects it got reaches no instance.
 
 You can also import the full format definitions directly:
 
