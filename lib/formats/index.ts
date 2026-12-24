@@ -224,7 +224,11 @@ export const BR: CountryFormat = {
       ['address1'],
       ['address2'],
       ['dependentLocality'],
-      ['postalCode', { attribute: 'city', transforms: [capitalize] }, 'state'],
+      [
+        'postalCode',
+        { attribute: 'city', transforms: [capitalize] },
+        { attribute: 'state', separator: '/' },
+      ],
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
