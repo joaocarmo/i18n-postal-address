@@ -1,6 +1,6 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import * as formats from '../lib/formats/index.js'
 
 const addressFormats = { ...formats }
@@ -193,6 +193,7 @@ function main() {
   console.log(`Proposed formats written to ${PROPOSED_PATH}`)
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// The URL is encoded and resolves symlinks, so compare it with the real path.
+if (import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   main()
 }
