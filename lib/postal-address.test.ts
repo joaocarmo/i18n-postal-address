@@ -412,7 +412,7 @@ describe('Postal Address', () => {
       .setFormat({ country: 'JP', script: 'latin' })
 
     expect(myAddress.toString()).toBe(
-      'Suzuki Haruna\n4-6-16 Ginza\nChuo-ku, TOKYO\n104-0061\nJAPAN',
+      'Suzuki Haruna\n4-6-16 Ginza\nChuo-ku, TOKYO\n104-0061 JAPAN',
     )
   })
 
