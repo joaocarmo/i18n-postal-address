@@ -76,7 +76,6 @@ myAddressPersonal
   .setFamilyName('Ferreira')
   .setPostalCode('4050-265')
   .setAdditionalName('Sousa')
-  .setFormat({ country: 'PT' })
 
 console.log(myAddressPersonal.toArray())
 
@@ -160,7 +159,9 @@ const postalAddress = new PostalAddress({
 postalAddress.setFormat({ country, type, useTransforms })
 ```
 
-The `english` type of `CN`, `JP`, `KR` and `KP` gives the Latin-script order, for an address written in Latin script. It does not transliterate the values.
+The format comes from the country given to `setFormat()`. Without one, it comes from the address's country, when a format exists for it, else from `defaultFormat`.
+
+The `english` type of `CN`, `JP`, `KR` and `KP` gives the Latin-script order, for an address written in Latin script. It does not transliterate the values. The address's country picks the default type, which gives the local order. For an address in Latin script, call `setFormat({ type: 'english' })`.
 
 The `chinese` type of `TW`, `HK` and `MO` gives the Chinese-script order, from the largest area to the name, for an address written in Chinese. Their default type gives the Latin-script order. In `CN`, the `chinese` type is the default type.
 
@@ -185,15 +186,14 @@ postalAddress
 // => Ana García López
 ```
 
-`setCountry()` also sets `countryAlpha2`, for an English country name: the current or an earlier ISO 3166-1 short name, the name that browsers show, or a common alternative, such as Ivory Coast. Case, accents and spaces around the name do not matter.
+The output also works out `countryAlpha2` from `country`, which picks the format. `country` can be an ISO 3166-1 alpha-2 code or an English name: the current or an earlier ISO 3166-1 short name, the name that browsers show, or a common alternative, such as Ivory Coast. Case, accents and spaces around the name do not matter. A `countryAlpha2` the caller sets wins when it gives a code.
 
 The output also fills the first administrative level. Formats read it as `state`, `province`, `region`, `prefecture`, `do` or `republic`. When a format reads 1 of them and it is empty, it prints the first of the others that is set. For example, a value set with `setState()` prints in the `CA` format, which reads `province`.
 
 ### Objects
 
 ```js
-// Replaces every attribute; the others left out become empty. It also
-// fills countryAlpha2, as setCountry() does.
+// Replaces every attribute; the others left out become empty
 postalAddress.fromObject({ givenName: 'Ana', city: 'Porto' })
 
 // Returns a copy of every attribute, as set
@@ -210,18 +210,30 @@ const postalAddress = new PostalAddress({
   defaultFormat: 'US',
 })
 
+// Get the format that toArray() uses
+const currentFormat = postalAddress.getFormat()
+
 // Get the format for a country (returns the array of address parts)
-const format = postalAddress.getAddressFormat({ country: 'KR' })
+const format = postalAddress.getFormat({ country: 'KR' })
 // => [['do', 'si', 'gu', 'dong', 'addressNum'], ['address2'], ...]
 
 // Get a specific format type
-const businessFormat = postalAddress.getAddressFormat({
+const businessFormat = postalAddress.getFormat({
   country: 'NO',
   type: 'business',
 })
 ```
 
-`getAddressFormat()` returns a copy. To change a format, use `addFormat()`. Each format object is checked and copied the first time an instance gets it, so a later change inside it reaches no instance.
+`getFormat()` returns a copy, or `null` when no format exists for the country. To change a format, use `addFormat()`. Each format object is checked and copied the first time an instance gets it, so a later change inside it reaches no instance.
+
+To get the ISO 3166-1 alpha-2 code of the address's country, as the output works it out:
+
+```js
+postalAddress.setCountry('Portugal').getCountryCode()
+// => 'PT'
+```
+
+It returns `null` when the country has no code.
 
 You can also import the full format definitions directly:
 

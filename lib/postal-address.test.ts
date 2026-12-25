@@ -1090,7 +1090,7 @@ describe('Custom Formats', () => {
       defaultFormat: 'US',
     })
 
-    const defaultBefore = myAddress.getAddressFormat({ country: 'RU' })
+    const defaultBefore = myAddress.getFormat({ country: 'RU' })
     expect(defaultBefore).not.toBeNull()
 
     myAddress.addFormat({
@@ -1102,10 +1102,10 @@ describe('Custom Formats', () => {
       type: 'personal',
     })
 
-    const defaultAfter = myAddress.getAddressFormat({ country: 'RU' })
+    const defaultAfter = myAddress.getFormat({ country: 'RU' })
     expect(defaultAfter).toEqual(defaultBefore)
 
-    const personal = myAddress.getAddressFormat({
+    const personal = myAddress.getFormat({
       country: 'RU',
       type: 'personal',
     })
@@ -1120,13 +1120,15 @@ describe('Custom Formats', () => {
       type: 'business',
     })
 
-    expect(myAddress.getAddressFormat({ country: 'RU' })).toEqual(defaultBefore)
-    expect(
-      myAddress.getAddressFormat({ country: 'RU', type: 'personal' }),
-    ).toEqual(personal)
-    expect(
-      myAddress.getAddressFormat({ country: 'RU', type: 'business' }),
-    ).toEqual([['companyName'], ['address1'], ['city', 'postalCode']])
+    expect(myAddress.getFormat({ country: 'RU' })).toEqual(defaultBefore)
+    expect(myAddress.getFormat({ country: 'RU', type: 'personal' })).toEqual(
+      personal,
+    )
+    expect(myAddress.getFormat({ country: 'RU', type: 'business' })).toEqual([
+      ['companyName'],
+      ['address1'],
+      ['city', 'postalCode'],
+    ])
   })
 })
 
@@ -1635,7 +1637,7 @@ describe('fromObject', () => {
     ).toMatchObject({ city: 'A', si: 'B', countryAlpha2: 'BR' })
   })
 
-  it('should store only the values it is given and countryAlpha2', () => {
+  it('should store only the values it is given', () => {
     expect(
       create()
         .fromObject({
@@ -1648,7 +1650,7 @@ describe('fromObject', () => {
       si: '',
       firstFamilyName: '',
       secondFamilyName: '',
-      countryAlpha2: 'PT',
+      countryAlpha2: '',
     })
   })
 
@@ -2098,15 +2100,40 @@ describe('Administrative Area', () => {
   })
 })
 
-describe('getAddressFormat', () => {
+describe('getFormat', () => {
+  it('should return the format that toArray() uses when no country is given', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'US',
+    }).setFormat({ country: 'NO', type: 'business' })
+
+    expect(myAddress.getFormat()).toEqual(
+      myAddress.getFormat({ country: 'NO', type: 'business' }),
+    )
+    expect(myAddress.getFormat()).not.toEqual(
+      myAddress.getFormat({ country: 'NO', type: 'default' }),
+    )
+  })
+
+  it("should return the format of the address's country when setFormat() gave none", () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'US',
+    }).setCountry('Portugal')
+
+    expect(myAddress.getFormat()).toEqual(
+      myAddress.getFormat({ country: 'PT' }),
+    )
+  })
+
   it('should accept a lowercase country code', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
       defaultFormat: 'US',
     })
 
-    expect(myAddress.getAddressFormat({ country: 'kr' })).toEqual(
-      myAddress.getAddressFormat({ country: 'KR' }),
+    expect(myAddress.getFormat({ country: 'kr' })).toEqual(
+      myAddress.getFormat({ country: 'KR' }),
     )
   })
 
@@ -2115,7 +2142,7 @@ describe('getAddressFormat', () => {
       formats: addressFormats,
       defaultFormat: 'US',
     })
-    const format = myAddress.getAddressFormat({ country: 'KR' })
+    const format = myAddress.getFormat({ country: 'KR' })
 
     expect(format).toEqual([
       ['do', 'si', 'gu', 'dong', 'addressNum'],
@@ -2140,7 +2167,7 @@ describe('getAddressFormat', () => {
       formats: addressFormats,
       defaultFormat: 'US',
     })
-    const format = myAddress.getAddressFormat({
+    const format = myAddress.getFormat({
       country: 'US',
       type: 'business',
     })
@@ -2154,8 +2181,8 @@ describe('getAddressFormat', () => {
       formats: addressFormats,
       defaultFormat: 'US',
     })
-    const defaultFormat = myAddress.getAddressFormat({ country: 'KR' })
-    const nonExistentType = myAddress.getAddressFormat({
+    const defaultFormat = myAddress.getFormat({ country: 'KR' })
+    const nonExistentType = myAddress.getFormat({
       country: 'KR',
       type: 'business',
     })
@@ -2168,7 +2195,7 @@ describe('getAddressFormat', () => {
       formats: addressFormats,
       defaultFormat: 'US',
     })
-    const unknownFormat = myAddress.getAddressFormat({ country: 'ZZ' })
+    const unknownFormat = myAddress.getFormat({ country: 'ZZ' })
 
     expect(unknownFormat).toBeNull()
   })
@@ -2176,7 +2203,7 @@ describe('getAddressFormat', () => {
   it('should return a copy that a change cannot leak into any instance', () => {
     const create = () =>
       new PostalAddress({ formats: addressFormats, defaultFormat: 'DE' })
-    const changed = create().getAddressFormat({ country: 'DE' })
+    const changed = create().getFormat({ country: 'DE' })
 
     changed?.push(['jobTitle'])
     changed?.flat().forEach((part) => {
@@ -2190,7 +2217,7 @@ describe('getAddressFormat', () => {
       .setCountry('Deutschland')
       .setJobTitle('Ingenieur')
 
-    expect(myAddress.getAddressFormat({ country: 'DE' })).toEqual([
+    expect(myAddress.getFormat({ country: 'DE' })).toEqual([
       [
         'honorificPrefix',
         'title',
@@ -2250,7 +2277,7 @@ describe('getAddressFormat', () => {
       type: 'personal',
     })
 
-    const format = myAddress.getAddressFormat({
+    const format = myAddress.getFormat({
       country: 'XX',
       type: 'personal',
     })
@@ -2348,6 +2375,18 @@ describe('Related attributes', () => {
       ['Seoul'],
     ])
   })
+})
+
+describe('Country', () => {
+  const create = (defaultFormat = 'US') =>
+    new PostalAddress({ formats: addressFormats, defaultFormat })
+
+  const lisbon = () =>
+    create()
+      .setGivenName('Ana')
+      .setAddress1('Avenida da Liberdade 10')
+      .setPostalCode('1250-142')
+      .setCity('Lisboa')
 
   it.each([
     ['Türkiye', 'TR'],
@@ -2371,35 +2410,136 @@ describe('Related attributes', () => {
     ['East Timor', 'TL'],
     ['UK', 'GB'],
     ['Congo (DRC)', 'CD'],
-  ])('should set countryAlpha2 from %j', (country, countryAlpha2) => {
-    const myAddress = new PostalAddress({
-      formats: addressFormats,
-      defaultFormat: 'US',
-    }).setCountry(country)
+    ['PT', 'PT'],
+    ['pt', 'PT'],
+  ])('should return the code of %j from getCountryCode()', (country, code) => {
+    const myAddress = create().setCountry(country)
 
-    expect(myAddress.toObject().countryAlpha2).toBe(countryAlpha2)
+    expect(myAddress.getCountryCode()).toBe(code)
+    expect(myAddress.toObject().countryAlpha2).toBe('')
   })
 
   it.each([null, undefined, 42])(
     'should ignore a country that is not a string (%s)',
     (country) => {
-      const myAddress = new PostalAddress({
-        formats: addressFormats,
-        defaultFormat: 'US',
-      }).setCountry(country as unknown as string)
+      const myAddress = create().setCountry(country as unknown as string)
 
       expect(myAddress.toObject().country).toBe('')
-      expect(myAddress.toObject().countryAlpha2).toBe('')
+      expect(myAddress.getCountryCode()).toBeNull()
     },
   )
 
-  it('should not set countryAlpha2 for an unknown country', () => {
-    const myAddress = new PostalAddress({
-      formats: addressFormats,
-      defaultFormat: 'US',
-    }).setCountry('Atlantis')
+  it('should return null from getCountryCode() for an unknown country', () => {
+    expect(create().setCountry('Atlantis').getCountryCode()).toBeNull()
+  })
 
-    expect(myAddress.toObject().countryAlpha2).toBe('')
+  it('should return a countryAlpha2 the caller set from getCountryCode()', () => {
+    expect(
+      create()
+        .fromObject({ country: 'Portugal', countryAlpha2: 'br' })
+        .getCountryCode(),
+    ).toBe('BR')
+  })
+
+  it.each([
+    ['UK', 'United Kingdom', 'GB'],
+    ['PRT', 'Portugal', 'PT'],
+    ['', 'Portugal', 'PT'],
+  ])(
+    'should return the code from countryAlpha2 %j and country %j as %s',
+    (countryAlpha2, country, code) => {
+      expect(
+        create().fromObject({ country, countryAlpha2 }).getCountryCode(),
+      ).toBe(code)
+    },
+  )
+
+  it("should print the default format when the country's format lacks the type", () => {
+    const myAddress = new PostalAddress({
+      formats: { US: formats.US, XK: { personal: { array: [['city']] } } },
+      defaultFormat: 'US',
+    })
+      .setCountry('Kosovo')
+      .setCity('Prishtina')
+
+    expect(myAddress.getFormat()).toEqual(
+      myAddress.getFormat({ country: 'US' }),
+    )
+  })
+
+  it('should print a countryAlpha2 the caller set as it is', () => {
+    expect(
+      create()
+        .addFormat({ country: 'XX', format: [['countryAlpha2']] })
+        .setFormat({ country: 'XX' })
+        .fromObject({ country: 'Portugal', countryAlpha2: 'br' })
+        .toArray(),
+    ).toEqual([['br']])
+  })
+
+  it('should print countryAlpha2 in a format that reads it', () => {
+    expect(
+      create()
+        .addFormat({ country: 'XX', format: [['countryAlpha2']] })
+        .setFormat({ country: 'XX' })
+        .setCountry('Portugal')
+        .toArray(),
+    ).toEqual([['PT']])
+  })
+
+  const ptLines = [
+    ['Ana'],
+    ['Avenida da Liberdade 10'],
+    ['1250-142', 'Lisboa'],
+    ['PORTUGAL'],
+  ]
+  const usLines = [
+    ['Ana'],
+    ['Avenida da Liberdade 10'],
+    ['LISBOA,', '1250-142'],
+    ['PORTUGAL'],
+  ]
+
+  it("should print the format of the address's country when setFormat() gave none", () => {
+    expect(lisbon().setCountry('Portugal').toArray()).toEqual(ptLines)
+  })
+
+  it("should print the format given to setFormat() over the address's country", () => {
+    expect(
+      lisbon().setCountry('Portugal').setFormat({ country: 'US' }).toArray(),
+    ).toEqual(usLines)
+  })
+
+  it('should print the default format for a country with no format', () => {
+    expect(lisbon().setCountry('Atlantis').toArray()).toEqual([
+      ...usLines.slice(0, 3),
+      ['ATLANTIS'],
+    ])
+  })
+
+  it('should take the format from a countryAlpha2 the caller set over the country name', () => {
+    expect(
+      create()
+        .fromObject({ country: 'Portugal', countryAlpha2: 'US' })
+        .getFormat(),
+    ).toEqual(create().getFormat({ country: 'US' }))
+  })
+
+  it('should follow a country that changes', () => {
+    const myAddress = create().setCountry('Portugal').setCountry('Narnia')
+
+    expect(myAddress.getCountryCode()).toBeNull()
+    expect(myAddress.getFormat()).toEqual(create().getFormat({ country: 'US' }))
+  })
+
+  it('should take the format of a country added with addFormat()', () => {
+    expect(
+      create()
+        .addFormat({ country: 'XK', format: [['city']] })
+        .setCountry('Kosovo')
+        .setCity('Prishtina')
+        .toArray(),
+    ).toEqual([['Prishtina']])
   })
 })
 

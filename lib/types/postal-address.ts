@@ -9,11 +9,12 @@ import type {
 export default interface PostalAddressInterface {
   addFormat({ country, format, type }: AddFormatArgs): this
   fromObject(presetState: Partial<AddressObject>): this
-  getAddressFormat({
+  getCountryCode(): string | null
+  getFormat({
     country,
     type,
-  }: {
-    country: string
+  }?: {
+    country?: string
     type?: FormatTypes
   }): AcceptAddressFormat | null
   setAdditionalName(newValue: string): this
