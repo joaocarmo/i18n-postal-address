@@ -80,10 +80,11 @@ export const isValidFormat = (format: AcceptAddressFormat): boolean =>
 const invalidFormatMessage =
   'each part must be a string or an object with a string attribute, an optional string separator and an optional array of functions as transforms'
 
-export function assertValidFormat(
+// An assertion function needs an explicit type on the const.
+export const assertValidFormat: (
   format: AcceptAddressFormat,
   label: string,
-): asserts format is AddressFormatPart[][] {
+) => asserts format is AddressFormatPart[][] = (format, label) => {
   if (!isValidFormat(format)) {
     throw new PostalAddressError(`${label} is invalid: ${invalidFormatMessage}`)
   }

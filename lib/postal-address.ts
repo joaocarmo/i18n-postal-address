@@ -20,12 +20,14 @@ import {
 } from './utils.js'
 import { countryCodesByKey, toCountryKey } from './data/countries.js'
 
-// Callers pass the same format objects to every instance, so each is checked
-// and copied once. Every instance reads the copy, so a later change inside a
-// checked format reaches none of them.
 const checkedCopies = new WeakMap<AddressFormat, AddressFormatPart[][]>()
 const checkedSets = new WeakSet<AddressFormats>()
 
+/**
+ * Returns the checked copy of a format, and checks and copies it the first
+ * time. Callers pass the same format objects to every instance, so each is
+ * checked once, and a later change inside it reaches no instance.
+ */
 const toCheckedCopy = (
   format: AddressFormat,
   label: string,
@@ -136,8 +138,11 @@ class PostalAddress implements PostalAddressInterface {
     this.addressFormats = { ...formats }
   }
 
-  // Reads the checked copy, so a format added or replaced after construction
-  // is checked when it is first used.
+  /**
+   * Returns the checked copy of the format for a country and type, or of the
+   * country's `default` format. A format added or replaced after construction
+   * is checked when it is first used.
+   */
   private findFormat(
     country: string,
     type: FormatTypes,
