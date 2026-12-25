@@ -56,7 +56,7 @@ export default interface PostalAddressInterface {
   }: {
     country?: string
     type?: FormatTypes
-    script?: FormatScripts
+    script?: FormatScripts | null
     language?: string
     useTransforms?: boolean
   }): this

@@ -430,15 +430,17 @@ class PostalAddress implements PostalAddressInterface {
   }: {
     country?: string
     type?: FormatTypes
-    script?: FormatScripts
+    script?: FormatScripts | null
     language?: string
     useTransforms?: boolean
   }): this {
     // Checked first, so an invalid tag changes nothing.
-    let newScript: FormatScripts | undefined
+    let newScript = this.formatScript
     if (typeof script === 'string') {
       this.assertScript(script)
       newScript = script
+    } else if (script === null) {
+      newScript = undefined
     } else if (typeof language === 'string') {
       newScript = scriptOfLanguage(language)
     }
@@ -457,9 +459,7 @@ class PostalAddress implements PostalAddressInterface {
       }
       this.formatForType = type
     }
-    if (newScript !== undefined) {
-      this.formatScript = newScript
-    }
+    this.formatScript = newScript
     if (typeof useTransforms === 'boolean') {
       this.useTransforms = useTransforms
     }

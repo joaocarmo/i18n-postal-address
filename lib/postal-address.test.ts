@@ -2821,6 +2821,41 @@ describe('Script', () => {
   })
 })
 
+describe('Script reset', () => {
+  const create = () =>
+    new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
+
+  it('should print the order that the default names after script null', () => {
+    const myAddress = create()
+      .setFormat({ script: 'local' })
+      .setFormat({ script: null })
+
+    expect(myAddress.getFormat({ country: 'HK' })).toEqual(
+      create().getFormat({ country: 'HK', script: 'latin' }),
+    )
+  })
+
+  it('should ignore the language when the script is null', () => {
+    const myAddress = create()
+      .setFormat({ script: 'local' })
+      .setFormat({ script: null, language: 'zh-Hant' })
+
+    expect(myAddress.getFormat({ country: 'HK' })).toEqual(
+      create().getFormat({ country: 'HK', script: 'latin' }),
+    )
+  })
+
+  it('should keep the script when a call sets neither option', () => {
+    const myAddress = create()
+      .setFormat({ script: 'local' })
+      .setFormat({ country: 'HK' })
+
+    expect(myAddress.getFormat()).toEqual(
+      create().getFormat({ country: 'HK', script: 'local' }),
+    )
+  })
+})
+
 describe('Language', () => {
   const create = () =>
     new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
