@@ -63,8 +63,8 @@ const _ar: CountryFormat = {
 export const BO: CountryFormat = {
   default: {
     array: [
+      ['honorificPrefix'],
       [
-        'honorificPrefix',
         'givenName',
         'additionalName',
         'firstFamilyName',
@@ -73,7 +73,9 @@ export const BO: CountryFormat = {
       ],
       ['companyName'],
       ['careOf'],
-      ['address1', 'address2'],
+      ['address1'],
+      ['address2'],
+      ['dependentLocality'],
       [{ attribute: 'city', transforms: [capitalize] }],
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
@@ -83,8 +85,8 @@ export const BO: CountryFormat = {
 export const CL: CountryFormat = {
   default: {
     array: [
+      ['honorificPrefix'],
       [
-        'honorificPrefix',
         'givenName',
         'additionalName',
         'firstFamilyName',

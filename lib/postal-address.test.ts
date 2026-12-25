@@ -653,7 +653,7 @@ describe('Postal Address', () => {
     )
   })
 
-  it('should print no postal code and no department (BO)', () => {
+  it('should print the title on its own line and no postal code or department (BO)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
       defaultFormat: 'BO',
@@ -670,7 +670,45 @@ describe('Postal Address', () => {
       .setCountry('Bolivia')
 
     expect(myAddress.toString()).toBe(
-      'Señor Freddy Landivar G\nCalle Azurduy 158\nSUCRE\nBOLIVIA',
+      'Señor\nFreddy Landivar G\nCalle Azurduy 158\nSUCRE\nBOLIVIA',
+    )
+  })
+
+  it('should print each line of a rural address (BO)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'BO',
+    })
+    myAddress
+      .setCompanyName('La Poza del Pato')
+      .setAddress1('Comunidad de Coimata')
+      .setAddress2('La última casa en Coimata al lado de las Pozas')
+      .setDependentLocality('Zona Turística en Tarija')
+      .setCity('Tarija')
+      .setCountry('Bolivia')
+
+    expect(myAddress.toString()).toBe(
+      'La Poza del Pato\nComunidad de Coimata\nLa última casa en Coimata al lado de las Pozas\nZona Turística en Tarija\nTARIJA\nBOLIVIA',
+    )
+  })
+
+  it('should print the title on its own line (CL)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'CL',
+    })
+    myAddress
+      .setHonorificPrefix('Señor')
+      .setGivenName('Juan')
+      .setFirstFamilyName('Pérez')
+      .setAddress1('Moneda 1152')
+      .setPostalCode('8340648')
+      .setCity('Santiago')
+      .setState('Región Metropolitana')
+      .setCountry('Chile')
+
+    expect(myAddress.toString()).toBe(
+      'Señor\nJuan Pérez\nMoneda 1152\n8340648 SANTIAGO\nREGIÓN METROPOLITANA\nCHILE',
     )
   })
 
