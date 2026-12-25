@@ -155,9 +155,9 @@ class PostalAddress implements PostalAddressInterface {
   }
 
   /**
-   * Returns the address with each empty attribute filled from another one that
-   * a format can read in its place, so a value prints whatever name the format
-   * reads it under.
+   * Returns the address as the formats read it: each empty attribute filled
+   * from one that holds the same value under another name, and `familyName`,
+   * when set, in place of the 2 surnames.
    */
   private withRelatedValues(format: AddressFormatPart[][]): AddressObject {
     const { object } = this
@@ -169,11 +169,13 @@ class PostalAddress implements PostalAddressInterface {
       filled[second] ||= object[first]
     })
 
-    filled.familyName ||= [firstFamilyName, secondFamilyName]
-      .filter(Boolean)
-      .join(' ')
-    if (!secondFamilyName) {
-      filled.firstFamilyName ||= familyName
+    if (familyName) {
+      filled.firstFamilyName = familyName
+      filled.secondFamilyName = ''
+    } else {
+      filled.familyName = [firstFamilyName, secondFamilyName]
+        .filter(Boolean)
+        .join(' ')
     }
 
     // Formats name the first administrative level differently. Fill it only

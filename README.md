@@ -173,8 +173,7 @@ The default type of `CN` prints the name without spaces, and that of `JP` prints
 Each setter stores only its own attribute. The output fills an empty attribute from a related one, so the order of the setters does not matter:
 
 - `city` and `si`, `address1` and `dong`, `dependentLocality` and `gu`, and `do` and `province` fill each other.
-- `familyName` is `firstFamilyName` and `secondFamilyName`, joined with a space.
-- `firstFamilyName` is `familyName` when `secondFamilyName` is empty too.
+- `familyName` is the whole surname. When it is set, the formats that print 2 surnames print it in their place. When it is empty, it is `firstFamilyName` and `secondFamilyName`, joined with a space.
 
 ```js
 postalAddress

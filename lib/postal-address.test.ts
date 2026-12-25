@@ -1610,7 +1610,7 @@ describe('fromObject', () => {
     ).toEqual(viaSetter.setFormat({ country: 'XX' }).toArray())
   })
 
-  it('should keep both surnames in familyName when a first surname is set (ES)', () => {
+  it('should print familyName in place of the 2 surnames (ES)', () => {
     expect(
       new PostalAddress({ formats: addressFormats, defaultFormat: 'ES' })
         .fromObject({
@@ -1620,7 +1620,7 @@ describe('fromObject', () => {
           city: 'Madrid',
         })
         .toArray(),
-    ).toEqual([['Ana', 'García'], ['MADRID']])
+    ).toEqual([['Ana', 'García López'], ['MADRID']])
   })
 
   it('should keep a value the caller sets', () => {
@@ -2594,6 +2594,7 @@ describe('Surnames', () => {
   const mixedSurnames: Surnames[] = [
     { firstFamilyName: 'García', familyName: 'García López' },
     { firstFamilyName: 'García', secondFamilyName: 'López' },
+    { familyName: 'García López', secondFamilyName: 'López' },
   ]
 
   it.each(
@@ -2618,7 +2619,7 @@ describe('Surnames', () => {
     [
       'ES',
       { firstFamilyName: 'García', familyName: 'García López' },
-      'Ana García',
+      'Ana García López',
     ],
     [
       'US',
@@ -2635,6 +2636,12 @@ describe('Surnames', () => {
       { firstFamilyName: 'García', secondFamilyName: 'López' },
       'Ana García López',
     ],
+    [
+      'ES',
+      { familyName: 'García López', secondFamilyName: 'López' },
+      'Ana García López',
+    ],
+    ['ES', { familyName: 'Carter', secondFamilyName: 'López' }, 'Ana Carter'],
     ['ES', { familyName: 'Carter' }, 'Ana Carter'],
     ['US', { firstFamilyName: 'García' }, 'Ana García'],
     ['US', { secondFamilyName: 'López' }, 'Ana López'],
