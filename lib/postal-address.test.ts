@@ -2811,3 +2811,38 @@ describe('Surnames', () => {
     ).toBe('Ana')
   })
 })
+
+describe('Built-in formats', () => {
+  it('should throw when a caller changes a built-in format', () => {
+    const lines = addressFormats.US.default.array ?? []
+    const part = addressFormats.AR.default.array
+      ?.flat()
+      .find((cell) => typeof cell === 'object' && cell.transforms)
+
+    expect(() => lines.push(['careOf'])).toThrow(TypeError)
+    expect(() => lines[0].push('careOf')).toThrow(TypeError)
+    expect(() =>
+      typeof part === 'object' ? part.transforms?.push((value) => value) : 0,
+    ).toThrow(TypeError)
+    expect(() => {
+      formats.US.default = { array: [] }
+    }).toThrow(TypeError)
+  })
+
+  it('should throw when a caller adds a country to addressFormats', () => {
+    expect(() => {
+      addressFormats.ZZ = { default: { array: [['city']] } }
+    }).toThrow(TypeError)
+  })
+
+  it('should let a caller change the copy from getFormat()', () => {
+    const copy = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'US',
+    }).getFormat()
+
+    copy?.push(['careOf'])
+
+    expect(copy?.at(-1)).toEqual(['careOf'])
+  })
+})
