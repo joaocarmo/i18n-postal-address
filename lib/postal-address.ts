@@ -67,7 +67,7 @@ class PostalAddress implements PostalAddressInterface {
 
   private defaultFormat: string
 
-  private formatForType: FormatTypes
+  private formatForType: FormatTypes | undefined
 
   // Unset means the script that the country's `default` names.
   private formatScript: FormatScripts | undefined
@@ -134,12 +134,11 @@ class PostalAddress implements PostalAddressInterface {
     }
 
     this.defaultFormat = defaultFormat ?? formatKeys[0]
-    this.formatForType = 'default'
     this.useTransforms = true
     this.object = constructInitialObject()
     this.allowed = {
       formatForCountry: formatKeys,
-      formatForType: ['business', 'default', 'french', 'personal'],
+      formatForType: ['business', 'personal'],
       formatScript: ['latin', 'local'],
     }
     this.addressFormats = { ...formats }
@@ -154,7 +153,7 @@ class PostalAddress implements PostalAddressInterface {
    */
   private findFormat(
     country: string,
-    type: FormatTypes,
+    type: FormatTypes | undefined,
     script: FormatScripts | undefined,
   ): DeepReadonly<AddressFormatPart[][]> | null {
     const entries = this.addressFormats[country]
@@ -162,8 +161,8 @@ class PostalAddress implements PostalAddressInterface {
     const found =
       wanted === 'latin' && entries?.latin
         ? 'latin'
-        : type !== 'default' && entries?.[type]
-          ? type
+        : type === 'business' && entries?.business
+          ? 'business'
           : 'local'
     const format = entries?.[found]
 
@@ -455,12 +454,7 @@ class PostalAddress implements PostalAddressInterface {
    * business layout. Otherwise the format goes to the entry for `script`, or
    * to the one that the country's `default` names, else `local`.
    */
-  public addFormat({
-    country,
-    format,
-    type = 'default',
-    script,
-  }: AddFormatArgs): this {
+  public addFormat({ country, format, type, script }: AddFormatArgs): this {
     if (!country) {
       throw new PostalAddressError('Country is not specified, but is required')
     }
@@ -473,16 +467,13 @@ class PostalAddress implements PostalAddressInterface {
       throw new PostalAddressError('Format is not specified, but is required')
     }
 
-    if (
-      typeof type === 'string' &&
-      !this.allowed.formatForType.includes(type)
-    ) {
+    if (type !== undefined && type !== 'business') {
       throw new PostalAddressError(`Format type "${type}" is not valid`)
     }
 
     if (script !== undefined) {
       this.assertScript(script)
-      if (script === 'latin' && type !== 'default') {
+      if (script === 'latin' && type === 'business') {
         throw new PostalAddressError(
           `Format type "${type}" has no Latin-script variant`,
         )
@@ -493,9 +484,7 @@ class PostalAddress implements PostalAddressInterface {
 
     const countryAlpha2 = country.toUpperCase()
     const key =
-      type === 'default'
-        ? (script ?? this.addressFormats[countryAlpha2]?.default ?? 'local')
-        : type
+      type ?? script ?? this.addressFormats[countryAlpha2]?.default ?? 'local'
 
     this.addressFormats = {
       ...this.addressFormats,

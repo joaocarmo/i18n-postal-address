@@ -1,5 +1,4 @@
 import type {
-  AddressFormat,
   CountryFormatEntries,
   DeepReadonly,
 } from '../types/address-format.js'
@@ -262,31 +261,28 @@ export const BR: CountryFormat = /*#__PURE__*/ deepFreeze({
   },
 })
 
-const _ca: AddressFormat = {
-  array: [
-    [
-      'honorificPrefix',
-      'givenName',
-      'additionalName',
-      'familyName',
-      'honorificSuffix',
-    ],
-    ['companyName'],
-    ['careOf'],
-    ['address1', 'address2'],
-    [
-      { attribute: 'city', transforms: [capitalize] },
-      { attribute: 'province', transforms: [capitalize] },
-      { attribute: 'postalCode', transforms: [capitalize], separator: '  ' },
-    ],
-    [{ attribute: 'country', transforms: [capitalize] }],
-  ],
-}
-
 export const CA: CountryFormat = /*#__PURE__*/ deepFreeze({
-  french: _ca,
   default: 'local',
-  local: _ca,
+  local: {
+    array: [
+      [
+        'honorificPrefix',
+        'givenName',
+        'additionalName',
+        'familyName',
+        'honorificSuffix',
+      ],
+      ['companyName'],
+      ['careOf'],
+      ['address1', 'address2'],
+      [
+        { attribute: 'city', transforms: [capitalize] },
+        { attribute: 'province', transforms: [capitalize] },
+        { attribute: 'postalCode', transforms: [capitalize], separator: '  ' },
+      ],
+      [{ attribute: 'country', transforms: [capitalize] }],
+    ],
+  },
 })
 
 export const CH: CountryFormat = /*#__PURE__*/ deepFreeze({
@@ -760,30 +756,6 @@ export const NL: CountryFormat = /*#__PURE__*/ deepFreeze({
   },
 })
 
-const _noPersonal: AddressFormat = {
-  array: [
-    [
-      'honorificPrefix',
-      'givenName',
-      'additionalName',
-      'familyName',
-      'honorificSuffix',
-    ],
-    ['companyName'],
-    ['careOf'],
-    ['address2'],
-    ['address1'],
-    [
-      'postalCode',
-      {
-        attribute: 'city',
-        transforms: [capitalize],
-      },
-    ],
-    [{ attribute: 'country', transforms: [capitalize] }],
-  ],
-}
-
 export const NO: CountryFormat = /*#__PURE__*/ deepFreeze({
   business: {
     array: [
@@ -802,9 +774,30 @@ export const NO: CountryFormat = /*#__PURE__*/ deepFreeze({
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-  personal: _noPersonal,
   default: 'local',
-  local: _noPersonal,
+  local: {
+    array: [
+      [
+        'honorificPrefix',
+        'givenName',
+        'additionalName',
+        'familyName',
+        'honorificSuffix',
+      ],
+      ['companyName'],
+      ['careOf'],
+      ['address2'],
+      ['address1'],
+      [
+        'postalCode',
+        {
+          attribute: 'city',
+          transforms: [capitalize],
+        },
+      ],
+      [{ attribute: 'country', transforms: [capitalize] }],
+    ],
+  },
 })
 
 export const PL: CountryFormat = /*#__PURE__*/ deepFreeze({
@@ -910,29 +903,6 @@ export const SG: CountryFormat = /*#__PURE__*/ deepFreeze({
   },
 })
 
-const _sePersonal: AddressFormat = {
-  array: [
-    [
-      'honorificPrefix',
-      'givenName',
-      'additionalName',
-      'familyName',
-      'honorificSuffix',
-    ],
-    ['careOf'],
-    ['address1'],
-    ['address2'],
-    [
-      'postalCode',
-      {
-        attribute: 'city',
-        transforms: [capitalize],
-      },
-    ],
-    [{ attribute: 'country', transforms: [capitalize] }],
-  ],
-}
-
 export const SE: CountryFormat = /*#__PURE__*/ deepFreeze({
   business: {
     array: [
@@ -951,9 +921,29 @@ export const SE: CountryFormat = /*#__PURE__*/ deepFreeze({
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-  personal: _sePersonal,
   default: 'local',
-  local: _sePersonal,
+  local: {
+    array: [
+      [
+        'honorificPrefix',
+        'givenName',
+        'additionalName',
+        'familyName',
+        'honorificSuffix',
+      ],
+      ['careOf'],
+      ['address1'],
+      ['address2'],
+      [
+        'postalCode',
+        {
+          attribute: 'city',
+          transforms: [capitalize],
+        },
+      ],
+      [{ attribute: 'country', transforms: [capitalize] }],
+    ],
+  },
 })
 
 export const TR: CountryFormat = /*#__PURE__*/ deepFreeze({

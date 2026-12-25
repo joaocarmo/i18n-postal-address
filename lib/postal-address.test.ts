@@ -49,7 +49,6 @@ const customFormatNew: AddFormatArgs = {
     ['address1'],
     ['city', 'postalCode'],
   ],
-  type: 'personal',
 }
 
 const customFormatOutputNew = `\
@@ -931,7 +930,7 @@ describe('Postal Address', () => {
       [['Per', 'Post'], ['Company AS'], ['Storgata 15'], ['0161', 'OSLO']],
     ],
     [
-      'default',
+      'personal',
       {
         givenName: 'Linda',
         familyName: 'Letter',
@@ -1101,17 +1100,17 @@ describe('Custom Formats', () => {
         ['givenName', 'familyName'],
         ['city', 'postalCode'],
       ],
-      type: 'personal',
+      script: 'latin',
     })
 
     const defaultAfter = myAddress.getFormat({ country: 'RU' })
     expect(defaultAfter).toEqual(defaultBefore)
 
-    const personal = myAddress.getFormat({
+    const latin = myAddress.getFormat({
       country: 'RU',
-      type: 'personal',
+      script: 'latin',
     })
-    expect(personal).toEqual([
+    expect(latin).toEqual([
       ['givenName', 'familyName'],
       ['city', 'postalCode'],
     ])
@@ -1123,8 +1122,8 @@ describe('Custom Formats', () => {
     })
 
     expect(myAddress.getFormat({ country: 'RU' })).toEqual(defaultBefore)
-    expect(myAddress.getFormat({ country: 'RU', type: 'personal' })).toEqual(
-      personal,
+    expect(myAddress.getFormat({ country: 'RU', script: 'latin' })).toEqual(
+      latin,
     )
     expect(myAddress.getFormat({ country: 'RU', type: 'business' })).toEqual([
       ['companyName'],
@@ -2055,30 +2054,27 @@ describe('Province With A Full CPA', () => {
 
 describe('Upper Case', () => {
   it.each([
-    ['US', 'default', 'austin', 'tx', '78701', [['AUSTIN,', 'TX', '78701']]],
-    ['AU', 'default', 'canberra', 'act', '2600', [['CANBERRA', 'ACT', '2600']]],
-    ['CA', 'default', 'ottawa', 'on', 'k1a 0a6', [['OTTAWA', 'ON  K1A 0A6']]],
-    ['CA', 'french', 'ottawa', 'on', 'k1a 0a6', [['OTTAWA', 'ON  K1A 0A6']]],
+    ['US', 'austin', 'tx', '78701', [['AUSTIN,', 'TX', '78701']]],
+    ['AU', 'canberra', 'act', '2600', [['CANBERRA', 'ACT', '2600']]],
+    ['CA', 'ottawa', 'on', 'k1a 0a6', [['OTTAWA', 'ON  K1A 0A6']]],
     [
       'MY',
-      'default',
       'kuala lumpur',
       'wilayah persekutuan kuala lumpur',
       '50680',
       [['50680', 'KUALA LUMPUR'], ['WILAYAH PERSEKUTUAN KUALA LUMPUR']],
     ],
-    ['NG', 'default', 'abuja', 'fct', '', [['ABUJA'], ['FCT']]],
+    ['NG', 'abuja', 'fct', '', [['ABUJA'], ['FCT']]],
     [
       'AR',
-      'default',
       'buenos aires',
       'ciudad autónoma de buenos aires',
       '1064',
       [['1064', 'BUENOS AIRES'], ['ciudad autónoma de buenos aires']],
     ],
   ] as const)(
-    'should print the parts Google asks for in capitals for %s (%s)',
-    (country, type, city, state, postalCode, expected) => {
+    'should print the parts Google asks for in capitals for %s',
+    (country, city, state, postalCode, expected) => {
       const myAddress = new PostalAddress({
         formats: addressFormats,
         defaultFormat: 'US',
@@ -2088,7 +2084,7 @@ describe('Upper Case', () => {
         .setState(state)
         .setProvince(state)
         .setPostalCode(postalCode)
-        .setFormat({ country, type })
+        .setFormat({ country })
 
       expect(myAddress.toArray()).toEqual(expected)
     },
@@ -2145,7 +2141,7 @@ describe('getFormat', () => {
       myAddress.getFormat({ country: 'NO', type: 'business' }),
     )
     expect(myAddress.getFormat()).not.toEqual(
-      myAddress.getFormat({ country: 'NO', type: 'default' }),
+      myAddress.getFormat({ country: 'NO', type: 'personal' }),
     )
   })
 
@@ -2308,12 +2304,12 @@ describe('getFormat', () => {
     myAddress.addFormat({
       country: 'XX',
       format: customFormat,
-      type: 'personal',
+      type: 'business',
     })
 
     const format = myAddress.getFormat({
       country: 'XX',
-      type: 'personal',
+      type: 'business',
     })
 
     expect(format).toEqual(customFormat)
@@ -2490,7 +2486,7 @@ describe('Country', () => {
 
   it("should print the default format when the country's format lacks the type", () => {
     const myAddress = new PostalAddress({
-      formats: { US: formats.US, XK: { personal: { array: [['city']] } } },
+      formats: { US: formats.US, XK: { business: { array: [['city']] } } },
       defaultFormat: 'US',
     })
       .setCountry('Kosovo')
@@ -2583,7 +2579,7 @@ describe('Format without a matching type', () => {
       formats: addressFormats,
       defaultFormat: 'US',
     })
-      .addFormat({ country: 'ZZ', format: [['city']], type: 'personal' })
+      .addFormat({ country: 'ZZ', format: [['city']], script: 'latin' })
       .setCity('Porto')
       .setFormat({ country: 'ZZ', type: 'business' })
 
@@ -2794,7 +2790,7 @@ describe('Script', () => {
 })
 
 describe('Format type checks', () => {
-  it.each(['chinese', 'english'])(
+  it.each(['chinese', 'default', 'english', 'french'])(
     'should reject the removed %s type',
     (type) => {
       expect(() =>
@@ -2817,6 +2813,19 @@ describe('Format type checks', () => {
     ).toThrow(new PostalAddressError('Format type "unknown" is not valid'))
   })
 
+  it('should reject the personal type in addFormat, which has no layout of its own', () => {
+    expect(() =>
+      new PostalAddress({
+        formats: addressFormats,
+        defaultFormat: 'US',
+      }).addFormat({
+        country: 'ZZ',
+        format: [['city']],
+        type: 'personal' as 'business',
+      }),
+    ).toThrow(new PostalAddressError('Format type "personal" is not valid'))
+  })
+
   it('should reject an unknown type in addFormat', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
@@ -2827,7 +2836,7 @@ describe('Format type checks', () => {
       myAddress.addFormat({
         country: 'ZZ',
         format: [['city']],
-        type: 'unknown' as FormatTypes,
+        type: 'unknown' as 'business',
       }),
     ).toThrow(new PostalAddressError('Format type "unknown" is not valid'))
   })

@@ -147,7 +147,7 @@ These affect the output format
   Define whether text transformations should be executed
 
   country: 'CA' | ... (an ISO 3166-1 alpha-2 code, in any case)
-  type: 'business' | 'default' | 'french' | 'personal'
+  type: 'business' | 'personal'
   script: 'local' | 'latin'
   useTransforms: true | false
 */

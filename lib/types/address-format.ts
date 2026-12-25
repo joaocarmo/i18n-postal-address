@@ -62,7 +62,7 @@ export type AcceptAddressFormat =
 export interface AddFormatArgs {
   country: string
   format: AcceptAddressFormat
-  type?: FormatTypes
+  type?: 'business'
   script?: FormatScripts
 }
 
@@ -78,8 +78,6 @@ export type CountryFormatEntries = {
   local?: AddressFormat
   latin?: AddressFormat
   business?: AddressFormat
-  french?: AddressFormat
-  personal?: AddressFormat
 }
 
 export type AddressFormats = DeepReadonly<{
@@ -96,7 +94,8 @@ export interface ParserInterface {
   ): AddressOutputFormat
 }
 
-export type FormatTypes = 'business' | 'default' | 'french' | 'personal'
+/** The layout. `personal` prints the normal layout, as does no type. */
+export type FormatTypes = 'business' | 'personal'
 
 export type ClassProperties = {
   formatForCountry: string
