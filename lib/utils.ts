@@ -5,6 +5,7 @@ import type {
   AddressFormatOptions,
   AddressFormatPart,
   AddressObject,
+  AddressParts,
 } from './types/address-format.js'
 
 /**
@@ -19,10 +20,10 @@ export const constructInitialObject = (
   presetState?: Partial<AddressObject>,
 ): AddressObject => {
   const initialState: AddressObject = { ...objectInitialState }
-  const entries = Object.entries(presetState || {})
 
-  entries.forEach(([key, value]) => {
-    if (key in initialState && typeof value === 'string') {
+  ;(Object.keys(initialState) as AddressParts[]).forEach((key) => {
+    const value = presetState?.[key]
+    if (typeof value === 'string') {
       initialState[key] = value.trim()
     }
   })

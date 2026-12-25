@@ -32,9 +32,7 @@ export type Address = {
   [key in AddressParts]: string
 }
 
-export interface AddressObject extends Address {
-  [key: string]: string
-}
+export type AddressObject = Address
 
 export interface TransformFunction {
   (value: string, address?: Readonly<AddressObject>): string

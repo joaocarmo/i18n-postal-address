@@ -5,6 +5,7 @@ import { addCommaAfter } from './address-transforms.js'
 import type {
   AddFormatArgs,
   AddressFormatPart,
+  AddressParts,
   FormatTypes,
   PostalAddressOptions,
 } from './types/address-format.js'
@@ -1589,9 +1590,9 @@ describe('fromObject', () => {
     .filter(([, attribute]) => attribute in objectInitialState)
 
   // Reads every attribute, 1 per line, so the output shows every fill.
-  const everyAttribute = Object.keys(objectInitialState).map((attribute) => [
-    attribute,
-  ])
+  const everyAttribute = (
+    Object.keys(objectInitialState) as AddressParts[]
+  ).map((attribute) => [attribute])
 
   it.each(setters)('should print what %s prints', (setter, attribute) => {
     const viaSetter = create().addFormat({
@@ -2267,7 +2268,7 @@ describe('getFormat', () => {
       formats: addressFormats,
       defaultFormat: 'US',
     })
-    const customFormat = [
+    const customFormat: AddressFormatPart[][] = [
       ['familyName', 'givenName'],
       ['city', 'postalCode'],
     ]
