@@ -349,9 +349,11 @@ In TypeScript, a name outside this list fails the type check in a format, and in
 
 Only the `KR` and `KP` formats print `addressNum`. Other formats ignore it.
 
-Only the `KR` default format prints `jobTitle`, before the name, as Korea Post asks.
+Only the `KR` local order prints `jobTitle`, before the name, as Korea Post asks.
 
 In `KR`, `si` holds a city or county (`-si`, `-gun`), and `gu` holds the level below it (`-gu`, `-eup`, `-myeon`). Leave `si` empty for an autonomous district of Seoul or a metropolitan city, which goes in `gu`. `address2` holds the detailed address (building, floor, unit) and the reference item in brackets, such as `(어진동)`.
+
+In `JP`, `address2` holds the building and the room. The Latin order prints it above `address1`, as Japan Post asks.
 
 In `CH`, write the flat with the house number in `address1`, such as `Bahnhofstrasse 4a/8`. `address2` prints on its own line, for a `Postfach`.
 
