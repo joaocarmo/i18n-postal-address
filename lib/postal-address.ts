@@ -50,7 +50,7 @@ const adminAreas = [
   'state',
 ] as const satisfies (keyof AddressObject)[]
 
-// The setters fill these pairs too, while propagation is on.
+// The output fills each attribute of a pair from the other when it is empty.
 const relatedAttributes = [
   ['address1', 'dong'],
   ['city', 'si'],
@@ -72,12 +72,6 @@ class PostalAddress implements PostalAddressInterface {
   }
 
   private addressFormats: AddressFormats
-
-  /**
-   * If `true`, changes to one property will propagate to related properties.
-   * Default is `true`.
-   */
-  private propagateToRelatedProperties: boolean = true
 
   public constructor(options: PostalAddressOptions) {
     // Country codes in any case, as setFormat() and addFormat() take them.
@@ -161,13 +155,29 @@ class PostalAddress implements PostalAddressInterface {
   }
 
   /**
-   * Returns the address with the first administrative level copied to the 1
-   * attribute that the format reads, while propagation is on. Formats name that
-   * level differently, so a value set as `state` would be lost in a format that
-   * reads `province`.
+   * Returns the address with each empty attribute filled from another one that
+   * a format can read in its place, so a value prints whatever name the format
+   * reads it under.
    */
-  private withAdminAreaFallback(format: AddressFormatPart[][]): AddressObject {
+  private withRelatedValues(format: AddressFormatPart[][]): AddressObject {
     const { object } = this
+    const { familyName, firstFamilyName, secondFamilyName } = object
+    const filled = { ...object }
+
+    relatedAttributes.forEach(([first, second]) => {
+      filled[first] ||= object[second]
+      filled[second] ||= object[first]
+    })
+
+    filled.familyName ||= [firstFamilyName, secondFamilyName]
+      .filter(Boolean)
+      .join(' ')
+    if (!secondFamilyName) {
+      filled.firstFamilyName ||= familyName
+    }
+
+    // Formats name the first administrative level differently. Fill it only
+    // when the format reads 1 of its names.
     const read = adminAreas.filter((area) =>
       format.some((line) =>
         line.some(
@@ -176,16 +186,13 @@ class PostalAddress implements PostalAddressInterface {
       ),
     )
 
-    if (!this.propagateToRelatedProperties || read.length !== 1) {
-      return object
+    if (read.length === 1) {
+      const [attribute] = read
+      filled[attribute] ||=
+        adminAreas.map((area) => object[area]).find(Boolean) ?? ''
     }
 
-    const [attribute] = read
-    const value = adminAreas.map((area) => object[area]).find(Boolean)
-
-    return object[attribute] || !value
-      ? object
-      : { ...object, [attribute]: value }
+    return filled
   }
 
   private format(): AddressOutputFormat | null {
@@ -193,7 +200,7 @@ class PostalAddress implements PostalAddressInterface {
 
     if (format) {
       return arrayParser(
-        this.withAdminAreaFallback(format),
+        this.withRelatedValues(format),
         format,
         this.useTransforms,
       )
@@ -222,10 +229,6 @@ class PostalAddress implements PostalAddressInterface {
 
   public setAddress1(newValue: string): this {
     this.setProperty('address1', newValue)
-
-    if (this.propagateToRelatedProperties) {
-      this.setProperty('dong', newValue)
-    }
     return this
   }
 
@@ -246,10 +249,6 @@ class PostalAddress implements PostalAddressInterface {
 
   public setCity(newValue: string): this {
     this.setProperty('city', newValue)
-
-    if (this.propagateToRelatedProperties) {
-      this.setProperty('si', newValue)
-    }
     return this
   }
 
@@ -261,7 +260,7 @@ class PostalAddress implements PostalAddressInterface {
   public setCountry(newValue: string): this {
     this.setProperty('country', newValue)
 
-    if (this.propagateToRelatedProperties && typeof newValue === 'string') {
+    if (typeof newValue === 'string') {
       const countryAlpha2 = countryCodesByKey.get(toCountryKey(newValue))
 
       if (countryAlpha2) {
@@ -274,28 +273,16 @@ class PostalAddress implements PostalAddressInterface {
 
   public setDependentLocality(newValue: string): this {
     this.setProperty('dependentLocality', newValue)
-
-    if (this.propagateToRelatedProperties) {
-      this.setProperty('gu', newValue)
-    }
     return this
   }
 
   public setDo(newValue: string): this {
     this.setProperty('do', newValue)
-
-    if (this.propagateToRelatedProperties) {
-      this.setProperty('province', newValue)
-    }
     return this
   }
 
   public setDong(newValue: string): this {
     this.setProperty('dong', newValue)
-
-    if (this.propagateToRelatedProperties) {
-      this.setProperty('address1', newValue)
-    }
     return this
   }
 
@@ -311,10 +298,6 @@ class PostalAddress implements PostalAddressInterface {
 
   public setGu(newValue: string): this {
     this.setProperty('gu', newValue)
-
-    if (this.propagateToRelatedProperties) {
-      this.setProperty('dependentLocality', newValue)
-    }
     return this
   }
 
@@ -335,10 +318,6 @@ class PostalAddress implements PostalAddressInterface {
 
   public setFamilyName(newValue: string): this {
     this.setProperty('familyName', newValue)
-
-    if (this.propagateToRelatedProperties) {
-      this.setProperty('secondFamilyName', newValue)
-    }
     return this
   }
 
@@ -354,10 +333,6 @@ class PostalAddress implements PostalAddressInterface {
 
   public setProvince(newValue: string): this {
     this.setProperty('province', newValue)
-
-    if (this.propagateToRelatedProperties) {
-      this.setProperty('do', newValue)
-    }
     return this
   }
 
@@ -373,10 +348,6 @@ class PostalAddress implements PostalAddressInterface {
 
   public setSecondFamilyName(newValue: string): this {
     this.setProperty('secondFamilyName', newValue)
-
-    if (this.propagateToRelatedProperties) {
-      this.setProperty('familyName', newValue)
-    }
     return this
   }
 
@@ -387,10 +358,6 @@ class PostalAddress implements PostalAddressInterface {
 
   public setSi(newValue: string): this {
     this.setProperty('si', newValue)
-
-    if (this.propagateToRelatedProperties) {
-      this.setProperty('city', newValue)
-    }
     return this
   }
 
@@ -401,11 +368,6 @@ class PostalAddress implements PostalAddressInterface {
 
   public setTitle(newValue: string): this {
     this.setProperty('title', newValue)
-    return this
-  }
-
-  public setPropagation(propagate: boolean): this {
-    this.propagateToRelatedProperties = propagate
     return this
   }
 
@@ -482,20 +444,8 @@ class PostalAddress implements PostalAddressInterface {
   public fromObject(presetState: Partial<AddressObject>): this {
     const object = constructInitialObject(presetState)
 
-    // A value the caller sets wins over a propagated one.
-    if (this.propagateToRelatedProperties) {
-      relatedAttributes.forEach(([first, second]) => {
-        object[first] ||= object[second]
-        object[second] ||= object[first]
-      })
-      // With a first surname set, familyName can hold both surnames.
-      if (!object.firstFamilyName) {
-        object.familyName ||= object.secondFamilyName
-        object.secondFamilyName ||= object.familyName
-      }
-      object.countryAlpha2 ||=
-        countryCodesByKey.get(toCountryKey(object.country)) ?? ''
-    }
+    object.countryAlpha2 ||=
+      countryCodesByKey.get(toCountryKey(object.country)) ?? ''
 
     this.object = object
 

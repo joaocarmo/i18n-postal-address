@@ -168,38 +168,36 @@ In the default type of `CN`, `JP`, `KR` and `KP`, `honorificPrefix` and `honorif
 
 The default type of `CN` prints the name without spaces, and that of `JP` prints the prefecture and city without a space, as the postal operators write them: `東京都中央区`. A name in Latin script belongs in the `english` type.
 
-### Propagation
+### Related attributes
+
+Each setter stores only its own attribute. The output fills an empty attribute from a related one, so the order of the setters does not matter:
+
+- `city` and `si`, `address1` and `dong`, `dependentLocality` and `gu`, and `do` and `province` fill each other.
+- `familyName` is `firstFamilyName` and `secondFamilyName`, joined with a space.
+- `firstFamilyName` is `familyName` when `secondFamilyName` is empty too.
 
 ```js
-/*
-  On by default. Some setters also fill a related attribute:
-    setCity() and setSi() set each other
-    setAddress1() and setDong() set each other
-    setDependentLocality() and setGu() set each other
-    setDo() and setProvince() set each other
-    setFamilyName() and setSecondFamilyName() set each other
-    setCountry() also sets countryAlpha2, for an English country name: the
-    current or an earlier ISO 3166-1 short name, the name that browsers show,
-    or a common alternative, such as Ivory Coast. Case, accents and spaces
-    around the name do not matter
-  fromObject() fills the same attributes, but keeps a value it is given.
-    It fills familyName and secondFamilyName only without a firstFamilyName
-*/
-
-postalAddress.setPropagation(false)
+postalAddress
+  .setGivenName('Ana')
+  .setFirstFamilyName('García')
+  .setSecondFamilyName('López')
+  .setFormat({ country: 'US' })
+  .toString()
+// => Ana García López
 ```
 
-Propagation also covers the first administrative level. Formats read it as `state`, `province`, `region`, `prefecture`, `do` or `republic`. When a format reads 1 of them and it is empty, it prints the first of the others that is set. For example, a value set with `setState()` prints in the `CA` format, which reads `province`.
+`setCountry()` also sets `countryAlpha2`, for an English country name: the current or an earlier ISO 3166-1 short name, the name that browsers show, or a common alternative, such as Ivory Coast. Case, accents and spaces around the name do not matter.
+
+The output also fills the first administrative level. Formats read it as `state`, `province`, `region`, `prefecture`, `do` or `republic`. When a format reads 1 of them and it is empty, it prints the first of the others that is set. For example, a value set with `setState()` prints in the `CA` format, which reads `province`.
 
 ### Objects
 
 ```js
-// Replaces every attribute. While propagation is on, it fills related
-// attributes as the setters do; the others left out become empty.
-// Turn propagation off to restore a saved object exactly.
+// Replaces every attribute; the others left out become empty. It also
+// fills countryAlpha2, as setCountry() does.
 postalAddress.fromObject({ givenName: 'Ana', city: 'Porto' })
 
-// Returns a copy of every attribute
+// Returns a copy of every attribute, as set
 postalAddress.toObject()
 ```
 
@@ -371,7 +369,7 @@ The attributes map to the [HTML autofill tokens][autofill] and to the fields of 
 | `country`                                                     | `country-name`          | None                       |
 | `countryAlpha2`                                               | `country`               | Region code                |
 
-`title` and `careOf` have no counterpart in either. The first administrative level has 6 attribute names. A value set under any of them prints in a format that reads another (see [Propagation](#propagation)).
+`title` and `careOf` have no counterpart in either. The first administrative level has 6 attribute names. A value set under any of them prints in a format that reads another (see [Related attributes](#related-attributes)).
 
 ### Inspiration
 
