@@ -65,9 +65,12 @@ The formats leave out Google's literal text, such as `〒` or the `CH-` prefix, 
 `pnpm formats:update` reports these differences. They stay:
 
 - Name lines: the library splits the name into more parts and orders them per country, such as `title` in `DE` and 2 surnames in `AR` and `ES`.
-- The local order of `CN`, `JP`, `KP`, `HK`, `MO` and `TW` prints the country on the first line, because the address starts with the largest area, and `address1` and `address2` on 1 line.
+- `CN`, `JP`, `KR` and `KP`: the family name first in the Latin order, as the Chinese, Japanese and Korean standards for romanised names ask. The local order prints the honorifics after the name, as the README shows.
+- `KR`: `jobTitle` before the name in the local order, as Korea Post's layout shows: `연구원 임꺽정`.
+- The local order of `CN`, `JP`, `KP`, `HK`, `MO` and `TW` prints the country on the first line, because the address starts with the largest area. All except `KP` print `address1` and `address2` on 1 line.
 - `HK` defaults to the Latin order. Hongkong Post asks for an address in Roman letters and accepts Chinese characters for local mail. Google's local-script format is the Chinese order.
-- Level-1 attributes: some formats read another attribute than Google's `state`, such as `province` in `CA` and `IT`.
+- Level-1 attributes: some formats read another attribute than Google's `state`, such as `province` in `CA` and `IT`, and `do` in `KR` and `KP`.
+- `KR` and `KP`: `si` in place of Google's `city`, `gu` for the district, and `dong` and `addressNum` (the road and the building number) in place of `address1`. The README's field mapping lists them.
 - `AR`: no province line when the postal code is a full CPA, such as `C1043AAZ`. Correo Argentino: the CPA makes the province unnecessary.
 - `TT`: TTPost prints the postal code on the city line.
 - `RO`: Poșta Română prints the postal code and locality, then the county.
@@ -89,6 +92,13 @@ The formats leave out Google's literal text, such as `〒` or the `CH-` prefix, 
 - `CL`: `address1` and `address2` on 1 line, because the floor and flat follow the street and number. The UPU sheet shows `Avenida Palena 1084, Depto. 505, Piso 5`.
 - `ES`: `address1` and `address2` on 1 line, after a comma, because the floor and door follow the street and number, such as `Calle Huertas 18, 4º, C` in the UPU addressing sheet.
 - `AR`: the company above the name, as the UPU addressing sheet shows.
+- `JP`: the Latin order prints the city, then the prefecture in capitals, on a line below the street, as Japan Post and the UPU addressing sheet show: `Bunkyo-ku, TOKYO`.
+- `JP`: the Latin order prints `address2` (the building and room) above `address1`, and the postal code and country on 1 line, as Japan Post's guide to addresses in Roman letters shows: `111-1111 Japan`.
+- `KR`: the local order prints the province, city, district, road and building number on 1 line, with spaces, as Korea Post's layout shows: `세종특별자치시 도움5로 19`.
+- `KR`: the Latin order prints a comma after the family name, and `address2` above the road line, as the UPU addressing sheet shows: `Mr. Hong, Gil Dong`, then `101-dong 103-ho`.
+- `KR`: the Latin order prints the building number, road, district and city on 1 line, with commas, then the province in capitals and the postal code, as the UPU addressing sheet shows: `2275-12, Dalgubeol-daero, Suseong-gu`, then `DAEGU 42007`.
+- `KR`: no capitals for the postal code, which has only digits.
+- `KP`: the Latin order prints `gu` on its own line above `si`, as the local order prints it below `si`. Google's Latin format has no district, and the UPU sheet for `KP` has no layout.
 
 Other reports are not reviewed yet.
 
