@@ -1,6 +1,6 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import * as formats from '../lib/formats/index.js'
 
 const addressFormats = { ...formats }
@@ -10,7 +10,7 @@ const TRANSFORMED_PATH = resolve(SCRIPT_DIR, '.cache/transformed-formats.json')
 const PROPOSED_PATH = resolve(SCRIPT_DIR, '.cache/proposed-formats.json')
 
 type FormatPart =
-  string | { attribute: string; transforms?: string[]; separator?: string }
+  string | { attribute: string; transforms?: unknown[]; separator?: string }
 
 interface FormatEntry {
   default: {
@@ -24,7 +24,7 @@ function normalizeTransform(t: unknown): string {
   return String(t)
 }
 
-function normalizePart(part: FormatPart): string {
+export function normalizePart(part: FormatPart): string {
   if (typeof part === 'string') return part
   const transforms = (part.transforms ?? [])
     .map(normalizeTransform)
@@ -37,11 +37,47 @@ function normalizePart(part: FormatPart): string {
   return `${part.attribute}${transforms ? `[${transforms}]` : ''}${separator}`
 }
 
-function normalizeFormat(format: FormatPart[][]): string {
+export function normalizeFormat(format: FormatPart[][]): string {
   return format.map((line) => line.map(normalizePart).join(' | ')).join('\n')
 }
 
-function formatLine(line: FormatPart[]): string {
+// Fields that may differ by design:
+// - companyName: present in default but not personal types
+// - careOf: injected by transform but may not match position exactly
+// - honorificSuffix: our value-add, not in Google data
+const standaloneIgnored = new Set(['companyName', 'careOf'])
+const inlineIgnored = new Set(['honorificSuffix'])
+
+const filterIgnored = (format: FormatPart[][]) =>
+  format
+    .filter(
+      (line) =>
+        !(
+          line.length === 1 &&
+          typeof line[0] === 'string' &&
+          standaloneIgnored.has(line[0])
+        ),
+    )
+    .map((line) =>
+      line.filter((p) => !(typeof p === 'string' && inlineIgnored.has(p))),
+    )
+
+/**
+ * Checks whether 2 formats are equal, also after leaving out the fields that
+ * may differ by design.
+ */
+export function formatsMatch(
+  google: FormatPart[][],
+  existing: FormatPart[][],
+): boolean {
+  return (
+    normalizeFormat(google) === normalizeFormat(existing) ||
+    normalizeFormat(filterIgnored(google)) ===
+      normalizeFormat(filterIgnored(existing))
+  )
+}
+
+export function formatLine(line: FormatPart[]): string {
   return (
     '  [' +
     line
@@ -100,32 +136,7 @@ function main() {
     const existing = getExistingDefaultArray(cc)
 
     if (google && existing) {
-      const gNorm = normalizeFormat(google)
-      const eNorm = normalizeFormat(existing)
-      // Also compare ignoring fields that may differ by design:
-      // - companyName: present in default but not personal types
-      // - careOf: injected by transform but may not match position exactly
-      // - honorificSuffix: our value-add, not in Google data
-      const standaloneIgnored = new Set(['companyName', 'careOf'])
-      const inlineIgnored = new Set(['honorificSuffix'])
-      const filterIgnored = (format: FormatPart[][]) =>
-        format
-          .filter(
-            (line) =>
-              !(
-                line.length === 1 &&
-                typeof line[0] === 'string' &&
-                standaloneIgnored.has(line[0])
-              ),
-          )
-          .map((line) =>
-            line.filter(
-              (p) => !(typeof p === 'string' && inlineIgnored.has(p)),
-            ),
-          )
-      const gFiltered = normalizeFormat(filterIgnored(google))
-      const eFiltered = normalizeFormat(filterIgnored(existing))
-      if (gNorm === eNorm || gFiltered === eFiltered) {
+      if (formatsMatch(google, existing)) {
         matches.push(cc)
       } else {
         differs.push(cc)
@@ -182,4 +193,7 @@ function main() {
   console.log(`Proposed formats written to ${PROPOSED_PATH}`)
 }
 
-main()
+// The URL is encoded and resolves symlinks, so compare it with the real path.
+if (import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+  main()
+}
