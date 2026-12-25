@@ -30,7 +30,7 @@ Each module in `lib/` has 1 job:
 ## Invariants
 
 - `lib/` has no runtime dependency and does no I/O. Only `scripts/` uses the network.
-- Formats are plain data. `package.json` sets `sideEffects: false`, so `formats/index.ts` must stay free of side effects for tree-shaking.
+- Formats are plain data, frozen. `package.json` sets `sideEffects: false`, so `formats/index.ts` must stay free of side effects for tree-shaking. Each format freezes itself in a call marked `/*#__PURE__*/`, so a bundler can drop the formats a caller does not import. `test/functional/tree-shaking.test.ts` checks it.
 - The package is ESM-only. `dist/` must run on the oldest Node.js version that `engines` allows.
 
 ## Scripts

@@ -6,11 +6,25 @@ import {
   omitIfSameAsCity,
 } from '../address-transforms.js'
 
+/**
+ * Freezes a value and every object and array inside it, and returns it.
+ * Functions, such as transforms, stay as they are. Not exported, because every
+ * export of this module is a country in `addressFormats`.
+ */
+const deepFreeze = <T>(value: T): T => {
+  if (typeof value === 'object' && value !== null) {
+    Object.values(value).forEach(deepFreeze)
+    Object.freeze(value)
+  }
+
+  return value
+}
+
 export type CountryFormat = {
   [key: string]: AddressFormat
 }
 
-export const AR: CountryFormat = {
+export const AR: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -33,9 +47,9 @@ export const AR: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-const _ar: CountryFormat = {
+const _ar: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -58,9 +72,9 @@ const _ar: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const BO: CountryFormat = {
+export const BO: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['honorificPrefix'],
@@ -80,9 +94,9 @@ export const BO: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const CL: CountryFormat = {
+export const CL: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['honorificPrefix'],
@@ -104,9 +118,9 @@ export const CL: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const PY: CountryFormat = {
+export const PY: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -129,9 +143,9 @@ export const PY: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const AU: CountryFormat = {
+export const AU: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -153,9 +167,9 @@ export const AU: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const AT: CountryFormat = {
+export const AT: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['honorificPrefix'],
@@ -168,9 +182,9 @@ export const AT: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const BS: CountryFormat = {
+export const BS: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -188,9 +202,9 @@ export const BS: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const BG: CountryFormat = {
+export const BG: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -209,9 +223,9 @@ export const BG: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const BR: CountryFormat = {
+export const BR: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -234,7 +248,7 @@ export const BR: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
 const _ca: AddressFormat = {
   array: [
@@ -257,13 +271,13 @@ const _ca: AddressFormat = {
   ],
 }
 
-export const CA: CountryFormat = {
+export const CA: CountryFormat = /*#__PURE__*/ deepFreeze({
   english: _ca,
   french: _ca,
   default: _ca,
-}
+})
 
-export const CH: CountryFormat = {
+export const CH: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -281,9 +295,9 @@ export const CH: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const CN: CountryFormat = {
+export const CN: CountryFormat = /*#__PURE__*/ deepFreeze({
   english: {
     array: [
       [
@@ -327,9 +341,9 @@ export const CN: CountryFormat = {
       ],
     ],
   },
-}
+})
 
-export const CZ: CountryFormat = {
+export const CZ: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -347,30 +361,9 @@ export const CZ: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const DE: CountryFormat = {
-  default: {
-    array: [
-      [
-        'honorificPrefix',
-        'title',
-        'givenName',
-        'additionalName',
-        'familyName',
-        'honorificSuffix',
-      ],
-      ['companyName'],
-      ['careOf'],
-      ['address1'],
-      ['address2'],
-      ['postalCode', 'city'],
-      [{ attribute: 'country', transforms: [capitalize] }],
-    ],
-  },
-}
-
-export const DK: CountryFormat = {
+export const DE: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -389,9 +382,30 @@ export const DK: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const ES: CountryFormat = {
+export const DK: CountryFormat = /*#__PURE__*/ deepFreeze({
+  default: {
+    array: [
+      [
+        'honorificPrefix',
+        'title',
+        'givenName',
+        'additionalName',
+        'familyName',
+        'honorificSuffix',
+      ],
+      ['companyName'],
+      ['careOf'],
+      ['address1'],
+      ['address2'],
+      ['postalCode', 'city'],
+      [{ attribute: 'country', transforms: [capitalize] }],
+    ],
+  },
+})
+
+export const ES: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -410,9 +424,9 @@ export const ES: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const FI: CountryFormat = {
+export const FI: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -430,9 +444,9 @@ export const FI: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const FR: CountryFormat = {
+export const FR: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -450,9 +464,9 @@ export const FR: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const GR: CountryFormat = {
+export const GR: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -470,9 +484,9 @@ export const GR: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const HR: CountryFormat = {
+export const HR: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -490,9 +504,9 @@ export const HR: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const HU: CountryFormat = {
+export const HU: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -512,9 +526,9 @@ export const HU: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const IT: CountryFormat = {
+export const IT: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -536,9 +550,9 @@ export const IT: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const JP: CountryFormat = {
+export const JP: CountryFormat = /*#__PURE__*/ deepFreeze({
   english: {
     array: [
       [
@@ -577,9 +591,9 @@ export const JP: CountryFormat = {
       ],
     ],
   },
-}
+})
 
-export const KP: CountryFormat = {
+export const KP: CountryFormat = /*#__PURE__*/ deepFreeze({
   english: {
     array: [
       [
@@ -619,9 +633,9 @@ export const KP: CountryFormat = {
       ],
     ],
   },
-}
+})
 
-export const KR: CountryFormat = {
+export const KR: CountryFormat = /*#__PURE__*/ deepFreeze({
   english: {
     array: [
       [
@@ -662,9 +676,9 @@ export const KR: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const MY: CountryFormat = {
+export const MY: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -684,9 +698,9 @@ export const MY: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const NL: CountryFormat = {
+export const NL: CountryFormat = /*#__PURE__*/ deepFreeze({
   business: {
     array: [
       ['companyName'],
@@ -715,7 +729,7 @@ export const NL: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
 const _noPersonal: AddressFormat = {
   array: [
@@ -741,7 +755,7 @@ const _noPersonal: AddressFormat = {
   ],
 }
 
-export const NO: CountryFormat = {
+export const NO: CountryFormat = /*#__PURE__*/ deepFreeze({
   business: {
     array: [
       ['companyName'],
@@ -761,9 +775,9 @@ export const NO: CountryFormat = {
   },
   personal: _noPersonal,
   default: _noPersonal,
-}
+})
 
-export const PL: CountryFormat = {
+export const PL: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -781,9 +795,9 @@ export const PL: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const PT: CountryFormat = {
+export const PT: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -801,9 +815,9 @@ export const PT: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const RO: CountryFormat = {
+export const RO: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -822,9 +836,9 @@ export const RO: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const RU: CountryFormat = {
+export const RU: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['familyName', 'givenName', 'additionalName', 'honorificSuffix'],
@@ -839,9 +853,9 @@ export const RU: CountryFormat = {
       ['postalCode'],
     ],
   },
-}
+})
 
-export const SG: CountryFormat = {
+export const SG: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -859,7 +873,7 @@ export const SG: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
 const _sePersonal: AddressFormat = {
   array: [
@@ -884,7 +898,7 @@ const _sePersonal: AddressFormat = {
   ],
 }
 
-export const SE: CountryFormat = {
+export const SE: CountryFormat = /*#__PURE__*/ deepFreeze({
   business: {
     array: [
       ['companyName'],
@@ -904,9 +918,9 @@ export const SE: CountryFormat = {
   },
   personal: _sePersonal,
   default: _sePersonal,
-}
+})
 
-export const TR: CountryFormat = {
+export const TR: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -924,9 +938,9 @@ export const TR: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const US: CountryFormat = {
+export const US: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -953,9 +967,9 @@ export const US: CountryFormat = {
       ],
     ],
   },
-}
+})
 
-export const AC: CountryFormat = {
+export const AC: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -974,9 +988,9 @@ export const AC: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const AD: CountryFormat = {
+export const AD: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -994,9 +1008,9 @@ export const AD: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const AE: CountryFormat = {
+export const AE: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1014,9 +1028,9 @@ export const AE: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const AF: CountryFormat = {
+export const AF: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1035,9 +1049,9 @@ export const AF: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const AI: CountryFormat = {
+export const AI: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1056,9 +1070,9 @@ export const AI: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const AL: CountryFormat = {
+export const AL: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1077,9 +1091,9 @@ export const AL: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const AM: CountryFormat = {
+export const AM: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1099,9 +1113,9 @@ export const AM: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const AS: CountryFormat = {
+export const AS: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1123,9 +1137,9 @@ export const AS: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const AX: CountryFormat = {
+export const AX: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -1143,9 +1157,9 @@ export const AX: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const AZ: CountryFormat = {
+export const AZ: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1163,9 +1177,9 @@ export const AZ: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const BA: CountryFormat = {
+export const BA: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1183,9 +1197,9 @@ export const BA: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const BB: CountryFormat = {
+export const BB: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1207,9 +1221,9 @@ export const BB: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const BD: CountryFormat = {
+export const BD: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1227,9 +1241,9 @@ export const BD: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const BE: CountryFormat = {
+export const BE: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -1247,9 +1261,9 @@ export const BE: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const BF: CountryFormat = {
+export const BF: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1267,9 +1281,9 @@ export const BF: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const BH: CountryFormat = {
+export const BH: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1287,9 +1301,9 @@ export const BH: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const BL: CountryFormat = {
+export const BL: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -1307,9 +1321,9 @@ export const BL: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const BM: CountryFormat = {
+export const BM: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1327,9 +1341,9 @@ export const BM: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const BN: CountryFormat = {
+export const BN: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1347,9 +1361,9 @@ export const BN: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const BT: CountryFormat = {
+export const BT: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1367,9 +1381,9 @@ export const BT: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const BY: CountryFormat = {
+export const BY: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -1388,9 +1402,9 @@ export const BY: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const CC: CountryFormat = {
+export const CC: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -1412,9 +1426,9 @@ export const CC: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const CI: CountryFormat = {
+export const CI: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1431,9 +1445,9 @@ export const CI: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const CO: CountryFormat = {
+export const CO: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1456,9 +1470,9 @@ export const CO: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const CR: CountryFormat = {
+export const CR: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1477,9 +1491,9 @@ export const CR: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const CU: CountryFormat = {
+export const CU: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1498,9 +1512,9 @@ export const CU: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const CV: CountryFormat = {
+export const CV: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1519,9 +1533,9 @@ export const CV: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const CX: CountryFormat = {
+export const CX: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -1543,9 +1557,9 @@ export const CX: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const CY: CountryFormat = {
+export const CY: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1563,9 +1577,9 @@ export const CY: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const DO: CountryFormat = {
+export const DO: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1583,9 +1597,9 @@ export const DO: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const DZ: CountryFormat = {
+export const DZ: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1603,9 +1617,9 @@ export const DZ: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const EE: CountryFormat = {
+export const EE: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1623,9 +1637,9 @@ export const EE: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const EG: CountryFormat = {
+export const EG: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1645,9 +1659,9 @@ export const EG: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const EH: CountryFormat = {
+export const EH: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1665,9 +1679,9 @@ export const EH: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const ET: CountryFormat = {
+export const ET: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1685,9 +1699,9 @@ export const ET: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const FK: CountryFormat = {
+export const FK: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1706,9 +1720,9 @@ export const FK: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const FM: CountryFormat = {
+export const FM: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1730,9 +1744,9 @@ export const FM: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const FO: CountryFormat = {
+export const FO: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1750,9 +1764,9 @@ export const FO: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const GB: CountryFormat = {
+export const GB: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1771,9 +1785,9 @@ export const GB: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const GE: CountryFormat = {
+export const GE: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1791,9 +1805,9 @@ export const GE: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const GF: CountryFormat = {
+export const GF: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -1811,9 +1825,9 @@ export const GF: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const GG: CountryFormat = {
+export const GG: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1832,9 +1846,9 @@ export const GG: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const GI: CountryFormat = {
+export const GI: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1852,9 +1866,9 @@ export const GI: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const GL: CountryFormat = {
+export const GL: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1872,9 +1886,9 @@ export const GL: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const GN: CountryFormat = {
+export const GN: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1891,9 +1905,9 @@ export const GN: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const GP: CountryFormat = {
+export const GP: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -1911,9 +1925,9 @@ export const GP: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const GS: CountryFormat = {
+export const GS: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1932,9 +1946,9 @@ export const GS: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const GT: CountryFormat = {
+export const GT: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1952,9 +1966,9 @@ export const GT: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const GU: CountryFormat = {
+export const GU: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1972,9 +1986,9 @@ export const GU: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const GW: CountryFormat = {
+export const GW: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -1992,9 +2006,9 @@ export const GW: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const GY: CountryFormat = {
+export const GY: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2013,9 +2027,9 @@ export const GY: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const HK: CountryFormat = {
+export const HK: CountryFormat = /*#__PURE__*/ deepFreeze({
   chinese: {
     array: [
       [{ attribute: 'country', transforms: [capitalize] }],
@@ -2051,9 +2065,9 @@ export const HK: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const HM: CountryFormat = {
+export const HM: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -2075,9 +2089,9 @@ export const HM: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const HN: CountryFormat = {
+export const HN: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2096,9 +2110,9 @@ export const HN: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const HT: CountryFormat = {
+export const HT: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2116,9 +2130,9 @@ export const HT: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const ID: CountryFormat = {
+export const ID: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2137,9 +2151,9 @@ export const ID: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const IE: CountryFormat = {
+export const IE: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2160,9 +2174,9 @@ export const IE: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const IL: CountryFormat = {
+export const IL: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2180,9 +2194,9 @@ export const IL: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const IM: CountryFormat = {
+export const IM: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2201,9 +2215,9 @@ export const IM: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const IN: CountryFormat = {
+export const IN: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2222,9 +2236,9 @@ export const IN: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const IO: CountryFormat = {
+export const IO: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2243,9 +2257,9 @@ export const IO: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const IQ: CountryFormat = {
+export const IQ: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -2267,9 +2281,9 @@ export const IQ: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const IR: CountryFormat = {
+export const IR: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -2289,9 +2303,9 @@ export const IR: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const IS: CountryFormat = {
+export const IS: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2309,9 +2323,9 @@ export const IS: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const JE: CountryFormat = {
+export const JE: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2330,9 +2344,9 @@ export const JE: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const JM: CountryFormat = {
+export const JM: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2351,9 +2365,9 @@ export const JM: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const JO: CountryFormat = {
+export const JO: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2371,9 +2385,9 @@ export const JO: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const KE: CountryFormat = {
+export const KE: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2392,9 +2406,9 @@ export const KE: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const KG: CountryFormat = {
+export const KG: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2412,9 +2426,9 @@ export const KG: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const KH: CountryFormat = {
+export const KH: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2432,9 +2446,9 @@ export const KH: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const KI: CountryFormat = {
+export const KI: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2453,9 +2467,9 @@ export const KI: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const KN: CountryFormat = {
+export const KN: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2473,9 +2487,9 @@ export const KN: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const KW: CountryFormat = {
+export const KW: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2493,9 +2507,9 @@ export const KW: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const KY: CountryFormat = {
+export const KY: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2513,9 +2527,9 @@ export const KY: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const KZ: CountryFormat = {
+export const KZ: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['postalCode'],
@@ -2535,9 +2549,9 @@ export const KZ: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const LA: CountryFormat = {
+export const LA: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2555,9 +2569,9 @@ export const LA: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const LB: CountryFormat = {
+export const LB: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2575,9 +2589,9 @@ export const LB: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const LI: CountryFormat = {
+export const LI: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -2595,9 +2609,9 @@ export const LI: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const LK: CountryFormat = {
+export const LK: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2616,9 +2630,9 @@ export const LK: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const LR: CountryFormat = {
+export const LR: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2636,9 +2650,9 @@ export const LR: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const LS: CountryFormat = {
+export const LS: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2656,9 +2670,9 @@ export const LS: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const LT: CountryFormat = {
+export const LT: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -2676,9 +2690,9 @@ export const LT: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const LU: CountryFormat = {
+export const LU: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -2696,9 +2710,9 @@ export const LU: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const LV: CountryFormat = {
+export const LV: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2717,9 +2731,9 @@ export const LV: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const MA: CountryFormat = {
+export const MA: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2737,9 +2751,9 @@ export const MA: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const MC: CountryFormat = {
+export const MC: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2757,9 +2771,9 @@ export const MC: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const MD: CountryFormat = {
+export const MD: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2777,9 +2791,9 @@ export const MD: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const ME: CountryFormat = {
+export const ME: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2797,9 +2811,9 @@ export const ME: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const MF: CountryFormat = {
+export const MF: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -2817,9 +2831,9 @@ export const MF: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const MG: CountryFormat = {
+export const MG: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2837,9 +2851,9 @@ export const MG: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const MH: CountryFormat = {
+export const MH: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2861,9 +2875,9 @@ export const MH: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const MK: CountryFormat = {
+export const MK: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2881,9 +2895,9 @@ export const MK: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const MM: CountryFormat = {
+export const MM: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2901,9 +2915,9 @@ export const MM: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const MN: CountryFormat = {
+export const MN: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2922,9 +2936,9 @@ export const MN: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const MO: CountryFormat = {
+export const MO: CountryFormat = /*#__PURE__*/ deepFreeze({
   chinese: {
     array: [
       [{ attribute: 'country', transforms: [capitalize] }],
@@ -2956,9 +2970,9 @@ export const MO: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const MP: CountryFormat = {
+export const MP: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -2980,9 +2994,9 @@ export const MP: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const MQ: CountryFormat = {
+export const MQ: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -3000,9 +3014,9 @@ export const MQ: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const MT: CountryFormat = {
+export const MT: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3023,9 +3037,9 @@ export const MT: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const MU: CountryFormat = {
+export const MU: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3044,9 +3058,9 @@ export const MU: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const MV: CountryFormat = {
+export const MV: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3064,9 +3078,9 @@ export const MV: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const MW: CountryFormat = {
+export const MW: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3084,9 +3098,9 @@ export const MW: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const MX: CountryFormat = {
+export const MX: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3109,9 +3123,9 @@ export const MX: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const MZ: CountryFormat = {
+export const MZ: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3129,9 +3143,9 @@ export const MZ: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const NA: CountryFormat = {
+export const NA: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3150,9 +3164,9 @@ export const NA: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const NC: CountryFormat = {
+export const NC: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -3170,9 +3184,9 @@ export const NC: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const NE: CountryFormat = {
+export const NE: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3190,9 +3204,9 @@ export const NE: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const NF: CountryFormat = {
+export const NF: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -3214,9 +3228,9 @@ export const NF: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const NG: CountryFormat = {
+export const NG: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3239,9 +3253,9 @@ export const NG: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const NI: CountryFormat = {
+export const NI: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3263,9 +3277,9 @@ export const NI: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const NP: CountryFormat = {
+export const NP: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3283,9 +3297,9 @@ export const NP: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const NR: CountryFormat = {
+export const NR: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3303,9 +3317,9 @@ export const NR: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const NZ: CountryFormat = {
+export const NZ: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3324,9 +3338,9 @@ export const NZ: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const OM: CountryFormat = {
+export const OM: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3345,9 +3359,9 @@ export const OM: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const PA: CountryFormat = {
+export const PA: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3366,9 +3380,9 @@ export const PA: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const PE: CountryFormat = {
+export const PE: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3387,9 +3401,9 @@ export const PE: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const PF: CountryFormat = {
+export const PF: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3411,9 +3425,9 @@ export const PF: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const PG: CountryFormat = {
+export const PG: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3431,9 +3445,9 @@ export const PG: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const PH: CountryFormat = {
+export const PH: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3452,9 +3466,9 @@ export const PH: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const PK: CountryFormat = {
+export const PK: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3473,9 +3487,9 @@ export const PK: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const PM: CountryFormat = {
+export const PM: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -3493,9 +3507,9 @@ export const PM: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const PN: CountryFormat = {
+export const PN: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3514,9 +3528,9 @@ export const PN: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const PR: CountryFormat = {
+export const PR: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3534,9 +3548,9 @@ export const PR: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const PW: CountryFormat = {
+export const PW: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3558,9 +3572,9 @@ export const PW: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const RE: CountryFormat = {
+export const RE: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -3578,9 +3592,9 @@ export const RE: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const SA: CountryFormat = {
+export const SA: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3598,9 +3612,9 @@ export const SA: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const SC: CountryFormat = {
+export const SC: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3619,9 +3633,9 @@ export const SC: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const SD: CountryFormat = {
+export const SD: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3640,9 +3654,9 @@ export const SD: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const SH: CountryFormat = {
+export const SH: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3661,9 +3675,9 @@ export const SH: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const SJ: CountryFormat = {
+export const SJ: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3681,9 +3695,9 @@ export const SJ: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const SK: CountryFormat = {
+export const SK: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3701,9 +3715,9 @@ export const SK: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const SM: CountryFormat = {
+export const SM: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3721,9 +3735,9 @@ export const SM: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const SN: CountryFormat = {
+export const SN: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3741,9 +3755,9 @@ export const SN: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const SO: CountryFormat = {
+export const SO: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3765,9 +3779,9 @@ export const SO: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const SR: CountryFormat = {
+export const SR: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3786,9 +3800,9 @@ export const SR: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const SV: CountryFormat = {
+export const SV: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3810,9 +3824,9 @@ export const SV: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const SZ: CountryFormat = {
+export const SZ: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3831,9 +3845,9 @@ export const SZ: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const TA: CountryFormat = {
+export const TA: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3852,9 +3866,9 @@ export const TA: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const TC: CountryFormat = {
+export const TC: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3873,9 +3887,9 @@ export const TC: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const TH: CountryFormat = {
+export const TH: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3894,9 +3908,9 @@ export const TH: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const TJ: CountryFormat = {
+export const TJ: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3914,9 +3928,9 @@ export const TJ: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const TM: CountryFormat = {
+export const TM: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3934,9 +3948,9 @@ export const TM: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const TN: CountryFormat = {
+export const TN: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3954,9 +3968,9 @@ export const TN: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const TV: CountryFormat = {
+export const TV: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -3975,9 +3989,9 @@ export const TV: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const TW: CountryFormat = {
+export const TW: CountryFormat = /*#__PURE__*/ deepFreeze({
   chinese: {
     array: [
       [{ attribute: 'country', transforms: [capitalize] }],
@@ -4016,9 +4030,9 @@ export const TW: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const TZ: CountryFormat = {
+export const TZ: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4036,9 +4050,9 @@ export const TZ: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const UA: CountryFormat = {
+export const UA: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4058,9 +4072,9 @@ export const UA: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const UM: CountryFormat = {
+export const UM: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4082,9 +4096,9 @@ export const UM: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const UY: CountryFormat = {
+export const UY: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4106,9 +4120,9 @@ export const UY: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const UZ: CountryFormat = {
+export const UZ: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4127,9 +4141,9 @@ export const UZ: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const VA: CountryFormat = {
+export const VA: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4147,9 +4161,9 @@ export const VA: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const VC: CountryFormat = {
+export const VC: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4167,9 +4181,9 @@ export const VC: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const VE: CountryFormat = {
+export const VE: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4189,9 +4203,9 @@ export const VE: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const VG: CountryFormat = {
+export const VG: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4210,9 +4224,9 @@ export const VG: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const VI: CountryFormat = {
+export const VI: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4234,9 +4248,9 @@ export const VI: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const VN: CountryFormat = {
+export const VN: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4255,9 +4269,9 @@ export const VN: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const WF: CountryFormat = {
+export const WF: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -4275,9 +4289,9 @@ export const WF: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const XK: CountryFormat = {
+export const XK: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4295,9 +4309,9 @@ export const XK: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const YT: CountryFormat = {
+export const YT: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -4315,9 +4329,9 @@ export const YT: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const ZA: CountryFormat = {
+export const ZA: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4337,9 +4351,9 @@ export const ZA: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const ZM: CountryFormat = {
+export const ZM: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4357,9 +4371,9 @@ export const ZM: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const AO: CountryFormat = {
+export const AO: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4377,9 +4391,9 @@ export const AO: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const BW: CountryFormat = {
+export const BW: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4397,9 +4411,9 @@ export const BW: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const BZ: CountryFormat = {
+export const BZ: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4417,9 +4431,9 @@ export const BZ: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const CM: CountryFormat = {
+export const CM: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       ['companyName'],
@@ -4437,9 +4451,9 @@ export const CM: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const FJ: CountryFormat = {
+export const FJ: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4457,9 +4471,9 @@ export const FJ: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const GH: CountryFormat = {
+export const GH: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4478,9 +4492,9 @@ export const GH: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const LY: CountryFormat = {
+export const LY: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4498,9 +4512,9 @@ export const LY: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const PS: CountryFormat = {
+export const PS: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4518,9 +4532,9 @@ export const PS: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const QA: CountryFormat = {
+export const QA: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4538,9 +4552,9 @@ export const QA: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const SY: CountryFormat = {
+export const SY: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4558,9 +4572,9 @@ export const SY: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const TL: CountryFormat = {
+export const TL: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4578,9 +4592,9 @@ export const TL: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const TT: CountryFormat = {
+export const TT: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4598,9 +4612,9 @@ export const TT: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const UG: CountryFormat = {
+export const UG: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4618,9 +4632,9 @@ export const UG: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const YE: CountryFormat = {
+export const YE: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4638,9 +4652,9 @@ export const YE: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
-export const ZW: CountryFormat = {
+export const ZW: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {
     array: [
       [
@@ -4658,7 +4672,7 @@ export const ZW: CountryFormat = {
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-}
+})
 
 export { _ar as EC }
 export { HR as RS, HR as SI }

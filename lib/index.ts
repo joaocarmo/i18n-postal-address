@@ -3,7 +3,9 @@ import type { AddressFormats } from './types/address-format.js'
 import * as formats from './formats/index.js'
 import type * as PostalAddressType from './types/address-format.js'
 
-const addressFormats: AddressFormats = { ...formats }
+const addressFormats: AddressFormats = /*#__PURE__*/ Object.freeze({
+  ...formats,
+})
 
 export default PostalAddress
 export { addressFormats }

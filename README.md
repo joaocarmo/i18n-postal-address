@@ -244,6 +244,8 @@ import { addressFormats } from 'i18n-postal-address'
 const usFormat = addressFormats.US.default.array
 ```
 
+The built-in formats are frozen. A change to `addressFormats`, or to a format exported by `i18n-postal-address/formats`, throws a `TypeError`. To change a format, use `addFormat()`.
+
 ### Custom Formats
 
 Additional formats can be added or existing ones can be replaced
