@@ -1559,6 +1559,32 @@ describe('Local script', () => {
     )
   })
 
+  it.each(['MO', 'TW'])(
+    'should print the local order by default (%s)',
+    (country) => {
+      expect(create().getFormat({ country })).toEqual(
+        create().getFormat({ country, script: 'local' }),
+      )
+    },
+  )
+
+  it('should print the Latin order for an address in Latin script (TW)', () => {
+    expect(
+      create()
+        .setFormat({ country: 'TW', script: 'latin' })
+        .setGivenName('Ta-wen')
+        .setFamilyName('Chen')
+        .setAddress1('No. 55, Sec. 2, Jinshan S. Rd.')
+        .setCity("Da'an Dist.")
+        .setRegion('Taipei City')
+        .setPostalCode('106')
+        .setCountry('Taiwan')
+        .toString(),
+    ).toBe(
+      "Ta-wen Chen\nNo. 55, Sec. 2, Jinshan S. Rd.\nDa'an Dist., Taipei City 106\nTAIWAN",
+    )
+  })
+
   it('should print the Latin order by default (HK)', () => {
     expect(create().getFormat({ country: 'HK' })).toEqual(
       create().getFormat({ country: 'HK', script: 'latin' }),

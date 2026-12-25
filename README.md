@@ -166,7 +166,9 @@ The format comes from the country given to `setFormat()`. Without one, it comes 
 
 `CN`, `JP`, `KR` and `KP` print the local order by default. For an address in Latin script, call `setFormat({ script: 'latin' })`.
 
-`TW`, `HK` and `MO` print the Latin order by default. Their local order goes from the largest area to the name, for an address written in Chinese: call `setFormat({ script: 'local' })`.
+`TW` and `MO` print the local order by default, from the largest area to the name, for an address written in Chinese. For an address in Latin script, call `setFormat({ script: 'latin' })`.
+
+`HK` prints the Latin order by default, as Hongkong Post asks. For an address written in Chinese, call `setFormat({ script: 'local' })`.
 
 In the local order of `CN`, `JP`, `KR` and `KP`, `honorificPrefix` and `honorificSuffix` both print after the name, in that order, because these languages put honorifics there: `郵政 太郎 様`, `李志敏 先生 收`. The Latin order prints `honorificPrefix` before the name.
 
@@ -250,7 +252,7 @@ import { addressFormats } from 'i18n-postal-address'
 const usFormat = addressFormats.US.local.array
 ```
 
-Each country holds its format in `local`, in the order of the country's own script, and in `latin` where the order for an address in Latin script differs. `default` names the entry that prints when the caller picks no other: `'local'`, or `'latin'` in `HK`, `MO` and `TW`. Formats passed to the constructor use the same shape, such as `{ ZZ: { local: { array: [['city']] } } }`.
+Each country holds its format in `local`, in the order of the country's own script, and in `latin` where the order for an address in Latin script differs. `default` names the entry that prints when the caller picks no other: `'local'`, or `'latin'` in `HK`. Formats passed to the constructor use the same shape, such as `{ ZZ: { local: { array: [['city']] } } }`.
 
 The built-in formats are frozen. A change to `addressFormats`, or to a format exported by `i18n-postal-address/formats`, throws a `TypeError`. To change a format, use `addFormat()`.
 

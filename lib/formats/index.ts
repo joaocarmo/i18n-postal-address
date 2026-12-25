@@ -3086,7 +3086,7 @@ export const MO: CountryFormat = /*#__PURE__*/ deepFreeze({
       ],
     ],
   },
-  default: 'latin',
+  default: 'local',
   latin: {
     array: [
       [
@@ -4190,7 +4190,7 @@ export const TW: CountryFormat = /*#__PURE__*/ deepFreeze({
       ],
     ],
   },
-  default: 'latin',
+  default: 'local',
   latin: {
     array: [
       [
