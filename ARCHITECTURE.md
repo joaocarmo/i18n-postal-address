@@ -9,7 +9,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, build and tests.
 1. The constructor of `PostalAddress` (`lib/postal-address.ts`) takes the formats to use and a default country. It checks them and starts with every attribute empty (`object-initial-state.ts`).
 2. Each `set*()` method stores 1 attribute and ignores a value that is not a string.
 3. `setFormat()` picks the country, the layout (`business`, or `personal` for the normal layout), the script (`local` or `latin`, or from a `language` tag) and whether the transforms run. `addFormat()` adds or replaces a format after checking it (`utils.ts`).
-4. `toArray()` takes the format for the country from `setFormat()`, else for the address's country (`getCountryCode()`, using `data/countries.ts`), else for the default country, then picks the entry: `latin` when the script is `latin` and the country has one, else the chosen type when the country has it, else `local`, else `latin`. Without a script, the country's `default` names it. It fills each empty attribute from a related one, such as `si` from `city`, and passes the address and the format to `arrayParser()` (`address-parsers.ts`). The parser walks the format line by line, reads each part's attribute from the address, applies the part's transforms, joins a part to the part before it when the part sets a `separator`, and leaves out empty parts and empty lines.
+4. `toArray()` builds the output:
+   - It takes the format for the country from `setFormat()`, else for the address's country (`getCountryCode()`, using `data/countries.ts`), else for the default country.
+   - It picks the entry: `latin` when the script is `latin` and the country has one, else the chosen type when the country has it, else `local`, else `latin`. Without a script, the country's `default` names it.
+   - It fills each empty attribute from a related one, such as `si` from `city`.
+   - It passes the address and the format to `arrayParser()` (`address-parsers.ts`). The parser reads each part's attribute from the address, line by line, and applies the part's transforms. It joins a part to the part before it when the part sets a `separator`. It leaves out empty parts and empty lines.
 5. `toString()` joins the parts of a line with spaces and the lines with new lines.
 
 ## Modules
@@ -43,6 +47,6 @@ The scripts in `scripts/` compare the built-in formats with Google's data. `pnpm
 
 ## Tests
 
-- Unit tests sit next to their module, in files named after it: `<module>.test.ts`. `lib/address-formats.test.ts` tests `formats/index.ts`. The tests of a script sit next to the script.
+- Unit tests sit next to their module, in files named after it: `<module>.test.ts`. `lib/address-formats.test.ts` tests the built-in formats. The tests of a script sit next to the script.
 - The functional tests live in `test/functional/`. They test the built package in `dist/`, with their own Vitest config (`vitest.functional.config.ts`).
 - The smoke test lives in `test/smoke/`. It is a plain `node` script with no dependencies that imports the package by name, so it also checks `exports`, and runs `dist/` with no test runner. CI runs it on each Node.js version that `CONTRIBUTING.md` lists.
