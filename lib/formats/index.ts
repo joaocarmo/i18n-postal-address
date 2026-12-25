@@ -254,7 +254,7 @@ export const BR: CountryFormat = /*#__PURE__*/ deepFreeze({
       [
         'postalCode',
         { attribute: 'city', transforms: [capitalize] },
-        { attribute: 'state', separator: '/' },
+        { attribute: 'state', separator: '/', transforms: [capitalize] },
       ],
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
