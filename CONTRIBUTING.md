@@ -100,6 +100,7 @@ The formats leave out Google's literal text, such as `〒` or the `CH-` prefix, 
 - `KR`: the Latin order prints the building number, road, district and city on 1 line, with commas, then the province in capitals and the postal code, as the UPU addressing sheet shows: `2275-12, Dalgubeol-daero, Suseong-gu`, then `DAEGU 42007`.
 - `KR`: no capitals for the postal code, which has only digits.
 - `KP`: the Latin order prints `gu` on its own line above `si`, as the local order prints it below `si`. Google's Latin format has no district, and the UPU sheet for `KP` has no layout.
+- `MO`: the Latin order prints `city` above the country, for the village, town or district. Macao Post's UPU addressing sheet prints it in a P.O. box address: `Estação Nova Taipa`, then `Taipa`. A Portuguese address uses the Latin order, which matches the sheet's other lines.
 
 Other reports are not reviewed yet.
 
