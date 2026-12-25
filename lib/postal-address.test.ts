@@ -2970,6 +2970,24 @@ describe('Format type checks', () => {
     },
   )
 
+  it('should keep the country and script when the type is not valid', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'US',
+    }).setFormat({ country: 'JP', script: 'latin' })
+
+    expect(() =>
+      myAddress.setFormat({
+        country: 'NL',
+        type: 'unknown' as FormatTypes,
+        script: 'local',
+      }),
+    ).toThrow(new PostalAddressError('Format type "unknown" is not valid'))
+    expect(myAddress.getFormat()).toEqual(
+      myAddress.getFormat({ country: 'JP', script: 'latin' }),
+    )
+  })
+
   it('should reject an unknown type in setFormat', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,

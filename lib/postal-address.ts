@@ -492,7 +492,7 @@ class PostalAddress implements PostalAddressInterface {
     language?: string
     useTransforms?: boolean
   }): this {
-    // Checked first, so an invalid tag changes nothing.
+    // Every option is checked first, so an invalid one changes nothing.
     let newScript = this.formatScript
     if (typeof script === 'string') {
       this.assertScript(script)
@@ -502,19 +502,26 @@ class PostalAddress implements PostalAddressInterface {
     } else if (typeof language === 'string') {
       newScript = scriptOfLanguage(language)
     }
-    if (typeof country === 'string') {
-      const countryAlpha2 = country.toUpperCase()
-      if (!this.allowed.formatForCountry.includes(countryAlpha2)) {
-        throw new PostalAddressError(
-          `Country "${country}" is not in the provided formats`,
-        )
-      }
+    const countryAlpha2 =
+      typeof country === 'string' ? country.toUpperCase() : undefined
+    if (
+      countryAlpha2 !== undefined &&
+      !this.allowed.formatForCountry.includes(countryAlpha2)
+    ) {
+      throw new PostalAddressError(
+        `Country "${country}" is not in the provided formats`,
+      )
+    }
+    if (
+      typeof type === 'string' &&
+      !this.allowed.formatForType.includes(type)
+    ) {
+      throw new PostalAddressError(`Format type "${type}" is not valid`)
+    }
+    if (countryAlpha2 !== undefined) {
       this.formatForCountry = countryAlpha2
     }
     if (typeof type === 'string') {
-      if (!this.allowed.formatForType.includes(type)) {
-        throw new PostalAddressError(`Format type "${type}" is not valid`)
-      }
       this.formatForType = type
     }
     this.formatScript = newScript
