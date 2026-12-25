@@ -584,8 +584,8 @@ export const JP: CountryFormat = /*#__PURE__*/ deepFreeze({
       ],
       ['companyName'],
       ['careOf'],
-      ['address1'],
       ['address2'],
+      ['address1'],
       [
         { attribute: 'city', transforms: [addCommaAfter] },
         { attribute: 'prefecture', transforms: [capitalize] },

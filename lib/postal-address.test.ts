@@ -416,6 +416,26 @@ describe('Postal Address', () => {
     )
   })
 
+  it('should print the building above the block number (JP, latin)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'JP',
+    })
+    myAddress
+      .setPrefecture('Tokyo')
+      .setCity('Chiyoda-ku')
+      .setAddress1('3-1, Otemachi 2-chome')
+      .setAddress2('Otemachi Place West Tower')
+      .setPostalCode('100-8792')
+      .setCompanyName('JAPAN POST Co., Ltd.')
+      .setCountry('Japan')
+      .setFormat({ country: 'JP', script: 'latin' })
+
+    expect(myAddress.toString()).toBe(
+      'JAPAN POST Co., Ltd.\nOtemachi Place West Tower\n3-1, Otemachi 2-chome\nChiyoda-ku, TOKYO\n100-8792 JAPAN',
+    )
+  })
+
   it('should output a valid formatted postal address (RU)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
