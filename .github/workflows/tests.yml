@@ -55,18 +55,24 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22, 24, 26]
+
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
-      - name: Set up pnpm, Node.js and dependencies
+      - name: Set up pnpm, Node.js ${{ matrix.node-version }} and dependencies
         uses: pnpm/setup@v3.2.0
         with:
+          runtime: node@${{ matrix.node-version }}
           require-lockfile: true
           cache: true
-          save-cache: ${{ github.ref == 'refs/heads/main' }}
+          save-cache: ${{ github.ref == 'refs/heads/main' && matrix.node-version == 26 }}
 
       - name: Build the library
         run: pnpm build
@@ -76,36 +82,7 @@ jobs:
           pnpm test:coverage
           pnpm test:functional
 
-  smoke:
-    runs-on: ubuntu-latest
-
-    strategy:
-      fail-fast: false
-      matrix:
-        node-version: [22]
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up pnpm, Node.js and dependencies
-        uses: pnpm/setup@v3.2.0
-        with:
-          require-lockfile: true
-          cache: true
-          save-cache: false
-
-      - name: Build the library
-        run: pnpm build
-
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v7.2.0
-        with:
-          node-version: ${{ matrix.node-version }}
-
       - name: Run the smoke test against dist/
-        run: node test/smoke/node.mjs
+        run: pnpm test:smoke
         env:
           NODE_MAJOR: ${{ matrix.node-version }}

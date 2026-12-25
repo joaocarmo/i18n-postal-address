@@ -1,6 +1,5 @@
-// Runs the built package with plain node on older Node.js versions. Imports it
-// by name, so Node.js resolves it through the package.json `exports`. Needs
-// `pnpm build` first.
+// Runs the built package with plain node. Imports it by name, so Node.js
+// resolves it through the package.json `exports`. Needs `pnpm build` first.
 import assert from 'node:assert/strict'
 import PostalAddress, {
   PostalAddressError,
