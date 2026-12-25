@@ -824,7 +824,7 @@ describe('Postal Address', () => {
     )
   })
 
-  it('should print the town, street and postal code on separate lines (HU, business)', () => {
+  it('should print the company, town, street and postal code on separate lines (HU)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
       defaultFormat: 'HU',
@@ -834,7 +834,6 @@ describe('Postal Address', () => {
       .setAddress1('Kossuth Lajos tér 1-3.')
       .setCity('Budapest')
       .setPostalCode('1055')
-      .setFormat({ type: 'business' })
 
     expect(myAddress.toArray()).toEqual([
       ['Országgyűlés Hivatala'],

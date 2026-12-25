@@ -492,33 +492,26 @@ export const HR: CountryFormat = {
   },
 }
 
-const _hu: AddressFormat = {
-  array: [
-    [
-      'honorificPrefix',
-      'honorificSuffix',
-      'familyName',
-      'givenName',
-      'additionalName',
-    ],
-    ['companyName'],
-    ['careOf'],
-    [{ attribute: 'city', transforms: [capitalize] }],
-    ['address1'],
-    ['address2'],
-    ['postalCode'],
-    ['state'],
-    [{ attribute: 'country', transforms: [capitalize] }],
-  ],
-}
-
 export const HU: CountryFormat = {
-  /**
-   * @deprecated Prints the same layout as `default`. The next major version
-   * removes it. Use `default` instead.
-   */
-  business: _hu,
-  default: _hu,
+  default: {
+    array: [
+      [
+        'honorificPrefix',
+        'honorificSuffix',
+        'familyName',
+        'givenName',
+        'additionalName',
+      ],
+      ['companyName'],
+      ['careOf'],
+      [{ attribute: 'city', transforms: [capitalize] }],
+      ['address1'],
+      ['address2'],
+      ['postalCode'],
+      ['state'],
+      [{ attribute: 'country', transforms: [capitalize] }],
+    ],
+  },
 }
 
 export const IT: CountryFormat = {
