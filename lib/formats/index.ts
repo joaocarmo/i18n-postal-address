@@ -284,7 +284,6 @@ const _ca: AddressFormat = {
 }
 
 export const CA: CountryFormat = /*#__PURE__*/ deepFreeze({
-  english: _ca,
   french: _ca,
   default: 'local',
   local: _ca,
@@ -312,7 +311,7 @@ export const CH: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const CN: CountryFormat = /*#__PURE__*/ deepFreeze({
-  english: {
+  latin: {
     array: [
       [
         'honorificPrefix',
@@ -578,7 +577,7 @@ export const IT: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const JP: CountryFormat = /*#__PURE__*/ deepFreeze({
-  english: {
+  latin: {
     array: [
       [
         'honorificPrefix',
@@ -620,7 +619,7 @@ export const JP: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const KP: CountryFormat = /*#__PURE__*/ deepFreeze({
-  english: {
+  latin: {
     array: [
       [
         'honorificPrefix',
@@ -663,7 +662,7 @@ export const KP: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const KR: CountryFormat = /*#__PURE__*/ deepFreeze({
-  english: {
+  latin: {
     array: [
       [
         'honorificPrefix',
@@ -2120,7 +2119,7 @@ export const GY: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const HK: CountryFormat = /*#__PURE__*/ deepFreeze({
-  chinese: {
+  local: {
     array: [
       [{ attribute: 'country', transforms: [capitalize] }],
       ['region'],
@@ -3072,7 +3071,7 @@ export const MN: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const MO: CountryFormat = /*#__PURE__*/ deepFreeze({
-  chinese: {
+  local: {
     array: [
       [{ attribute: 'country', transforms: [capitalize] }],
       ['careOf'],
@@ -4174,7 +4173,7 @@ export const TV: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const TW: CountryFormat = /*#__PURE__*/ deepFreeze({
-  chinese: {
+  local: {
     array: [
       [{ attribute: 'country', transforms: [capitalize] }],
       ['postalCode'],

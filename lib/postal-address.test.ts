@@ -6,6 +6,7 @@ import type {
   AddFormatArgs,
   AddressFormatPart,
   AddressParts,
+  FormatScripts,
   FormatTypes,
   PostalAddressOptions,
 } from './types/address-format.js'
@@ -269,7 +270,7 @@ describe('Postal Address', () => {
     )
   })
 
-  it('should output a valid formatted postal address (CN, english)', () => {
+  it('should output a valid formatted postal address (CN, latin)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
       defaultFormat: 'CN',
@@ -282,7 +283,7 @@ describe('Postal Address', () => {
       .setFamilyName('Chen')
       .setGivenName('Jing')
       .setCountry('China')
-      .setFormat({ country: 'CN', type: 'english' })
+      .setFormat({ country: 'CN', script: 'latin' })
 
     expect(myAddress.toString()).toBe(
       'Chen Jing\n5 Yiheyuan Road\nHaidian District\nBEIJING, 100871\nCHINA',
@@ -327,7 +328,7 @@ describe('Postal Address', () => {
     )
   })
 
-  it('should print the district on its own line above the city (CN, english)', () => {
+  it('should print the district on its own line above the city (CN, latin)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
       defaultFormat: 'CN',
@@ -341,7 +342,7 @@ describe('Postal Address', () => {
       .setProvince('Shanghai')
       .setPostalCode('200062')
       .setCountry('China')
-      .setFormat({ country: 'CN', type: 'english' })
+      .setFormat({ country: 'CN', script: 'latin' })
 
     expect(myAddress.toString()).toBe(
       'Chen Jiaying\n3185 Zhongshan North Road, Room 1501\nPutuo District\nShanghai\nSHANGHAI, 200062\nCHINA',
@@ -396,7 +397,7 @@ describe('Postal Address', () => {
     )
   })
 
-  it('should output a valid formatted postal address (JP, english)', () => {
+  it('should output a valid formatted postal address (JP, latin)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
       defaultFormat: 'JP',
@@ -409,7 +410,7 @@ describe('Postal Address', () => {
       .setFamilyName('Suzuki')
       .setGivenName('Haruna')
       .setCountry('Japan')
-      .setFormat({ country: 'JP', type: 'english' })
+      .setFormat({ country: 'JP', script: 'latin' })
 
     expect(myAddress.toString()).toBe(
       'Suzuki Haruna\n4-6-16 Ginza\nChuo-ku, TOKYO\n104-0061\nJAPAN',
@@ -1318,7 +1319,7 @@ describe('Korean Address Format', () => {
     ])
   })
 
-  it('should output the Latin-script order for KR (english)', () => {
+  it('should output the Latin-script order for KR (latin)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
       defaultFormat: 'US',
@@ -1332,7 +1333,7 @@ describe('Korean Address Format', () => {
       .setAddressNum('110')
       .setPostalCode('04524')
       .setCountry('South Korea')
-      .setFormat({ country: 'KR', type: 'english' })
+      .setFormat({ country: 'KR', script: 'latin' })
 
     expect(myAddress.toArray()).toEqual([
       ['Kim,', 'Minjun'],
@@ -1368,7 +1369,7 @@ describe('Korean Address Format', () => {
     ])
   })
 
-  it("should follow Korea Post's Latin layout (KR, english)", () => {
+  it("should follow Korea Post's Latin layout (KR, latin)", () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
       defaultFormat: 'KR',
@@ -1384,14 +1385,14 @@ describe('Korean Address Format', () => {
       .setDo('Daegu')
       .setPostalCode('42007')
       .setCountry('Rep. of Korea')
-      .setFormat({ type: 'english' })
+      .setFormat({ script: 'latin' })
 
     expect(myAddress.toString()).toBe(
       'Mr. Hong, Gil Dong\n101-dong 103-ho\n2275-12, Dalgubeol-daero, Suseong-gu\nDAEGU 42007\nREP. OF KOREA',
     )
   })
 
-  it('should print the city on the road line and the province with the postcode (KR, english)', () => {
+  it('should print the city on the road line and the province with the postcode (KR, latin)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
       defaultFormat: 'KR',
@@ -1402,7 +1403,7 @@ describe('Korean Address Format', () => {
       .setSi('Paju-si')
       .setDo('Gyeonggi-do')
       .setPostalCode('10932')
-      .setFormat({ type: 'english' })
+      .setFormat({ script: 'latin' })
 
     expect(myAddress.toArray()).toEqual([
       ['50,', 'Sicheong-ro,', 'Paju-si'],
@@ -1433,7 +1434,7 @@ describe('Korean Address Format', () => {
       .setSi('Changnyeong-gun')
       .setGu('Changnyeong-eup')
       .setDong('Jong-ro')
-      .setFormat({ type: 'english' })
+      .setFormat({ script: 'latin' })
 
     expect(myAddress.toArray()).toEqual([
       ['6,', 'Jong-ro,', 'Changnyeong-eup,', 'Changnyeong-gun'],
@@ -1463,7 +1464,7 @@ describe('Korean Address Format', () => {
     ])
   })
 
-  it('should output the Latin-script order for KP (english)', () => {
+  it('should output the Latin-script order for KP (latin)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
       defaultFormat: 'US',
@@ -1475,7 +1476,7 @@ describe('Korean Address Format', () => {
       .setGu('Chung-guyok')
       .setSi('Pyongyang')
       .setCountry('North Korea')
-      .setFormat({ country: 'KP', type: 'english' })
+      .setFormat({ country: 'KP', script: 'latin' })
 
     expect(myAddress.toArray()).toEqual([
       ['Ri', 'Kum-hui'],
@@ -1486,13 +1487,13 @@ describe('Korean Address Format', () => {
     ])
   })
 
-  it('should print address2, and the province and postal code on 1 line (KP, english)', () => {
+  it('should print address2, and the province and postal code on 1 line (KP, latin)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
       defaultFormat: 'KP',
     })
     myAddress
-      .setFormat({ country: 'KP', type: 'english' })
+      .setFormat({ country: 'KP', script: 'latin' })
       .setFamilyName('Kim')
       .setGivenName('Chol')
       .setAddressNum('12')
@@ -1513,10 +1514,12 @@ describe('Korean Address Format', () => {
   })
 })
 
-describe('Chinese type', () => {
-  const chinese = (country: string) =>
+describe('Local script', () => {
+  const create = () =>
     new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
-      .setFormat({ country, type: 'chinese' })
+  const chinese = (country: string) =>
+    create()
+      .setFormat({ country, script: 'local' })
       .setFamilyName('陳')
       .setGivenName('大文')
       .setCompanyName('中華郵政')
@@ -1550,11 +1553,15 @@ describe('Chinese type', () => {
     )
   })
 
-  it('should fall back to the default order (CN)', () => {
-    const myAddress = chinese('CN').setProvince('北京市').setCity('海淀区')
+  it('should be the default order (CN)', () => {
+    expect(create().getFormat({ country: 'CN', script: 'local' })).toEqual(
+      create().getFormat({ country: 'CN' }),
+    )
+  })
 
-    expect(myAddress.toArray()).toEqual(
-      myAddress.setFormat({ type: 'default' }).toArray(),
+  it('should print the Latin order by default (HK)', () => {
+    expect(create().getFormat({ country: 'HK' })).toEqual(
+      create().getFormat({ country: 'HK', script: 'latin' }),
     )
   })
 })
@@ -2673,7 +2680,106 @@ describe('Format checks in the constructor', () => {
   })
 })
 
+describe('Script', () => {
+  const create = () =>
+    new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
+
+  it('should print the local order for a country with no Latin-script format (US)', () => {
+    expect(create().getFormat({ country: 'US', script: 'latin' })).toEqual(
+      create().getFormat({ country: 'US' }),
+    )
+  })
+
+  it('should keep the business layout in a country written in Latin script (NL)', () => {
+    expect(
+      create().getFormat({ country: 'NL', type: 'business', script: 'latin' }),
+    ).toEqual(create().getFormat({ country: 'NL', type: 'business' }))
+  })
+
+  it('should print the Latin order over the business layout', () => {
+    const myAddress = create()
+      .addFormat({ country: 'ZZ', format: [['city']] })
+      .addFormat({
+        country: 'ZZ',
+        format: [['city', 'postalCode']],
+        type: 'business',
+      })
+      .addFormat({ country: 'ZZ', format: [['postalCode']], script: 'latin' })
+
+    expect(
+      myAddress.getFormat({ country: 'ZZ', type: 'business', script: 'latin' }),
+    ).toEqual([['postalCode']])
+    expect(
+      myAddress.getFormat({ country: 'ZZ', type: 'business', script: 'local' }),
+    ).toEqual([['city', 'postalCode']])
+  })
+
+  it('should use the script from setFormat()', () => {
+    const myAddress = create()
+      .setFormat({ country: 'JP', script: 'latin' })
+      .setPrefecture('Tokyo')
+      .setCity('Chuo-ku')
+
+    expect(myAddress.getFormat()).toEqual(
+      create().getFormat({ country: 'JP', script: 'latin' }),
+    )
+    expect(myAddress.setFormat({ script: 'local' }).getFormat()).toEqual(
+      create().getFormat({ country: 'JP' }),
+    )
+  })
+
+  it('should add a format to the entry that the default names (HK)', () => {
+    const myAddress = create()
+      .addFormat({ country: 'HK', format: [['city']] })
+      .setCity('Wan Chai')
+      .setFormat({ country: 'HK' })
+
+    expect(myAddress.toArray()).toEqual([['Wan Chai']])
+    expect(myAddress.getFormat({ script: 'local' })).not.toEqual([['city']])
+  })
+
+  it('should reject a business format in Latin script in addFormat', () => {
+    expect(() =>
+      create().addFormat({
+        country: 'ZZ',
+        format: [['city']],
+        type: 'business',
+        script: 'latin',
+      }),
+    ).toThrow(
+      new PostalAddressError(
+        'Format type "business" has no Latin-script variant',
+      ),
+    )
+  })
+
+  it.each([
+    ['setFormat', (script: FormatScripts) => create().setFormat({ script })],
+    [
+      'addFormat',
+      (script: FormatScripts) =>
+        create().addFormat({ country: 'ZZ', format: [['city']], script }),
+    ],
+  ])('should reject an unknown script in %s', (_, call) => {
+    expect(() => call('cyrillic' as FormatScripts)).toThrow(
+      new PostalAddressError('Format script "cyrillic" is not valid'),
+    )
+  })
+})
+
 describe('Format type checks', () => {
+  it.each(['chinese', 'english'])(
+    'should reject the removed %s type',
+    (type) => {
+      expect(() =>
+        new PostalAddress({
+          formats: addressFormats,
+          defaultFormat: 'US',
+        }).setFormat({ type: type as FormatTypes }),
+      ).toThrow(new PostalAddressError(`Format type "${type}" is not valid`))
+    },
+  )
+
   it('should reject an unknown type in setFormat', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,

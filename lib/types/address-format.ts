@@ -63,6 +63,7 @@ export interface AddFormatArgs {
   country: string
   format: AcceptAddressFormat
   type?: FormatTypes
+  script?: FormatScripts
 }
 
 export type FormatScripts = 'latin' | 'local'
@@ -77,8 +78,6 @@ export type CountryFormatEntries = {
   local?: AddressFormat
   latin?: AddressFormat
   business?: AddressFormat
-  chinese?: AddressFormat
-  english?: AddressFormat
   french?: AddressFormat
   personal?: AddressFormat
 }
@@ -97,12 +96,12 @@ export interface ParserInterface {
   ): AddressOutputFormat
 }
 
-export type FormatTypes =
-  'business' | 'chinese' | 'default' | 'english' | 'french' | 'personal'
+export type FormatTypes = 'business' | 'default' | 'french' | 'personal'
 
 export type ClassProperties = {
   formatForCountry: string
   formatForType: FormatTypes
+  formatScript: FormatScripts
 }
 
 export interface PostalAddressOptions {

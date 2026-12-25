@@ -143,11 +143,12 @@ These affect the output format
 
 ```js
 /*
-  Input one country and one type,
+  Input one country, one type and one script,
   Define whether text transformations should be executed
 
   country: 'CA' | ... (an ISO 3166-1 alpha-2 code, in any case)
-  type: 'business' | 'chinese' | 'english' | 'default' | 'french' | 'personal'
+  type: 'business' | 'default' | 'french' | 'personal'
+  script: 'local' | 'latin'
   useTransforms: true | false
 */
 
@@ -156,18 +157,20 @@ const postalAddress = new PostalAddress({
   defaultFormat: 'US',
 })
 
-postalAddress.setFormat({ country, type, useTransforms })
+postalAddress.setFormat({ country, type, script, useTransforms })
 ```
 
 The format comes from the country given to `setFormat()`. Without one, it comes from the address's country, when a format exists for it, else from `defaultFormat`.
 
-The `english` type of `CN`, `JP`, `KR` and `KP` gives the Latin-script order, for an address written in Latin script. It does not transliterate the values. The address's country picks the default type, which gives the local order. For an address in Latin script, call `setFormat({ type: 'english' })`.
+`script` picks the order for the script the address is written in. It does not transliterate the values. `'local'` is the order of the country's own script, and `'latin'` the order for an address in Latin script. Without a script, each country prints the order its `default` names. A country with no Latin-script order prints its local order for both, and a type such as `business` applies only to the local order.
 
-The `chinese` type of `TW`, `HK` and `MO` gives the Chinese-script order, from the largest area to the name, for an address written in Chinese. Their default type gives the Latin-script order. In `CN`, the `chinese` type is the default type.
+`CN`, `JP`, `KR` and `KP` print the local order by default. For an address in Latin script, call `setFormat({ script: 'latin' })`.
 
-In the default type of `CN`, `JP`, `KR` and `KP`, `honorificPrefix` and `honorificSuffix` both print after the name, in that order, because these languages put honorifics there: `郵政 太郎 様`, `李志敏 先生 收`. The `english` type prints `honorificPrefix` before the name.
+`TW`, `HK` and `MO` print the Latin order by default. Their local order goes from the largest area to the name, for an address written in Chinese: call `setFormat({ script: 'local' })`.
 
-The default type of `CN` prints the name without spaces, and that of `JP` prints the prefecture and city without a space, as the postal operators write them: `東京都中央区`. A name in Latin script belongs in the `english` type.
+In the local order of `CN`, `JP`, `KR` and `KP`, `honorificPrefix` and `honorificSuffix` both print after the name, in that order, because these languages put honorifics there: `郵政 太郎 様`, `李志敏 先生 收`. The Latin order prints `honorificPrefix` before the name.
+
+The local order of `CN` prints the name without spaces, and that of `JP` prints the prefecture and city without a space, as the postal operators write them: `東京都中央区`. A name in Latin script belongs in the Latin order.
 
 ### Related attributes
 
@@ -222,6 +225,9 @@ const businessFormat = postalAddress.getFormat({
   country: 'NO',
   type: 'business',
 })
+
+// Get the order for an address in Latin script
+const latinFormat = postalAddress.getFormat({ country: 'JP', script: 'latin' })
 ```
 
 `getFormat()` returns a copy, or `null` when no format exists for the country. To change a format, use `addFormat()`. Each format object is checked and copied the first time an instance gets it, so a later change inside it reaches no instance.
@@ -244,7 +250,7 @@ import { addressFormats } from 'i18n-postal-address'
 const usFormat = addressFormats.US.local.array
 ```
 
-Each country holds its format in `local`, in the order of the country's own script. `default` names the entry that prints when the caller picks no other: `'local'`, or `'latin'` in `HK`, `MO` and `TW`. Formats passed to the constructor use the same shape, such as `{ ZZ: { local: { array: [['city']] } } }`.
+Each country holds its format in `local`, in the order of the country's own script, and in `latin` where the order for an address in Latin script differs. `default` names the entry that prints when the caller picks no other: `'local'`, or `'latin'` in `HK`, `MO` and `TW`. Formats passed to the constructor use the same shape, such as `{ ZZ: { local: { array: [['city']] } } }`.
 
 The built-in formats are frozen. A change to `addressFormats`, or to a format exported by `i18n-postal-address/formats`, throws a `TypeError`. To change a format, use `addFormat()`.
 
