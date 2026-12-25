@@ -3089,6 +3089,7 @@ export const MO: CountryFormat = /*#__PURE__*/ deepFreeze({
       ['careOf'],
       ['address1'],
       ['address2'],
+      ['city'],
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },

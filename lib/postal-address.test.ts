@@ -1617,6 +1617,21 @@ describe('Local script', () => {
     )
   })
 
+  it('should print the district above the country in the Latin order (MO)', () => {
+    expect(
+      create()
+        .setFormat({ country: 'MO', script: 'latin' })
+        .setHonorificPrefix('Sr.')
+        .setGivenName('Manuel')
+        .setFamilyName('Sousa')
+        .setAddress1('P.O. Box 1000')
+        .setAddress2('Estação Nova Taipa')
+        .setCity('Taipa')
+        .setCountry('Macao')
+        .toString(),
+    ).toBe('Sr. Manuel Sousa\nP.O. Box 1000\nEstação Nova Taipa\nTaipa\nMACAO')
+  })
+
   it('should print the Latin order by default (HK)', () => {
     expect(create().getFormat({ country: 'HK' })).toEqual(
       create().getFormat({ country: 'HK', script: 'latin' }),
