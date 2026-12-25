@@ -76,6 +76,13 @@ const relatedAttributes = [
   ['do', 'province'],
 ] as const satisfies [keyof AddressObject, keyof AddressObject][]
 
+/**
+ * Formats a postal address by country. Each setter stores 1 attribute without
+ * spaces at both ends, ignores a value that is not a string and returns the
+ * instance, so calls chain. The output fills an empty attribute from a related
+ * one: `city` and `si`, `address1` and `dong`, `dependentLocality` and `gu`,
+ * and `do` and `province` fill each other.
+ */
 class PostalAddress implements PostalAddressInterface {
   private formatForCountry: string | undefined
 
@@ -96,6 +103,12 @@ class PostalAddress implements PostalAddressInterface {
 
   private addressFormats: AddressFormats
 
+  /**
+   * Creates an empty address. `formats` holds the formats by country code, in
+   * any case. `defaultFormat` names the country whose format prints when no
+   * other applies, and is required with 2 or more formats. Throws a
+   * `PostalAddressError` when an option or a format is not valid.
+   */
   public constructor(options: PostalAddressOptions) {
     // Country codes in any case, as setFormat() and addFormat() take them.
     const formats = Object.fromEntries(
@@ -281,146 +294,191 @@ class PostalAddress implements PostalAddressInterface {
     }
   }
 
+  /** Sets `address1`, as `setAddress1()` does. */
   public setAddress(newValue: string): this {
     this.setAddress1(newValue)
     return this
   }
 
+  /** Sets the first line of the street address. */
   public setAddress1(newValue: string): this {
     this.setProperty('address1', newValue)
     return this
   }
 
+  /** Sets the second line of the street address. */
   public setAddress2(newValue: string): this {
     this.setProperty('address2', newValue)
     return this
   }
 
+  /** Sets the street number. Only the `KR` and `KP` formats print it. */
   public setAddressNum(newValue: string): this {
     this.setProperty('addressNum', newValue)
     return this
   }
 
+  /** Sets the care-of line. It prints as given, such as `c/o Ana Ferreira`. */
   public setCareOf(newValue: string): this {
     this.setProperty('careOf', newValue)
     return this
   }
 
+  /** Sets the city. */
   public setCity(newValue: string): this {
     this.setProperty('city', newValue)
     return this
   }
 
+  /** Sets the company name. */
   public setCompanyName(newValue: string): this {
     this.setProperty('companyName', newValue)
     return this
   }
 
+  /** Sets the country, as an ISO 3166-1 alpha-2 code or an English name. */
   public setCountry(newValue: string): this {
     this.setProperty('country', newValue)
     return this
   }
 
+  /** Sets the dependent locality, the level below the city. */
   public setDependentLocality(newValue: string): this {
     this.setProperty('dependentLocality', newValue)
     return this
   }
 
+  /** Sets the first administrative level of a Korean address. */
   public setDo(newValue: string): this {
     this.setProperty('do', newValue)
     return this
   }
 
+  /** Sets the Korean street address. */
   public setDong(newValue: string): this {
     this.setProperty('dong', newValue)
     return this
   }
 
+  /** Sets the first of 2 surnames. */
   public setFirstFamilyName(newValue: string): this {
     this.setProperty('firstFamilyName', newValue)
     return this
   }
 
+  /** Sets the given name. */
   public setGivenName(newValue: string): this {
     this.setProperty('givenName', newValue)
     return this
   }
 
+  /** Sets the Korean level below `si` (`-gu`, `-eup`, `-myeon`). */
   public setGu(newValue: string): this {
     this.setProperty('gu', newValue)
     return this
   }
 
+  /** Sets the honorific prefix, such as `Sra.` */
   public setHonorificPrefix(newValue: string): this {
     this.setProperty('honorificPrefix', newValue)
     return this
   }
 
+  /** Sets the honorific suffix, such as `Jr.` */
   public setHonorificSuffix(newValue: string): this {
     this.setProperty('honorificSuffix', newValue)
     return this
   }
 
+  /** Sets the job title. Only the `KR` default format prints it. */
   public setJobTitle(newValue: string): this {
     this.setProperty('jobTitle', newValue)
     return this
   }
 
+  /** Sets the whole surname, which prints in place of the 2 surnames. */
   public setFamilyName(newValue: string): this {
     this.setProperty('familyName', newValue)
     return this
   }
 
+  /** Sets the postal code. */
   public setPostalCode(newValue: string): this {
     this.setProperty('postalCode', newValue)
     return this
   }
 
+  /** Sets the prefecture, such as `東京都`. */
   public setPrefecture(newValue: string): this {
     this.setProperty('prefecture', newValue)
     return this
   }
 
+  /** Sets the province. */
   public setProvince(newValue: string): this {
     this.setProperty('province', newValue)
     return this
   }
 
+  /** Sets the region. In `RU`, it holds the district (район). */
   public setRegion(newValue: string): this {
     this.setProperty('region', newValue)
     return this
   }
 
+  /** Sets the republic, or in `RU` the subject (republic, krai or oblast). */
   public setRepublic(newValue: string): this {
     this.setProperty('republic', newValue)
     return this
   }
 
+  /** Sets the second of 2 surnames. */
   public setSecondFamilyName(newValue: string): this {
     this.setProperty('secondFamilyName', newValue)
     return this
   }
 
+  /** Sets the additional name, such as a middle name. */
   public setAdditionalName(newValue: string): this {
     this.setProperty('additionalName', newValue)
     return this
   }
 
+  /** Sets the Korean city or county (`-si`, `-gun`). */
   public setSi(newValue: string): this {
     this.setProperty('si', newValue)
     return this
   }
 
+  /** Sets the state. */
   public setState(newValue: string): this {
     this.setProperty('state', newValue)
     return this
   }
 
+  /** Sets the title. Formats that read it print it before the given name. */
   public setTitle(newValue: string): this {
     this.setProperty('title', newValue)
     return this
   }
 
+  /**
+   * Sets how the address prints. Each option keeps its value for later
+   * addresses until a call sets it again.
+   * - `country` picks the format. Until a call sets it, the format comes from
+   *   the address's country when a format exists for it, else from
+   *   `defaultFormat`.
+   * - `type` picks `business` or `personal`. A type applies only to the local
+   *   order.
+   * - `script` picks the `local` or `latin` order. It does not transliterate.
+   *   `null` clears it, so each country's `default` decides again.
+   * - `language` sets the script from a BCP 47 tag: `latin` when the tag's
+   *   likely script is Latin, else `local`. `script` wins, even `null`.
+   * - `useTransforms` turns the format's transforms on or off.
+   *
+   * Throws a `PostalAddressError` when an option is not valid, such as a
+   * country with no format.
+   */
   public setFormat({
     country,
     type,
@@ -519,6 +577,11 @@ class PostalAddress implements PostalAddressInterface {
     return this
   }
 
+  /**
+   * Replaces every attribute with the one in `presetState`, without spaces at
+   * both ends. An attribute left out, or not a string, becomes empty. It
+   * ignores unknown names.
+   */
   public fromObject(presetState: Partial<AddressObject>): this {
     this.object = constructInitialObject(presetState)
 
@@ -564,14 +627,28 @@ class PostalAddress implements PostalAddressInterface {
     )
   }
 
+  /**
+   * Returns the lines of the address, each an array of its parts, in the
+   * order of the format. Leaves out empty parts and empty lines. Returns an
+   * empty array when the picked country has no order for the type and script,
+   * such as a country with only a `business` format and no type.
+   */
   public toArray(): AddressOutputFormat {
     return this.format() || []
   }
 
+  /**
+   * Returns a copy of every attribute as set, before the output fills related
+   * attributes.
+   */
   public toObject(): AddressObject {
     return { ...this.object }
   }
 
+  /**
+   * Returns the lines of `toArray()` as text: the parts of a line joined with
+   * spaces, and the lines with new lines.
+   */
   public toString(): string {
     const output = this.toArray()
 
