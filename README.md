@@ -161,7 +161,7 @@ postalAddress.setFormat({ country, type, useTransforms })
 
 The format comes from the country given to `setFormat()`. Without one, it comes from the address's country, when a format exists for it, else from `defaultFormat`.
 
-The `english` type of `CN`, `JP`, `KR` and `KP` gives the Latin-script order, for an address written in Latin script. It does not transliterate the values.
+The `english` type of `CN`, `JP`, `KR` and `KP` gives the Latin-script order, for an address written in Latin script. It does not transliterate the values. The address's country picks the default type, which gives the local order. For an address in Latin script, call `setFormat({ type: 'english' })`.
 
 The `chinese` type of `TW`, `HK` and `MO` gives the Chinese-script order, from the largest area to the name, for an address written in Chinese. Their default type gives the Latin-script order. In `CN`, the `chinese` type is the default type.
 
