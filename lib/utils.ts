@@ -7,7 +7,9 @@ import type {
   AddressObject,
 } from './types/address-format.js'
 
-// Case and accents do not distinguish 2 names.
+/**
+ * Returns the value without case or accents, which do not distinguish 2 names.
+ */
 export const toComparable = (value: string): string =>
   value.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase()
 

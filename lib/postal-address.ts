@@ -50,7 +50,7 @@ const adminAreas = [
   'state',
 ] as const satisfies (keyof AddressObject)[]
 
-// The setters fill these pairs too, while propagation is on.
+/** The setters fill these pairs too, while propagation is on. */
 const relatedAttributes = [
   ['address1', 'dong'],
   ['city', 'si'],
@@ -160,8 +160,12 @@ class PostalAddress implements PostalAddressInterface {
     return this.findFormat(this.formatForCountry, this.formatForType)
   }
 
-  // Formats name the first administrative level differently, so a value set
-  // as `state` would be lost in a format that reads `province`.
+  /**
+   * Returns the address with the first administrative level copied to the 1
+   * attribute that the format reads, while propagation is on. Formats name that
+   * level differently, so a value set as `state` would be lost in a format that
+   * reads `province`.
+   */
   private withAdminAreaFallback(format: AddressFormatPart[][]): AddressObject {
     const { object } = this
     const read = adminAreas.filter((area) =>
