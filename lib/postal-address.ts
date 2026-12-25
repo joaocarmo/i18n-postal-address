@@ -59,7 +59,9 @@ const relatedAttributes = [
 ] as const satisfies [keyof AddressObject, keyof AddressObject][]
 
 class PostalAddress implements PostalAddressInterface {
-  private formatForCountry: string
+  private formatForCountry: string | undefined
+
+  private defaultFormat: string
 
   private formatForType: FormatTypes
 
@@ -114,7 +116,7 @@ class PostalAddress implements PostalAddressInterface {
       checkedSets.add(options.formats)
     }
 
-    this.formatForCountry = defaultFormat ?? formatKeys[0]
+    this.defaultFormat = defaultFormat ?? formatKeys[0]
     this.formatForType = 'default'
     this.useTransforms = true
     this.object = constructInitialObject()
@@ -150,8 +152,20 @@ class PostalAddress implements PostalAddressInterface {
       : toCheckedCopy(format, `Format "${found}" of "${country}"`)
   }
 
-  private getFormat(): AcceptAddressFormat | null {
-    return this.findFormat(this.formatForCountry, this.formatForType)
+  /**
+   * Returns the country whose format the address prints: the one given to
+   * `setFormat()`, else the address's country when a format exists for it,
+   * else the default format.
+   */
+  private formatCountry(): string {
+    const code = this.getCountryCode()
+
+    return (
+      this.formatForCountry ??
+      (code && this.allowed.formatForCountry.includes(code)
+        ? code
+        : this.defaultFormat)
+    )
   }
 
   /**
@@ -162,7 +176,7 @@ class PostalAddress implements PostalAddressInterface {
   private withRelatedValues(format: AddressFormatPart[][]): AddressObject {
     const { object } = this
     const { familyName, firstFamilyName, secondFamilyName } = object
-    const filled = { ...object }
+    const filled = { ...object, countryAlpha2: this.getCountryCode() ?? '' }
 
     relatedAttributes.forEach(([first, second]) => {
       filled[first] ||= object[second]
@@ -198,7 +212,7 @@ class PostalAddress implements PostalAddressInterface {
   }
 
   private format(): AddressOutputFormat | null {
-    const format = this.getFormat()
+    const format = this.findFormat(this.formatCountry(), this.formatForType)
 
     if (format) {
       return arrayParser(
@@ -261,15 +275,6 @@ class PostalAddress implements PostalAddressInterface {
 
   public setCountry(newValue: string): this {
     this.setProperty('country', newValue)
-
-    if (typeof newValue === 'string') {
-      const countryAlpha2 = countryCodesByKey.get(toCountryKey(newValue))
-
-      if (countryAlpha2) {
-        this.setProperty('countryAlpha2', countryAlpha2)
-      }
-    }
-
     return this
   }
 
@@ -444,27 +449,46 @@ class PostalAddress implements PostalAddressInterface {
   }
 
   public fromObject(presetState: Partial<AddressObject>): this {
-    const object = constructInitialObject(presetState)
-
-    object.countryAlpha2 ||=
-      countryCodesByKey.get(toCountryKey(object.country)) ?? ''
-
-    this.object = object
+    this.object = constructInitialObject(presetState)
 
     return this
   }
 
-  public getAddressFormat({
+  /**
+   * Returns a copy of the format for a country and type. A type that the
+   * country does not have falls back to the country's `default` format. With
+   * no country or type, uses the ones that `toArray()` uses. Returns `null`
+   * when no format exists for the country.
+   */
+  public getFormat({
     country,
-    type = 'default',
+    type,
   }: {
-    country: string
+    country?: string
     type?: FormatTypes
-  }): AcceptAddressFormat | null {
-    const format = this.findFormat(country?.toUpperCase(), type)
+  } = {}): AcceptAddressFormat | null {
+    const format = this.findFormat(
+      country?.toUpperCase() ?? this.formatCountry(),
+      type ?? this.formatForType,
+    )
 
     // Every instance shares the checked copy.
     return format ? copyFormat(format) : null
+  }
+
+  /**
+   * Returns the ISO 3166-1 alpha-2 code of the address's country:
+   * `countryAlpha2` when it is set, else the code of `country`, given as an
+   * English name or a code. Returns `null` when neither gives a code.
+   */
+  public getCountryCode(): string | null {
+    const { country, countryAlpha2 } = this.object
+
+    return (
+      countryAlpha2.toUpperCase() ||
+      countryCodesByKey.get(toCountryKey(country)) ||
+      null
+    )
   }
 
   public toArray(): AddressOutputFormat {

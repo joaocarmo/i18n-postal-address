@@ -348,8 +348,15 @@ export type CountryAlpha2 = (typeof countries)[CountryName]
 export const toCountryKey = (name: string): string =>
   toComparable(name).replace(/\u2019/g, "'")
 
-export const countryCodesByKey: ReadonlyMap<string, CountryAlpha2> = new Map(
-  Object.entries(countries).map(([name, code]) => [toCountryKey(name), code]),
-)
+// Each code is also a key for itself. The names come after it, so a name such
+// as `UK` keeps its own code.
+export const countryCodesByKey: ReadonlyMap<string, CountryAlpha2> = new Map([
+  ...Object.values(countries).map(
+    (code) => [toCountryKey(code), code] as const,
+  ),
+  ...Object.entries(countries).map(
+    ([name, code]) => [toCountryKey(name), code] as const,
+  ),
+])
 
 export default countries
