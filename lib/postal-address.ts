@@ -110,8 +110,18 @@ class PostalAddress implements PostalAddressInterface {
 
     if (!checkedSets.has(options.formats)) {
       Object.entries(formats).forEach(([country, types]) => {
+        const pointer = types?.default
+        if (
+          pointer !== undefined &&
+          pointer !== 'local' &&
+          pointer !== 'latin'
+        ) {
+          throw new PostalAddressError(
+            `Format "default" of "${country}" must be "local" or "latin"`,
+          )
+        }
         Object.entries(types ?? {}).forEach(([type, format]) => {
-          if (format?.array !== undefined) {
+          if (typeof format === 'object' && format?.array !== undefined) {
             toCheckedCopy(format, `Format "${type}" of "${country}"`)
           }
         })
@@ -139,16 +149,19 @@ class PostalAddress implements PostalAddressInterface {
 
   /**
    * Returns the checked copy of the format for a country and type, or of the
-   * country's `default` format. A format added or replaced after construction
-   * is checked when it is first used.
+   * entry that the country's `default` names, else `local`. A format added or
+   * replaced after construction is checked when it is first used.
    */
   private findFormat(
     country: string,
     type: FormatTypes,
   ): DeepReadonly<AddressFormatPart[][]> | null {
-    const formatsAvailable = this.addressFormats[country]
-    const found = formatsAvailable?.[type] ? type : 'default'
-    const format = formatsAvailable?.[found]
+    const entries = this.addressFormats[country]
+    const found =
+      type !== 'default' && entries?.[type]
+        ? type
+        : (entries?.default ?? 'local')
+    const format = entries?.[found]
 
     return format?.array === undefined
       ? null
@@ -440,12 +453,16 @@ class PostalAddress implements PostalAddressInterface {
     assertValidFormat(format, 'Format')
 
     const countryAlpha2 = country.toUpperCase()
+    const key =
+      type === 'default'
+        ? (this.addressFormats[countryAlpha2]?.default ?? 'local')
+        : type
 
     this.addressFormats = {
       ...this.addressFormats,
       [countryAlpha2]: {
         ...this.addressFormats[countryAlpha2],
-        [type]: {
+        [key]: {
           array: copyFormat(format),
         },
       },
@@ -464,7 +481,8 @@ class PostalAddress implements PostalAddressInterface {
 
   /**
    * Returns a copy of the format for a country and type. A type that the
-   * country does not have falls back to the country's `default` format. With
+   * country does not have falls back to the entry that the country's `default`
+   * names. With
    * no country or type, uses the ones that `toArray()` uses. Returns `null`
    * when no format exists for the country.
    */

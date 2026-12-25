@@ -109,10 +109,13 @@ function printFormat(label: string, format: FormatPart[][]) {
 
 function getExistingDefaultArray(cc: string): FormatPart[][] | null {
   const country = (
-    addressFormats as Record<string, Record<string, { array?: FormatPart[][] }>>
+    addressFormats as Record<
+      string,
+      { default?: string } & Record<string, { array?: FormatPart[][] }>
+    >
   )[cc]
   if (!country) return null
-  const defaultFmt = country.default
+  const defaultFmt = country[country.default ?? 'local']
   if (!defaultFmt?.array) return null
   return defaultFmt.array
 }

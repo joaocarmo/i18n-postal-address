@@ -1,4 +1,8 @@
-import type { AddressFormat, DeepReadonly } from '../types/address-format.js'
+import type {
+  AddressFormat,
+  CountryFormatEntries,
+  DeepReadonly,
+} from '../types/address-format.js'
 import {
   addCommaAfter,
   capitalize,
@@ -20,12 +24,11 @@ const deepFreeze = <T>(value: T): DeepReadonly<T> => {
   return value as DeepReadonly<T>
 }
 
-export type CountryFormat = DeepReadonly<{
-  [key: string]: AddressFormat
-}>
+export type CountryFormat = DeepReadonly<CountryFormatEntries>
 
 export const AR: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -50,7 +53,8 @@ export const AR: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 const _ar: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -75,7 +79,8 @@ const _ar: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const BO: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['honorificPrefix'],
       [
@@ -97,7 +102,8 @@ export const BO: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const CL: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['honorificPrefix'],
       [
@@ -121,7 +127,8 @@ export const CL: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const PY: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -146,7 +153,8 @@ export const PY: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const AU: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -170,7 +178,8 @@ export const AU: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const AT: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['honorificPrefix'],
       ['givenName', 'additionalName', 'familyName', 'honorificSuffix'],
@@ -185,7 +194,8 @@ export const AT: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const BS: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -205,7 +215,8 @@ export const BS: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const BG: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -226,7 +237,8 @@ export const BG: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const BR: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -274,11 +286,13 @@ const _ca: AddressFormat = {
 export const CA: CountryFormat = /*#__PURE__*/ deepFreeze({
   english: _ca,
   french: _ca,
-  default: _ca,
+  default: 'local',
+  local: _ca,
 })
 
 export const CH: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -320,7 +334,8 @@ export const CN: CountryFormat = /*#__PURE__*/ deepFreeze({
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-  default: {
+  default: 'local',
+  local: {
     array: [
       [{ attribute: 'country', transforms: [capitalize] }],
       ['postalCode'],
@@ -344,7 +359,8 @@ export const CN: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const CZ: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -364,7 +380,8 @@ export const CZ: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const DE: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -385,7 +402,8 @@ export const DE: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const DK: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -406,7 +424,8 @@ export const DK: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const ES: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -427,7 +446,8 @@ export const ES: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const FI: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -447,7 +467,8 @@ export const FI: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const FR: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -467,7 +488,8 @@ export const FR: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const GR: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -487,7 +509,8 @@ export const GR: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const HR: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -507,7 +530,8 @@ export const HR: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const HU: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -529,7 +553,8 @@ export const HU: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const IT: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -574,7 +599,8 @@ export const JP: CountryFormat = /*#__PURE__*/ deepFreeze({
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-  default: {
+  default: 'local',
+  local: {
     array: [
       [{ attribute: 'country', transforms: [capitalize] }],
       ['postalCode'],
@@ -613,7 +639,8 @@ export const KP: CountryFormat = /*#__PURE__*/ deepFreeze({
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-  default: {
+  default: 'local',
+  local: {
     array: [
       [{ attribute: 'country', transforms: [capitalize] }],
       ['postalCode'],
@@ -658,7 +685,8 @@ export const KR: CountryFormat = /*#__PURE__*/ deepFreeze({
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['do', 'si', 'gu', 'dong', 'addressNum'],
       ['address2'],
@@ -679,7 +707,8 @@ export const KR: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const MY: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -712,7 +741,8 @@ export const NL: CountryFormat = /*#__PURE__*/ deepFreeze({
       [{ attribute: 'country', transforms: [capitalize] }],
     ],
   },
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -774,11 +804,13 @@ export const NO: CountryFormat = /*#__PURE__*/ deepFreeze({
     ],
   },
   personal: _noPersonal,
-  default: _noPersonal,
+  default: 'local',
+  local: _noPersonal,
 })
 
 export const PL: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -798,7 +830,8 @@ export const PL: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const PT: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -818,7 +851,8 @@ export const PT: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const RO: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -839,7 +873,8 @@ export const RO: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const RU: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['familyName', 'givenName', 'additionalName', 'honorificSuffix'],
       ['companyName'],
@@ -856,7 +891,8 @@ export const RU: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const SG: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -917,11 +953,13 @@ export const SE: CountryFormat = /*#__PURE__*/ deepFreeze({
     ],
   },
   personal: _sePersonal,
-  default: _sePersonal,
+  default: 'local',
+  local: _sePersonal,
 })
 
 export const TR: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -941,7 +979,8 @@ export const TR: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const US: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -970,7 +1009,8 @@ export const US: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const AC: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -991,7 +1031,8 @@ export const AC: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const AD: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1011,7 +1052,8 @@ export const AD: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const AE: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1031,7 +1073,8 @@ export const AE: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const AF: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1052,7 +1095,8 @@ export const AF: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const AI: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1073,7 +1117,8 @@ export const AI: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const AL: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1094,7 +1139,8 @@ export const AL: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const AM: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1116,7 +1162,8 @@ export const AM: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const AS: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1140,7 +1187,8 @@ export const AS: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const AX: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -1160,7 +1208,8 @@ export const AX: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const AZ: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1180,7 +1229,8 @@ export const AZ: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const BA: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1200,7 +1250,8 @@ export const BA: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const BB: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1224,7 +1275,8 @@ export const BB: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const BD: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1244,7 +1296,8 @@ export const BD: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const BE: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -1264,7 +1317,8 @@ export const BE: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const BF: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1284,7 +1338,8 @@ export const BF: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const BH: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1304,7 +1359,8 @@ export const BH: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const BL: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -1324,7 +1380,8 @@ export const BL: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const BM: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1344,7 +1401,8 @@ export const BM: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const BN: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1364,7 +1422,8 @@ export const BN: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const BT: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1384,7 +1443,8 @@ export const BT: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const BY: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -1405,7 +1465,8 @@ export const BY: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const CC: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -1429,7 +1490,8 @@ export const CC: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const CI: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1448,7 +1510,8 @@ export const CI: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const CO: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1473,7 +1536,8 @@ export const CO: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const CR: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1494,7 +1558,8 @@ export const CR: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const CU: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1515,7 +1580,8 @@ export const CU: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const CV: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1536,7 +1602,8 @@ export const CV: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const CX: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -1560,7 +1627,8 @@ export const CX: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const CY: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1580,7 +1648,8 @@ export const CY: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const DO: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1600,7 +1669,8 @@ export const DO: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const DZ: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1620,7 +1690,8 @@ export const DZ: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const EE: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1640,7 +1711,8 @@ export const EE: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const EG: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1662,7 +1734,8 @@ export const EG: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const EH: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1682,7 +1755,8 @@ export const EH: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const ET: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1702,7 +1776,8 @@ export const ET: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const FK: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1723,7 +1798,8 @@ export const FK: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const FM: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1747,7 +1823,8 @@ export const FM: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const FO: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1767,7 +1844,8 @@ export const FO: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const GB: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1788,7 +1866,8 @@ export const GB: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const GE: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1808,7 +1887,8 @@ export const GE: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const GF: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -1828,7 +1908,8 @@ export const GF: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const GG: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1849,7 +1930,8 @@ export const GG: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const GI: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1869,7 +1951,8 @@ export const GI: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const GL: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1889,7 +1972,8 @@ export const GL: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const GN: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1908,7 +1992,8 @@ export const GN: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const GP: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -1928,7 +2013,8 @@ export const GP: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const GS: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1949,7 +2035,8 @@ export const GS: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const GT: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1969,7 +2056,8 @@ export const GT: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const GU: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -1989,7 +2077,8 @@ export const GU: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const GW: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2009,7 +2098,8 @@ export const GW: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const GY: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2047,7 +2137,8 @@ export const HK: CountryFormat = /*#__PURE__*/ deepFreeze({
       ],
     ],
   },
-  default: {
+  default: 'latin',
+  latin: {
     array: [
       [
         'honorificPrefix',
@@ -2068,7 +2159,8 @@ export const HK: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const HM: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -2092,7 +2184,8 @@ export const HM: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const HN: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2113,7 +2206,8 @@ export const HN: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const HT: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2133,7 +2227,8 @@ export const HT: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const ID: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2154,7 +2249,8 @@ export const ID: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const IE: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2177,7 +2273,8 @@ export const IE: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const IL: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2197,7 +2294,8 @@ export const IL: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const IM: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2218,7 +2316,8 @@ export const IM: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const IN: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2239,7 +2338,8 @@ export const IN: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const IO: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2260,7 +2360,8 @@ export const IO: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const IQ: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -2284,7 +2385,8 @@ export const IQ: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const IR: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -2306,7 +2408,8 @@ export const IR: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const IS: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2326,7 +2429,8 @@ export const IS: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const JE: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2347,7 +2451,8 @@ export const JE: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const JM: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2368,7 +2473,8 @@ export const JM: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const JO: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2388,7 +2494,8 @@ export const JO: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const KE: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2409,7 +2516,8 @@ export const KE: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const KG: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2429,7 +2537,8 @@ export const KG: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const KH: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2449,7 +2558,8 @@ export const KH: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const KI: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2470,7 +2580,8 @@ export const KI: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const KN: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2490,7 +2601,8 @@ export const KN: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const KW: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2510,7 +2622,8 @@ export const KW: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const KY: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2530,7 +2643,8 @@ export const KY: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const KZ: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['postalCode'],
       ['state'],
@@ -2552,7 +2666,8 @@ export const KZ: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const LA: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2572,7 +2687,8 @@ export const LA: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const LB: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2592,7 +2708,8 @@ export const LB: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const LI: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -2612,7 +2729,8 @@ export const LI: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const LK: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2633,7 +2751,8 @@ export const LK: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const LR: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2653,7 +2772,8 @@ export const LR: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const LS: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2673,7 +2793,8 @@ export const LS: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const LT: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -2693,7 +2814,8 @@ export const LT: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const LU: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -2713,7 +2835,8 @@ export const LU: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const LV: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2734,7 +2857,8 @@ export const LV: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const MA: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2754,7 +2878,8 @@ export const MA: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const MC: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2774,7 +2899,8 @@ export const MC: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const MD: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2794,7 +2920,8 @@ export const MD: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const ME: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2814,7 +2941,8 @@ export const ME: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const MF: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -2834,7 +2962,8 @@ export const MF: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const MG: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2854,7 +2983,8 @@ export const MG: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const MH: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2878,7 +3008,8 @@ export const MH: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const MK: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2898,7 +3029,8 @@ export const MK: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const MM: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2918,7 +3050,8 @@ export const MM: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const MN: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2954,7 +3087,8 @@ export const MO: CountryFormat = /*#__PURE__*/ deepFreeze({
       ],
     ],
   },
-  default: {
+  default: 'latin',
+  latin: {
     array: [
       [
         'honorificPrefix',
@@ -2973,7 +3107,8 @@ export const MO: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const MP: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -2997,7 +3132,8 @@ export const MP: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const MQ: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -3017,7 +3153,8 @@ export const MQ: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const MT: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3040,7 +3177,8 @@ export const MT: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const MU: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3061,7 +3199,8 @@ export const MU: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const MV: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3081,7 +3220,8 @@ export const MV: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const MW: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3101,7 +3241,8 @@ export const MW: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const MX: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3126,7 +3267,8 @@ export const MX: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const MZ: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3146,7 +3288,8 @@ export const MZ: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const NA: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3167,7 +3310,8 @@ export const NA: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const NC: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -3187,7 +3331,8 @@ export const NC: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const NE: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3207,7 +3352,8 @@ export const NE: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const NF: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -3231,7 +3377,8 @@ export const NF: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const NG: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3256,7 +3403,8 @@ export const NG: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const NI: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3280,7 +3428,8 @@ export const NI: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const NP: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3300,7 +3449,8 @@ export const NP: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const NR: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3320,7 +3470,8 @@ export const NR: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const NZ: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3341,7 +3492,8 @@ export const NZ: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const OM: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3362,7 +3514,8 @@ export const OM: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const PA: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3383,7 +3536,8 @@ export const PA: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const PE: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3404,7 +3558,8 @@ export const PE: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const PF: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3428,7 +3583,8 @@ export const PF: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const PG: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3448,7 +3604,8 @@ export const PG: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const PH: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3469,7 +3626,8 @@ export const PH: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const PK: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3490,7 +3648,8 @@ export const PK: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const PM: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -3510,7 +3669,8 @@ export const PM: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const PN: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3531,7 +3691,8 @@ export const PN: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const PR: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3551,7 +3712,8 @@ export const PR: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const PW: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3575,7 +3737,8 @@ export const PW: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const RE: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -3595,7 +3758,8 @@ export const RE: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const SA: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3615,7 +3779,8 @@ export const SA: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const SC: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3636,7 +3801,8 @@ export const SC: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const SD: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3657,7 +3823,8 @@ export const SD: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const SH: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3678,7 +3845,8 @@ export const SH: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const SJ: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3698,7 +3866,8 @@ export const SJ: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const SK: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3718,7 +3887,8 @@ export const SK: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const SM: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3738,7 +3908,8 @@ export const SM: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const SN: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3758,7 +3929,8 @@ export const SN: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const SO: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3782,7 +3954,8 @@ export const SO: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const SR: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3803,7 +3976,8 @@ export const SR: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const SV: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3827,7 +4001,8 @@ export const SV: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const SZ: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3848,7 +4023,8 @@ export const SZ: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const TA: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3869,7 +4045,8 @@ export const TA: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const TC: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3890,7 +4067,8 @@ export const TC: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const TH: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3911,7 +4089,8 @@ export const TH: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const TJ: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3931,7 +4110,8 @@ export const TJ: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const TM: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3951,7 +4131,8 @@ export const TM: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const TN: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -3971,7 +4152,8 @@ export const TN: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const TV: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4009,7 +4191,8 @@ export const TW: CountryFormat = /*#__PURE__*/ deepFreeze({
       ],
     ],
   },
-  default: {
+  default: 'latin',
+  latin: {
     array: [
       [
         'honorificPrefix',
@@ -4033,7 +4216,8 @@ export const TW: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const TZ: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4053,7 +4237,8 @@ export const TZ: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const UA: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4075,7 +4260,8 @@ export const UA: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const UM: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4099,7 +4285,8 @@ export const UM: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const UY: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4123,7 +4310,8 @@ export const UY: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const UZ: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4144,7 +4332,8 @@ export const UZ: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const VA: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4164,7 +4353,8 @@ export const VA: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const VC: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4184,7 +4374,8 @@ export const VC: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const VE: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4206,7 +4397,8 @@ export const VE: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const VG: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4227,7 +4419,8 @@ export const VG: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const VI: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4251,7 +4444,8 @@ export const VI: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const VN: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4272,7 +4466,8 @@ export const VN: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const WF: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -4292,7 +4487,8 @@ export const WF: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const XK: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4312,7 +4508,8 @@ export const XK: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const YT: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -4332,7 +4529,8 @@ export const YT: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const ZA: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4354,7 +4552,8 @@ export const ZA: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const ZM: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4374,7 +4573,8 @@ export const ZM: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const AO: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4394,7 +4594,8 @@ export const AO: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const BW: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4414,7 +4615,8 @@ export const BW: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const BZ: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4434,7 +4636,8 @@ export const BZ: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const CM: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       ['companyName'],
       [
@@ -4454,7 +4657,8 @@ export const CM: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const FJ: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4474,7 +4678,8 @@ export const FJ: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const GH: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4495,7 +4700,8 @@ export const GH: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const LY: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4515,7 +4721,8 @@ export const LY: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const PS: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4535,7 +4742,8 @@ export const PS: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const QA: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4555,7 +4763,8 @@ export const QA: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const SY: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4575,7 +4784,8 @@ export const SY: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const TL: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4595,7 +4805,8 @@ export const TL: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const TT: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4615,7 +4826,8 @@ export const TT: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const UG: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4635,7 +4847,8 @@ export const UG: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const YE: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',
@@ -4655,7 +4868,8 @@ export const YE: CountryFormat = /*#__PURE__*/ deepFreeze({
 })
 
 export const ZW: CountryFormat = /*#__PURE__*/ deepFreeze({
-  default: {
+  default: 'local',
+  local: {
     array: [
       [
         'honorificPrefix',

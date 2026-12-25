@@ -241,8 +241,10 @@ You can also import the full format definitions directly:
 import { addressFormats } from 'i18n-postal-address'
 
 // Access any country's format
-const usFormat = addressFormats.US.default.array
+const usFormat = addressFormats.US.local.array
 ```
+
+Each country holds its format in `local`, in the order of the country's own script. `default` names the entry that prints when the caller picks no other: `'local'`, or `'latin'` in `HK`, `MO` and `TW`. Formats passed to the constructor use the same shape, such as `{ ZZ: { local: { array: [['city']] } } }`.
 
 The built-in formats are frozen. A change to `addressFormats`, or to a format exported by `i18n-postal-address/formats`, throws a `TypeError`. To change a format, use `addFormat()`.
 

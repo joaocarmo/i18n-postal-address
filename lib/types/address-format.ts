@@ -65,10 +65,26 @@ export interface AddFormatArgs {
   type?: FormatTypes
 }
 
+export type FormatScripts = 'latin' | 'local'
+
+/**
+ * The formats of 1 country. `local` holds the order in the country's own
+ * script, and `latin` the order in Latin script where it differs. `default`
+ * names the one to print when the caller picks no script.
+ */
+export type CountryFormatEntries = {
+  default?: FormatScripts
+  local?: AddressFormat
+  latin?: AddressFormat
+  business?: AddressFormat
+  chinese?: AddressFormat
+  english?: AddressFormat
+  french?: AddressFormat
+  personal?: AddressFormat
+}
+
 export type AddressFormats = DeepReadonly<{
-  [key: string]: {
-    [key: string]: AddressFormat
-  }
+  [key: string]: CountryFormatEntries
 }>
 
 export type AddressOutputFormat = string[][]

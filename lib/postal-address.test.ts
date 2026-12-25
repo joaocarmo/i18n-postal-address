@@ -124,7 +124,7 @@ describe('Constructor', () => {
 
   it('should accept format keys in any case', () => {
     const addr = new PostalAddress({
-      formats: { US: formats.US, xx: { default: { array: [['postalCode']] } } },
+      formats: { US: formats.US, xx: { local: { array: [['postalCode']] } } },
       defaultFormat: 'xx',
     })
       .setCity('Porto')
@@ -2592,24 +2592,35 @@ describe('Format checks in the constructor', () => {
   it('should reject a format part with a wrong option', () => {
     expect(() =>
       create({
-        ZZ: { default: { array: [[{ attribute: 'city', separator: 5 }]] } },
+        ZZ: { local: { array: [[{ attribute: 'city', separator: 5 }]] } },
       }),
     ).toThrow(
       new PostalAddressError(
-        'Format "default" of "ZZ" is invalid: each part must be a string or an object with a string attribute, an optional string separator and an optional array of functions as transforms',
+        'Format "local" of "ZZ" is invalid: each part must be a string or an object with a string attribute, an optional string separator and an optional array of functions as transforms',
       ),
     )
   })
 
   it('should reject an unknown attribute', () => {
-    expect(() => create({ ZZ: { default: { array: [['town']] } } })).toThrow(
-      new PostalAddressError(
-        'Format "default" of "ZZ" contains invalid tokens',
-      ),
+    expect(() => create({ ZZ: { local: { array: [['town']] } } })).toThrow(
+      new PostalAddressError('Format "local" of "ZZ" contains invalid tokens'),
     )
   })
 
-  it.each([[{ default: {} }], [{ default: null }], [null]])(
+  it.each([['latn'], [{ array: [['city']] }]])(
+    'should reject a default that names no script: %o',
+    (pointer) => {
+      expect(() =>
+        create({ ZZ: { default: pointer, local: { array: [['city']] } } }),
+      ).toThrow(
+        new PostalAddressError(
+          'Format "default" of "ZZ" must be "local" or "latin"',
+        ),
+      )
+    },
+  )
+
+  it.each([[{ local: {} }], [{ local: null }], [null]])(
     'should accept a country with no format array: %o',
     (country) => {
       expect(create({ ZZ: country }).toArray()).toEqual([])
@@ -2618,7 +2629,7 @@ describe('Format checks in the constructor', () => {
 
   it('should keep the format it checked when the caller changes it later', () => {
     const format = { array: [['city']] }
-    const formats = { ZZ: { default: format } }
+    const formats = { ZZ: { local: format } }
     const before = create(formats).setCity('Porto').setPostalCode('4000-001')
 
     format.array[0].push('town')
@@ -2631,27 +2642,25 @@ describe('Format checks in the constructor', () => {
   })
 
   it('should check a format that replaces a checked one when it is used', () => {
-    const formats: Record<string, { default: { array: string[][] } }> = {
-      ZZ: { default: { array: [['city']] } },
+    const formats: Record<string, { local: { array: string[][] } }> = {
+      ZZ: { local: { array: [['city']] } },
     }
     const myAddress = create(formats).setCity('Porto')
 
-    formats.ZZ.default = { array: [['town']] }
+    formats.ZZ.local = { array: [['town']] }
 
     expect(() => myAddress.toArray()).toThrow(
-      new PostalAddressError(
-        'Format "default" of "ZZ" contains invalid tokens',
-      ),
+      new PostalAddressError('Format "local" of "ZZ" contains invalid tokens'),
     )
   })
 
   it('should use a country added to the formats after construction', () => {
-    const formats: Record<string, { default: { array: string[][] } }> = {
-      ZZ: { default: { array: [['city']] } },
+    const formats: Record<string, { local: { array: string[][] } }> = {
+      ZZ: { local: { array: [['city']] } },
     }
     create(formats)
 
-    formats.YY = { default: { array: [['postalCode']] } }
+    formats.YY = { local: { array: [['postalCode']] } }
 
     expect(
       new PostalAddress({
@@ -2815,8 +2824,8 @@ describe('Surnames', () => {
 
 describe('Built-in formats', () => {
   it('should throw when a caller changes a built-in format', () => {
-    const lines = addressFormats.US.default.array ?? []
-    const part = addressFormats.AR.default.array
+    const lines = addressFormats.US.local?.array ?? []
+    const part = addressFormats.AR.local?.array
       ?.flat()
       .find((cell) => typeof cell === 'object' && cell.transforms)
 
@@ -2830,14 +2839,14 @@ describe('Built-in formats', () => {
     ).toThrow(TypeError)
     expect(() => {
       // @ts-expect-error Writes to a read-only format to check the freeze.
-      formats.US.default = { array: [] }
+      formats.US.local = { array: [] }
     }).toThrow(TypeError)
   })
 
   it('should throw when a caller adds a country to addressFormats', () => {
     expect(() => {
       // @ts-expect-error Writes to a read-only format to check the freeze.
-      addressFormats.ZZ = { default: { array: [['city']] } }
+      addressFormats.ZZ = { local: { array: [['city']] } }
     }).toThrow(TypeError)
   })
 
@@ -2858,10 +2867,10 @@ describe('Read-only format types', () => {
     // Never called: `tsc` fails if a write stops being a type error.
     const writeToBuiltInFormats = () => {
       // @ts-expect-error The built-in formats are read-only.
-      addressFormats.US.default.array?.push(['careOf'])
+      addressFormats.US.local?.array?.push(['careOf'])
       // @ts-expect-error The lines of a built-in format are read-only.
-      addressFormats.US.default.array?.[0].push('careOf')
-      const part = addressFormats.AR.default.array?.[5][0]
+      addressFormats.US.local?.array?.[0].push('careOf')
+      const part = addressFormats.AR.local?.array?.[5][0]
       // @ts-expect-error The transforms of a built-in format are read-only.
       if (typeof part === 'object') part.transforms?.push((value) => value)
     }
