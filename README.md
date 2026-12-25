@@ -97,6 +97,8 @@ PORTUGAL
 
 ## Available class methods
 
+The snippets below use an instance named `postalAddress`.
+
 ### Address attributes
 
 ```js
@@ -316,7 +318,7 @@ The attributes map to the [HTML autofill tokens][autofill] and to the fields of 
 | `country`                                                     | `country-name`          | None                       |
 | `countryAlpha2`                                               | `country`               | Region code                |
 
-`title` and `careOf` have no counterpart in either. A value set under any of the 6 names of the first administrative level prints in a format that reads another (see [Related attributes](#related-attributes)).
+`title` and `careOf` have no counterpart in either. [Related attributes](#related-attributes) says how a value set under 1 of the 6 names of the first administrative level prints in a format that reads another.
 
 ### Inspiration
 
