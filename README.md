@@ -285,10 +285,6 @@ In `RU`, `region` holds the district (район) and prints below the town. `re
 
 ## Background
 
-### Why
-
-Applications store a postal address in parts, such as the company name, street, postal code, city and country. This library prints them in the layout of each country.
-
 ### Data sources
 
 [Google's Address Data Service][google-address-data] is the data behind Chrome autofill and Android address input. [CONTRIBUTING.md](CONTRIBUTING.md#address-formats) ranks the sources and lists the differences from it.
@@ -311,18 +307,16 @@ The attributes map to the [HTML autofill tokens][autofill] and to the fields of 
 | `address1`, `dong`                                            | `address-line1`         | Street address (`%A`)      |
 | `address2`                                                    | `address-line2`         | Street address (`%A`)      |
 | `addressNum`                                                  | Part of `address-line1` | Street address (`%A`)      |
-| `state`, `province`, `region`, `prefecture`, `do`, `republic` | `address-level1`        | Administrative area (`%S`) |
+| `do`, `prefecture`, `province`, `region`, `republic`, `state` | `address-level1`        | Administrative area (`%S`) |
 | `city`, `si`                                                  | `address-level2`        | Locality (`%C`)            |
 | `dependentLocality`, `gu`                                     | `address-level3`        | Dependent locality (`%D`)  |
 | `postalCode`                                                  | `postal-code`           | Postal code (`%Z`)         |
 | `country`                                                     | `country-name`          | None                       |
 | `countryAlpha2`                                               | `country`               | Region code                |
 
-`title` and `careOf` have no counterpart in either. [Related attributes](#related-attributes) says how a value set under 1 of the 6 names of the first administrative level prints in a format that reads another.
+`title` and `careOf` have no counterpart in either.
 
 ### Inspiration
-
-The library does not recreate these:
 
 - MSDN, [Appendix V International Address Formats][msappendix]
 - schema.org, [PostalAddress][pa]
