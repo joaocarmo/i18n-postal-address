@@ -1,8 +1,6 @@
-<!-- Thank you for your contribution ! -->
-
 ### Request type
 
-<!-- (add an `x` to `[ ]` if applicable and the issue number if available) -->
+<!-- Add an `x` to each `[ ]` that applies, and the issue number if there is one -->
 
 - [ ] Chore
 - [ ] Feature
@@ -13,18 +11,12 @@
 
 ### Summary
 
-<!-- Please replace {Please write here ...} with something useful -->
-
-{Please write here what's the main purpose of this PR}
+<!-- The main purpose of this PR -->
 
 ### Change description
 
-<!-- Please replace {Please write here ...} with something useful -->
+<!-- A summary of the change -->
 
-{Please write here a summary of the change}
+### Checklist
 
-### Check lists
-
-<!-- (add an `x` to `[ ]` if applicable) -->
-
-- [ ] Checks in [CONTRIBUTING.md](https://github.com/joaocarmo/i18n-postal-address/blob/main/CONTRIBUTING.md) passed
+- [ ] Checks in [CONTRIBUTING.md](https://github.com/joaocarmo/i18n-postal-address/blob/main/CONTRIBUTING.md#checks) passed
