@@ -6,6 +6,7 @@ import type {
   AddressFormatPart,
   AddressObject,
   DeepReadonly,
+  FormatScripts,
   AddressParts,
 } from './types/address-format.js'
 
@@ -22,6 +23,22 @@ export const toComparable = (value: string): string =>
 export const isArray = Array.isArray as (
   value: unknown,
 ) => value is readonly unknown[]
+
+/**
+ * Returns `latin` when the likely script of a BCP 47 language tag is Latin,
+ * else `local`. Throws a `PostalAddressError` for a tag that is not valid.
+ */
+export const scriptOfLanguage = (language: string): FormatScripts => {
+  let script: string | undefined
+  try {
+    script = new Intl.Locale(language).maximize().script
+  } catch {
+    throw new PostalAddressError(
+      `Language "${language}" is not a valid BCP 47 tag`,
+    )
+  }
+  return script === 'Latn' ? 'latin' : 'local'
+}
 
 export const allowedTokens = Object.keys(objectInitialState)
 

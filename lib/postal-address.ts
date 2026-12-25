@@ -18,6 +18,7 @@ import {
   assertValidFormat,
   constructInitialObject,
   copyFormat,
+  scriptOfLanguage,
 } from './utils.js'
 import { countryCodesByKey, toCountryKey } from './data/countries.js'
 
@@ -416,11 +417,13 @@ class PostalAddress implements PostalAddressInterface {
     country,
     type,
     script,
+    language,
     useTransforms,
   }: {
     country?: string
     type?: FormatTypes
     script?: FormatScripts
+    language?: string
     useTransforms?: boolean
   }): this {
     if (typeof country === 'string') {
@@ -441,6 +444,8 @@ class PostalAddress implements PostalAddressInterface {
     if (typeof script === 'string') {
       this.assertScript(script)
       this.formatScript = script
+    } else if (typeof language === 'string') {
+      this.formatScript = scriptOfLanguage(language)
     }
     if (typeof useTransforms === 'boolean') {
       this.useTransforms = useTransforms

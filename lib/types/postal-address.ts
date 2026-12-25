@@ -51,11 +51,13 @@ export default interface PostalAddressInterface {
     country,
     type,
     script,
+    language,
     useTransforms,
   }: {
     country?: string
     type?: FormatTypes
     script?: FormatScripts
+    language?: string
     useTransforms?: boolean
   }): this
   toArray(): AddressOutputFormat

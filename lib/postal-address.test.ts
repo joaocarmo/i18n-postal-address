@@ -2789,6 +2789,59 @@ describe('Script', () => {
   })
 })
 
+describe('Language', () => {
+  const create = () =>
+    new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
+
+  it.each([
+    ['zh-Hant', 'TW', 'local'],
+    ['zh-Latn', 'TW', 'latin'],
+    ['ja', 'JP', 'local'],
+    ['ja-Latn', 'JP', 'latin'],
+    ['zh-HK', 'HK', 'local'],
+    ['en-HK', 'HK', 'latin'],
+    ['fr-CA', 'CA', 'latin'],
+  ] as const)(
+    'should pick the script of %s (%s)',
+    (language, country, script) => {
+      expect(create().setFormat({ country, language }).getFormat()).toEqual(
+        create().getFormat({ country, script }),
+      )
+    },
+  )
+
+  it('should keep the business layout for a language in Latin script (NL)', () => {
+    expect(
+      create()
+        .setFormat({ country: 'NL', type: 'business', language: 'nl-NL' })
+        .getFormat(),
+    ).toEqual(create().getFormat({ country: 'NL', type: 'business' }))
+  })
+
+  it('should let the script win over the language in 1 call', () => {
+    expect(
+      create()
+        .setFormat({ country: 'JP', script: 'local', language: 'ja-Latn' })
+        .getFormat(),
+    ).toEqual(create().getFormat({ country: 'JP', script: 'local' }))
+  })
+
+  it('should let the last call win', () => {
+    expect(
+      create()
+        .setFormat({ country: 'JP', script: 'latin' })
+        .setFormat({ language: 'ja' })
+        .getFormat(),
+    ).toEqual(create().getFormat({ country: 'JP', script: 'local' }))
+  })
+
+  it('should reject a tag that is not valid', () => {
+    expect(() => create().setFormat({ language: 'not a tag' })).toThrow(
+      new PostalAddressError('Language "not a tag" is not a valid BCP 47 tag'),
+    )
+  })
+})
+
 describe('Format type checks', () => {
   it.each(['chinese', 'default', 'english', 'french'])(
     'should reject the removed %s type',
