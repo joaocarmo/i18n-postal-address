@@ -362,8 +362,18 @@ describe('Postal Address', () => {
       .setState('SP')
 
     expect(myAddress.toString()).toBe(
-      'João da Silva\nAvenida Paulista 123, Loja B\nParaíso\n01311-000 SÃO PAULO SP',
+      'João da Silva\nAvenida Paulista 123, Loja B\nParaíso\n01311-000 SÃO PAULO/SP',
     )
+  })
+
+  it('should print the state with no slash when the city is empty (BR)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'BR',
+    })
+    myAddress.setPostalCode('01311-000').setState('SP')
+
+    expect(myAddress.toArray()).toEqual([['01311-000', 'SP']])
   })
 
   it('should output a valid formatted postal address (JP)', () => {
