@@ -46,6 +46,19 @@ const toCheckedCopy = (
   return copy
 }
 
+/** Throws when a country's `default` is not `local` or `latin`. */
+const assertDefaultScript = (
+  entries: AddressFormats[string] | undefined,
+  country: string,
+): void => {
+  const pointer = entries?.default
+  if (pointer !== undefined && pointer !== 'local' && pointer !== 'latin') {
+    throw new PostalAddressError(
+      `Format "default" of "${country}" must be "local" or "latin"`,
+    )
+  }
+}
+
 const adminAreas = [
   'do',
   'prefecture',
@@ -115,16 +128,7 @@ class PostalAddress implements PostalAddressInterface {
 
     if (!checkedSets.has(options.formats)) {
       Object.entries(formats).forEach(([country, types]) => {
-        const pointer = types?.default
-        if (
-          pointer !== undefined &&
-          pointer !== 'local' &&
-          pointer !== 'latin'
-        ) {
-          throw new PostalAddressError(
-            `Format "default" of "${country}" must be "local" or "latin"`,
-          )
-        }
+        assertDefaultScript(types, country)
         Object.entries(types ?? {}).forEach(([type, format]) => {
           if (typeof format === 'object' && format?.array !== undefined) {
             toCheckedCopy(format, `Format "${type}" of "${country}"`)
@@ -158,6 +162,8 @@ class PostalAddress implements PostalAddressInterface {
     script: FormatScripts | undefined,
   ): DeepReadonly<AddressFormatPart[][]> | null {
     const entries = this.addressFormats[country]
+    // A country added to the formats after they were checked skips the constructor.
+    assertDefaultScript(entries, country)
     const wanted = script ?? entries?.default ?? 'local'
     const found =
       wanted === 'latin' && entries?.latin
@@ -426,6 +432,14 @@ class PostalAddress implements PostalAddressInterface {
     language?: string
     useTransforms?: boolean
   }): this {
+    // Checked first, so an invalid tag changes nothing.
+    let newScript: FormatScripts | undefined
+    if (typeof script === 'string') {
+      this.assertScript(script)
+      newScript = script
+    } else if (typeof language === 'string') {
+      newScript = scriptOfLanguage(language)
+    }
     if (typeof country === 'string') {
       const countryAlpha2 = country.toUpperCase()
       if (!this.allowed.formatForCountry.includes(countryAlpha2)) {
@@ -441,11 +455,8 @@ class PostalAddress implements PostalAddressInterface {
       }
       this.formatForType = type
     }
-    if (typeof script === 'string') {
-      this.assertScript(script)
-      this.formatScript = script
-    } else if (typeof language === 'string') {
-      this.formatScript = scriptOfLanguage(language)
+    if (newScript !== undefined) {
+      this.formatScript = newScript
     }
     if (typeof useTransforms === 'boolean') {
       this.useTransforms = useTransforms

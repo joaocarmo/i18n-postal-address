@@ -2700,6 +2700,26 @@ describe('Format checks in the constructor', () => {
         .toArray(),
     ).toEqual([['4000-001']])
   })
+
+  it('should reject a default that names no script in a country added after construction', () => {
+    const formats: Record<string, Record<string, unknown>> = {
+      ZZ: { local: { array: [['city']] } },
+    }
+    create(formats)
+
+    formats.YY = { default: { array: [['postalCode']] } }
+
+    expect(() =>
+      new PostalAddress({
+        formats: formats as PostalAddressOptions['formats'],
+        defaultFormat: 'YY',
+      }).toArray(),
+    ).toThrow(
+      new PostalAddressError(
+        'Format "default" of "YY" must be "local" or "latin"',
+      ),
+    )
+  })
 })
 
 describe('Script', () => {
@@ -2838,6 +2858,21 @@ describe('Language', () => {
   it('should reject a tag that is not valid', () => {
     expect(() => create().setFormat({ language: 'not a tag' })).toThrow(
       new PostalAddressError('Language "not a tag" is not a valid BCP 47 tag'),
+    )
+  })
+
+  it('should keep the country and type when the tag is not valid', () => {
+    const myAddress = create().setFormat({ country: 'JP', script: 'latin' })
+
+    expect(() =>
+      myAddress.setFormat({
+        country: 'NL',
+        type: 'business',
+        language: 'not a tag',
+      }),
+    ).toThrow(PostalAddressError)
+    expect(myAddress.getFormat()).toEqual(
+      create().getFormat({ country: 'JP', script: 'latin' }),
     )
   })
 })
