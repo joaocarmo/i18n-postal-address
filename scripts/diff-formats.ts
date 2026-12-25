@@ -105,23 +105,17 @@ function printFormat(label: string, format: FormatPart[][]) {
   }
 }
 
-function getExistingArray(cc: string, script: Script): FormatPart[][] | null {
-  const country = (
-    addressFormats as unknown as Record<
-      string,
-      Record<string, { array?: FormatPart[][] }>
-    >
-  )[cc]
-  return country?.[script]?.array ?? null
-}
-
-function main() {
-  const raw = readFileSync(TRANSFORMED_PATH, 'utf-8')
-  const transformed: Record<string, FormatEntry> = JSON.parse(raw)
-
+/**
+ * Sorts each country and script into matches, differences, formats missing
+ * from the library and formats the library has beyond Google's.
+ */
+export function compareFormats(
+  library: Record<string, FormatEntry>,
+  transformed: Record<string, FormatEntry>,
+) {
   const allCodes = new Set([
     ...Object.keys(transformed),
-    ...Object.keys(addressFormats),
+    ...Object.keys(library),
   ])
 
   const matches: string[] = []
@@ -137,7 +131,7 @@ function main() {
   for (const cc of [...allCodes].sort()) {
     for (const script of ['local', 'latin'] as const) {
       const google = transformed[cc]?.[script]?.array
-      const existing = getExistingArray(cc, script)
+      const existing = library[cc]?.[script]?.array ?? null
       // A Latin-script format compares only where both sides have one.
       if (script === 'latin' && !(google && existing)) continue
       const label = script === 'local' ? cc : `${cc} latin`
@@ -156,6 +150,18 @@ function main() {
       }
     }
   }
+
+  return { matches, differs, missing, extra, pairs }
+}
+
+function main() {
+  const raw = readFileSync(TRANSFORMED_PATH, 'utf-8')
+  const transformed: Record<string, FormatEntry> = JSON.parse(raw)
+
+  const { matches, differs, missing, extra, pairs } = compareFormats(
+    addressFormats as unknown as Record<string, FormatEntry>,
+    transformed,
+  )
 
   // Print results
   console.log(`\n=== ADDRESS FORMAT DIFF ===\n`)

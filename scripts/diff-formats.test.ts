@@ -1,5 +1,6 @@
 import { addCommaAfter, capitalize } from '../lib/address-transforms.js'
 import {
+  compareFormats,
   formatLine,
   formatsMatch,
   normalizeFormat,
@@ -93,5 +94,86 @@ describe('formatsMatch', () => {
 
   it('should not ignore companyName when it shares a line', () => {
     expect(formatsMatch([['city']], [['companyName', 'city']])).toBe(false)
+  })
+})
+
+describe('compareFormats', () => {
+  it('should sort countries into matches, differences, missing and extra', () => {
+    const result = compareFormats(
+      {
+        AA: { local: { array: [['city']] } },
+        BB: { local: { array: [['city']] } },
+        DD: { local: { array: [['city']] } },
+      },
+      {
+        AA: { local: { array: [['city']] } },
+        BB: { local: { array: [['postalCode', 'city']] } },
+        CC: { local: { array: [['city']] } },
+      },
+    )
+
+    expect(result.matches).toEqual(['AA'])
+    expect(result.differs).toEqual(['BB'])
+    expect(result.missing).toEqual(['CC'])
+    expect(result.extra).toEqual(['DD'])
+    expect(result.pairs.get('BB')).toEqual({
+      google: [['postalCode', 'city']],
+      existing: [['city']],
+    })
+  })
+
+  it('should compare the Latin format when both sides have one', () => {
+    const result = compareFormats(
+      {
+        AA: {
+          local: { array: [['city']] },
+          latin: { array: [['city']] },
+        },
+        BB: {
+          local: { array: [['city']] },
+          latin: { array: [['city']] },
+        },
+      },
+      {
+        AA: {
+          local: { array: [['city']] },
+          latin: { array: [['city']] },
+        },
+        BB: {
+          local: { array: [['city']] },
+          latin: { array: [['postalCode', 'city']] },
+        },
+      },
+    )
+
+    expect(result.matches).toEqual(['AA', 'AA latin', 'BB'])
+    expect(result.differs).toEqual(['BB latin'])
+  })
+
+  it('should skip a Latin format that only 1 side has', () => {
+    const result = compareFormats(
+      {
+        AA: {
+          local: { array: [['city']] },
+          latin: { array: [['city']] },
+        },
+        BB: { local: { array: [['city']] } },
+      },
+      {
+        AA: { local: { array: [['city']] } },
+        BB: {
+          local: { array: [['city']] },
+          latin: { array: [['city']] },
+        },
+      },
+    )
+
+    expect(result).toMatchObject({
+      matches: ['AA', 'BB'],
+      differs: [],
+      missing: [],
+      extra: [],
+    })
+    expect([...result.pairs.keys()]).toEqual(['AA', 'BB'])
   })
 })
