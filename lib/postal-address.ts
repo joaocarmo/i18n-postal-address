@@ -3,6 +3,7 @@ import type PostalAddressInterface from './types/postal-address.js'
 import type {
   AcceptAddressFormat,
   AddFormatArgs,
+  AddressFormat,
   AddressFormatPart,
   AddressFormats,
   AddressObject,
@@ -19,9 +20,26 @@ import {
 } from './utils.js'
 import { countryCodesByKey, toCountryKey } from './data/countries.js'
 
-// Callers pass the same format objects to every instance, so each is checked once.
-// A change after the first check goes unchecked.
-const checkedFormats = new WeakSet<object>()
+const checkedCopies = new WeakMap<AddressFormat, AddressFormatPart[][]>()
+const checkedSets = new WeakSet<AddressFormats>()
+
+/**
+ * Returns the checked copy of a format, and checks and copies it the first
+ * time. Callers pass the same format objects to every instance, so each is
+ * checked once, and a later change inside it reaches no instance.
+ */
+const toCheckedCopy = (
+  format: AddressFormat,
+  label: string,
+): AddressFormatPart[][] => {
+  let copy = checkedCopies.get(format)
+  if (copy === undefined) {
+    assertValidFormat(format.array, label)
+    copy = copyFormat(format.array)
+    checkedCopies.set(format, copy)
+  }
+  return copy
+}
 
 const adminAreas = [
   'do',
@@ -91,16 +109,15 @@ class PostalAddress implements PostalAddressInterface {
       )
     }
 
-    if (!checkedFormats.has(options.formats)) {
+    if (!checkedSets.has(options.formats)) {
       Object.entries(formats).forEach(([country, types]) => {
         Object.entries(types ?? {}).forEach(([type, format]) => {
-          if (format?.array !== undefined && !checkedFormats.has(format)) {
-            assertValidFormat(format.array, `Format "${type}" of "${country}"`)
-            checkedFormats.add(format)
+          if (format?.array !== undefined) {
+            toCheckedCopy(format, `Format "${type}" of "${country}"`)
           }
         })
       })
-      checkedFormats.add(options.formats)
+      checkedSets.add(options.formats)
     }
 
     this.formatForCountry = defaultFormat ?? formatKeys[0]
@@ -121,17 +138,34 @@ class PostalAddress implements PostalAddressInterface {
     this.addressFormats = { ...formats }
   }
 
-  private getFormat(): AcceptAddressFormat | null {
-    const { formatForCountry, formatForType, addressFormats } = this
-    const formatsAvailable = addressFormats[formatForCountry]
-    const outputType =
-      formatsAvailable?.[formatForType] || formatsAvailable?.default
+  /**
+   * Returns the checked copy of the format for a country and type, or of the
+   * country's `default` format. A format added or replaced after construction
+   * is checked when it is first used.
+   */
+  private findFormat(
+    country: string,
+    type: FormatTypes,
+  ): AddressFormatPart[][] | null {
+    const formatsAvailable = this.addressFormats[country]
+    const found = formatsAvailable?.[type] ? type : 'default'
+    const format = formatsAvailable?.[found]
 
-    return outputType?.array ?? null
+    return format?.array === undefined
+      ? null
+      : toCheckedCopy(format, `Format "${found}" of "${country}"`)
   }
 
-  // Formats name the first administrative level differently, so a value set
-  // as `state` would be lost in a format that reads `province`.
+  private getFormat(): AcceptAddressFormat | null {
+    return this.findFormat(this.formatForCountry, this.formatForType)
+  }
+
+  /**
+   * Returns the address with the first administrative level copied to the 1
+   * attribute that the format reads, while propagation is on. Formats name that
+   * level differently, so a value set as `state` would be lost in a format that
+   * reads `province`.
+   */
   private withAdminAreaFallback(format: AddressFormatPart[][]): AddressObject {
     const { object } = this
     const read = adminAreas.filter((area) =>
@@ -475,13 +509,10 @@ class PostalAddress implements PostalAddressInterface {
     country: string
     type?: FormatTypes
   }): AcceptAddressFormat | null {
-    const { addressFormats } = this
-    const formatsAvailable = addressFormats[country?.toUpperCase()]
+    const format = this.findFormat(country?.toUpperCase(), type)
 
-    const outputType = formatsAvailable?.[type] || formatsAvailable?.default
-
-    // The stored format can be a built-in export that every instance shares.
-    return outputType?.array ? copyFormat(outputType.array) : null
+    // Every instance shares the checked copy.
+    return format ? copyFormat(format) : null
   }
 
   public toArray(): AddressOutputFormat {
