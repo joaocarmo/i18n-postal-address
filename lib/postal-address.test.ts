@@ -2820,18 +2820,23 @@ describe('Built-in formats', () => {
       ?.flat()
       .find((cell) => typeof cell === 'object' && cell.transforms)
 
+    // @ts-expect-error Writes to a read-only format to check the freeze.
     expect(() => lines.push(['careOf'])).toThrow(TypeError)
+    // @ts-expect-error Writes to a read-only format to check the freeze.
     expect(() => lines[0].push('careOf')).toThrow(TypeError)
     expect(() =>
+      // @ts-expect-error Writes to a read-only format to check the freeze.
       typeof part === 'object' ? part.transforms?.push((value) => value) : 0,
     ).toThrow(TypeError)
     expect(() => {
+      // @ts-expect-error Writes to a read-only format to check the freeze.
       formats.US.default = { array: [] }
     }).toThrow(TypeError)
   })
 
   it('should throw when a caller adds a country to addressFormats', () => {
     expect(() => {
+      // @ts-expect-error Writes to a read-only format to check the freeze.
       addressFormats.ZZ = { default: { array: [['city']] } }
     }).toThrow(TypeError)
   })
@@ -2845,5 +2850,22 @@ describe('Built-in formats', () => {
     copy?.push(['careOf'])
 
     expect(copy?.at(-1)).toEqual(['careOf'])
+  })
+})
+
+describe('Read-only format types', () => {
+  it('should reject a write to a built-in format in the type check', () => {
+    // Never called: `tsc` fails if a write stops being a type error.
+    const writeToBuiltInFormats = () => {
+      // @ts-expect-error The built-in formats are read-only.
+      addressFormats.US.default.array?.push(['careOf'])
+      // @ts-expect-error The lines of a built-in format are read-only.
+      addressFormats.US.default.array?.[0].push('careOf')
+      const part = addressFormats.AR.default.array?.[5][0]
+      // @ts-expect-error The transforms of a built-in format are read-only.
+      if (typeof part === 'object') part.transforms?.push((value) => value)
+    }
+
+    expect(writeToBuiltInFormats).toBeTypeOf('function')
   })
 })

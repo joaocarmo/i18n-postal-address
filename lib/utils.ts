@@ -5,6 +5,7 @@ import type {
   AddressFormatOptions,
   AddressFormatPart,
   AddressObject,
+  DeepReadonly,
   AddressParts,
 } from './types/address-format.js'
 
@@ -34,7 +35,7 @@ export const constructInitialObject = (
 export const containsValidTokens = (format: AcceptAddressFormat): boolean =>
   Array.isArray(format)
     ? format.every((row) =>
-        row.every((cell) => {
+        row.every((cell: DeepReadonly<AddressFormatPart>) => {
           const attribute = typeof cell === 'object' ? cell.attribute : cell
           return allowedTokens.includes(attribute as string)
         }),
@@ -90,7 +91,10 @@ const invalidFormatMessage =
 export const assertValidFormat: (
   format: AcceptAddressFormat,
   label: string,
-) => asserts format is AddressFormatPart[][] = (format, label) => {
+) => asserts format is DeepReadonly<AddressFormatPart[][]> = (
+  format,
+  label,
+) => {
   if (!isValidFormat(format)) {
     throw new PostalAddressError(`${label} is invalid: ${invalidFormatMessage}`)
   }
@@ -105,17 +109,18 @@ export const assertValidFormat: (
  * Keeps a `transforms` value that is not an array, which the parser ignores.
  */
 export const copyFormat = (
-  format: AddressFormatPart[][],
+  format: DeepReadonly<AddressFormatPart[][]>,
 ): AddressFormatPart[][] =>
   format.map((line) =>
     line.map((part) =>
       typeof part === 'object'
-        ? {
+        ? // The type does not show that a `transforms` array is replaced by a copy.
+          ({
             ...part,
             ...(Array.isArray(part.transforms) && {
               transforms: [...part.transforms],
             }),
-          }
+          } as AddressFormatOptions)
         : part,
     ),
   )

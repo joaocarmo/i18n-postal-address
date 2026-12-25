@@ -1,7 +1,6 @@
 import PostalAddressError from './postal-address-error.js'
 import type PostalAddressInterface from './types/postal-address.js'
 import type {
-  AcceptAddressFormat,
   AddFormatArgs,
   AddressFormat,
   AddressFormatPart,
@@ -9,6 +8,7 @@ import type {
   AddressObject,
   AddressOutputFormat,
   ClassProperties,
+  DeepReadonly,
   FormatTypes,
   PostalAddressOptions,
 } from './types/address-format.js'
@@ -20,7 +20,10 @@ import {
 } from './utils.js'
 import { countryCodesByKey, toCountryKey } from './data/countries.js'
 
-const checkedCopies = new WeakMap<AddressFormat, AddressFormatPart[][]>()
+const checkedCopies = new WeakMap<
+  DeepReadonly<AddressFormat>,
+  DeepReadonly<AddressFormatPart[][]>
+>()
 const checkedSets = new WeakSet<AddressFormats>()
 
 /**
@@ -29,9 +32,9 @@ const checkedSets = new WeakSet<AddressFormats>()
  * checked once, and a later change inside it reaches no instance.
  */
 const toCheckedCopy = (
-  format: AddressFormat,
+  format: DeepReadonly<AddressFormat>,
   label: string,
-): AddressFormatPart[][] => {
+): DeepReadonly<AddressFormatPart[][]> => {
   let copy = checkedCopies.get(format)
   if (copy === undefined) {
     assertValidFormat(format.array, label)
@@ -142,7 +145,7 @@ class PostalAddress implements PostalAddressInterface {
   private findFormat(
     country: string,
     type: FormatTypes,
-  ): AddressFormatPart[][] | null {
+  ): DeepReadonly<AddressFormatPart[][]> | null {
     const formatsAvailable = this.addressFormats[country]
     const found = formatsAvailable?.[type] ? type : 'default'
     const format = formatsAvailable?.[found]
@@ -173,7 +176,9 @@ class PostalAddress implements PostalAddressInterface {
    * from one that holds the same value under another name, and `familyName`,
    * when set, in place of the 2 surnames.
    */
-  private withRelatedValues(format: AddressFormatPart[][]): AddressObject {
+  private withRelatedValues(
+    format: DeepReadonly<AddressFormatPart[][]>,
+  ): AddressObject {
     const { object } = this
     const { familyName, firstFamilyName, secondFamilyName } = object
     const filled = {
@@ -469,7 +474,7 @@ class PostalAddress implements PostalAddressInterface {
   }: {
     country?: string
     type?: FormatTypes
-  } = {}): AcceptAddressFormat | null {
+  } = {}): AddressFormatPart[][] | null {
     const format = this.findFormat(
       country?.toUpperCase() ?? this.formatCountry(),
       type ?? this.formatForType,
