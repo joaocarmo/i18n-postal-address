@@ -2442,6 +2442,32 @@ describe('Country', () => {
     ).toBe('BR')
   })
 
+  it.each([
+    ['UK', 'United Kingdom', 'GB'],
+    ['PRT', 'Portugal', 'PT'],
+    ['', 'Portugal', 'PT'],
+  ])(
+    'should return the code from countryAlpha2 %j and country %j as %s',
+    (countryAlpha2, country, code) => {
+      expect(
+        create().fromObject({ country, countryAlpha2 }).getCountryCode(),
+      ).toBe(code)
+    },
+  )
+
+  it("should print the default format when the country's format lacks the type", () => {
+    const myAddress = new PostalAddress({
+      formats: { US: formats.US, XK: { personal: { array: [['city']] } } },
+      defaultFormat: 'US',
+    })
+      .setCountry('Kosovo')
+      .setCity('Prishtina')
+
+    expect(myAddress.getFormat()).toEqual(
+      myAddress.getFormat({ country: 'US' }),
+    )
+  })
+
   it('should print a countryAlpha2 the caller set as it is', () => {
     expect(
       create()

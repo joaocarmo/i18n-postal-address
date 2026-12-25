@@ -162,7 +162,7 @@ class PostalAddress implements PostalAddressInterface {
 
     return (
       this.formatForCountry ??
-      (code && this.allowed.formatForCountry.includes(code)
+      (code && this.findFormat(code, this.formatForType)
         ? code
         : this.defaultFormat)
     )
@@ -480,16 +480,16 @@ class PostalAddress implements PostalAddressInterface {
   }
 
   /**
-   * Returns the ISO 3166-1 alpha-2 code of the address's country:
-   * `countryAlpha2` when it is set, else the code of `country`, given as an
-   * English name or a code. Returns `null` when neither gives a code.
+   * Returns the ISO 3166-1 alpha-2 code of the address's country, from
+   * `countryAlpha2`, else from `country`. Each can be a code or an English
+   * name. Returns `null` when neither gives a code.
    */
   public getCountryCode(): string | null {
     const { country, countryAlpha2 } = this.object
 
     return (
-      countryAlpha2.toUpperCase() ||
-      countryCodesByKey.get(toCountryKey(country)) ||
+      countryCodesByKey.get(toCountryKey(countryAlpha2)) ??
+      countryCodesByKey.get(toCountryKey(country)) ??
       null
     )
   }

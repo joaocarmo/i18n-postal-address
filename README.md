@@ -186,7 +186,7 @@ postalAddress
 // => Ana García López
 ```
 
-The output also works out `countryAlpha2` from `country`, which picks the format. `country` can be an ISO 3166-1 alpha-2 code or an English name: the current or an earlier ISO 3166-1 short name, the name that browsers show, or a common alternative, such as Ivory Coast. Case, accents and spaces around the name do not matter. A `countryAlpha2` the caller sets wins.
+The output also works out `countryAlpha2` from `country`, which picks the format. `country` can be an ISO 3166-1 alpha-2 code or an English name: the current or an earlier ISO 3166-1 short name, the name that browsers show, or a common alternative, such as Ivory Coast. Case, accents and spaces around the name do not matter. A `countryAlpha2` the caller sets wins when it gives a code.
 
 The output also fills the first administrative level. Formats read it as `state`, `province`, `region`, `prefecture`, `do` or `republic`. When a format reads 1 of them and it is empty, it prints the first of the others that is set. For example, a value set with `setState()` prints in the `CA` format, which reads `province`.
 
