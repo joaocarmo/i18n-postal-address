@@ -630,7 +630,8 @@ class PostalAddress implements PostalAddressInterface {
   /**
    * Returns the lines of the address, each an array of its parts, in the
    * order of the format. Leaves out empty parts and empty lines. Returns an
-   * empty array when the country has no format.
+   * empty array when the picked country has no order for the type and script,
+   * such as a country with only a `business` format and no type.
    */
   public toArray(): AddressOutputFormat {
     return this.format() || []
