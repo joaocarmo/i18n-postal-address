@@ -50,7 +50,7 @@ const adminAreas = [
   'state',
 ] as const satisfies (keyof AddressObject)[]
 
-/** The setters fill these pairs too, while propagation is on. */
+// The setters fill these pairs too, while propagation is on.
 const relatedAttributes = [
   ['address1', 'dong'],
   ['city', 'si'],
