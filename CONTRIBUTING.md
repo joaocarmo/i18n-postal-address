@@ -95,6 +95,7 @@ The formats leave out Google's literal text, such as `〒` or the `CH-` prefix, 
 - `JP`: the Latin order prints the city, then the prefecture in capitals, on a line below the street, as Japan Post and the UPU addressing sheet show: `Bunkyo-ku, TOKYO`.
 - `JP`: the Latin order prints `address2` (the building and room) above `address1`, and the postal code and country on 1 line, as Japan Post's guide to addresses in Roman letters shows: `111-1111 Japan`.
 - `KR`: the local order prints the province, city, district, road and building number on 1 line, with spaces, as Korea Post's layout shows: `세종특별자치시 도움5로 19`.
+- `KR`: `careOf` after the company in the local order, above the name. This is the library's own order. Korea Post's layout has no care-of line, and Google's data has none either: the diff script adds `careOf` above the address.
 - `KR`: the Latin order prints a comma after the family name, and `address2` above the road line, as the UPU addressing sheet shows: `Mr. Hong, Gil Dong`, then `101-dong 103-ho`.
 - `KR`: the Latin order prints the building number, road, district and city on 1 line, with commas, then the province in capitals and the postal code, as the UPU addressing sheet shows: `2275-12, Dalgubeol-daero, Suseong-gu`, then `DAEGU 42007`.
 - `KR`: no capitals for the postal code, which has only digits.
