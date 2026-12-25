@@ -45,4 +45,4 @@ The scripts in `scripts/` compare the built-in formats with Google's data. `pnpm
 
 - Unit tests sit next to their module, in files named after it: `<module>.test.ts`. The tests of a script sit next to the script.
 - The functional test lives in `test/functional/`. It tests the built package in `dist/`, with its own Vitest config (`vitest.functional.config.ts`).
-- The smoke test lives in `test/smoke/`. It is a plain `node` script with no dependencies that imports the package by name, so it also checks `exports`, and runs `dist/` on older Node.js versions. `CONTRIBUTING.md` lists the versions.
+- The smoke test lives in `test/smoke/`. It is a plain `node` script with no dependencies that imports the package by name, so it also checks `exports`, and runs `dist/` with no test runner. CI runs it on each Node.js version that `CONTRIBUTING.md` lists.
