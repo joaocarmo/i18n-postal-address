@@ -51,7 +51,13 @@ export interface AddressFormat {
   array?: AddressFormatPart[][]
 }
 
-export type AcceptAddressFormat = AddressFormat[keyof AddressFormat]
+/** Makes a type and everything inside it read-only. Functions stay as they are. */
+export type DeepReadonly<T> = T extends (...args: never[]) => unknown
+  ? T
+  : { readonly [K in keyof T]: DeepReadonly<T[K]> }
+
+export type AcceptAddressFormat =
+  DeepReadonly<AddressFormatPart[][]> | undefined
 
 export interface AddFormatArgs {
   country: string
@@ -59,11 +65,11 @@ export interface AddFormatArgs {
   type?: FormatTypes
 }
 
-export interface AddressFormats {
+export type AddressFormats = DeepReadonly<{
   [key: string]: {
     [key: string]: AddressFormat
   }
-}
+}>
 
 export type AddressOutputFormat = string[][]
 

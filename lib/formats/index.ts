@@ -1,4 +1,4 @@
-import type { AddressFormat } from '../types/address-format.js'
+import type { AddressFormat, DeepReadonly } from '../types/address-format.js'
 import {
   addCommaAfter,
   capitalize,
@@ -11,18 +11,18 @@ import {
  * Functions, such as transforms, stay as they are. Not exported, because every
  * export of this module is a country in `addressFormats`.
  */
-const deepFreeze = <T>(value: T): T => {
+const deepFreeze = <T>(value: T): DeepReadonly<T> => {
   if (typeof value === 'object' && value !== null) {
     Object.values(value).forEach(deepFreeze)
     Object.freeze(value)
   }
 
-  return value
+  return value as DeepReadonly<T>
 }
 
-export type CountryFormat = {
+export type CountryFormat = DeepReadonly<{
   [key: string]: AddressFormat
-}
+}>
 
 export const AR: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: {

@@ -1,6 +1,6 @@
 import type {
-  AcceptAddressFormat,
   AddFormatArgs,
+  AddressFormatPart,
   AddressObject,
   AddressOutputFormat,
   FormatTypes,
@@ -16,7 +16,7 @@ export default interface PostalAddressInterface {
   }?: {
     country?: string
     type?: FormatTypes
-  }): AcceptAddressFormat | null
+  }): AddressFormatPart[][] | null
   setAdditionalName(newValue: string): this
   setAddress(newValue: string): this
   setAddress1(newValue: string): this

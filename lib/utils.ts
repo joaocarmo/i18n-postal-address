@@ -5,6 +5,7 @@ import type {
   AddressFormatOptions,
   AddressFormatPart,
   AddressObject,
+  DeepReadonly,
   AddressParts,
 } from './types/address-format.js'
 
@@ -13,6 +14,14 @@ import type {
  */
 export const toComparable = (value: string): string =>
   value.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase()
+
+/**
+ * Checks that a value is an array. Unlike `Array.isArray()`, keeps the element
+ * type of a read-only array.
+ */
+export const isArray = Array.isArray as (
+  value: unknown,
+) => value is readonly unknown[]
 
 export const allowedTokens = Object.keys(objectInitialState)
 
@@ -32,7 +41,7 @@ export const constructInitialObject = (
 }
 
 export const containsValidTokens = (format: AcceptAddressFormat): boolean =>
-  Array.isArray(format)
+  isArray(format)
     ? format.every((row) =>
         row.every((cell) => {
           const attribute = typeof cell === 'object' ? cell.attribute : cell
@@ -64,7 +73,7 @@ const isValidPart = (part: unknown): boolean => {
     typeof attribute === 'string' &&
     (separator == null || typeof separator === 'string') &&
     (transforms == null ||
-      (Array.isArray(transforms) &&
+      (isArray(transforms) &&
         Array.from(transforms).every(
           (transform) => transform == null || typeof transform === 'function',
         )))
@@ -72,12 +81,12 @@ const isValidPart = (part: unknown): boolean => {
 }
 
 export const isValidFormat = (format: AcceptAddressFormat): boolean =>
-  Array.isArray(format) &&
-  Array.isArray(format[0]) &&
+  isArray(format) &&
+  isArray(format[0]) &&
   format[0].length > 0 &&
   // Array.from() turns holes into undefined, which every() would skip.
   Array.from(format).every(
-    (line) => Array.isArray(line) && Array.from(line).every(isValidPart),
+    (line) => isArray(line) && Array.from(line).every(isValidPart),
   )
 
 const invalidFormatMessage =
@@ -90,7 +99,10 @@ const invalidFormatMessage =
 export const assertValidFormat: (
   format: AcceptAddressFormat,
   label: string,
-) => asserts format is AddressFormatPart[][] = (format, label) => {
+) => asserts format is DeepReadonly<AddressFormatPart[][]> = (
+  format,
+  label,
+) => {
   if (!isValidFormat(format)) {
     throw new PostalAddressError(`${label} is invalid: ${invalidFormatMessage}`)
   }
@@ -105,17 +117,18 @@ export const assertValidFormat: (
  * Keeps a `transforms` value that is not an array, which the parser ignores.
  */
 export const copyFormat = (
-  format: AddressFormatPart[][],
+  format: DeepReadonly<AddressFormatPart[][]>,
 ): AddressFormatPart[][] =>
   format.map((line) =>
     line.map((part) =>
       typeof part === 'object'
-        ? {
+        ? // The type does not show that a `transforms` array is replaced by a copy.
+          ({
             ...part,
-            ...(Array.isArray(part.transforms) && {
+            ...(isArray(part.transforms) && {
               transforms: [...part.transforms],
             }),
-          }
+          } as AddressFormatOptions)
         : part,
     ),
   )

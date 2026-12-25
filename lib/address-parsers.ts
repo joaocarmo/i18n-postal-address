@@ -1,24 +1,24 @@
 import type {
-  AddressFormatPart,
   AddressOutputFormat,
   ParserInterface,
 } from './types/address-format.js'
+import { isArray } from './utils.js'
 
 const arrayParser: ParserInterface = (object, format, useTransforms = true) => {
   const result: AddressOutputFormat = []
   // A frozen copy: a transform can't change the caller's address or what later transforms see.
   const address = Object.freeze({ ...object })
 
-  if (Array.isArray(format)) {
-    format.forEach((line: AddressFormatPart[]) => {
+  if (isArray(format)) {
+    format.forEach((line) => {
       const subResult: string[] = []
       // A comma that a transform added after the last part has nothing to separate.
       let lastWithoutComma: string | undefined
       // A separator joins a part to the part before it. An empty part with a separator keeps the join going.
       let previousPrinted = false
 
-      if (Array.isArray(line)) {
-        line.forEach((part: AddressFormatPart) => {
+      if (isArray(line)) {
+        line.forEach((part) => {
           if (typeof part === 'string') {
             const value = object[part]
             previousPrinted = Boolean(value)
@@ -31,7 +31,7 @@ const arrayParser: ParserInterface = (object, format, useTransforms = true) => {
               let value = object[part.attribute]
 
               if (useTransforms) {
-                if (Array.isArray(part.transforms)) {
+                if (isArray(part.transforms)) {
                   part.transforms.forEach((transform) => {
                     if (typeof transform === 'function') {
                       value = transform(value, address)
