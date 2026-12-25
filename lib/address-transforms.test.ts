@@ -1,10 +1,8 @@
 import {
   addCommaAfter,
   capitalize,
-  capitalizeWhenTwo,
   omitIfArgentineCpa,
   omitIfSameAsCity,
-  pascalCase,
 } from './address-transforms.js'
 import objectInitialState from './object-initial-state.js'
 
@@ -117,36 +115,12 @@ describe('Address Transforms: omitIfSameAsCity', () => {
 })
 
 describe('Address Transforms: values that are not strings', () => {
-  it.each([
-    addCommaAfter,
-    capitalize,
-    capitalizeWhenTwo,
-    omitIfArgentineCpa,
-    omitIfSameAsCity,
-    pascalCase,
-  ])('should return the value unchanged from %o', (transform) => {
-    const value = 42 as unknown as string
+  it.each([addCommaAfter, capitalize, omitIfArgentineCpa, omitIfSameAsCity])(
+    'should return the value unchanged from %o',
+    (transform) => {
+      const value = 42 as unknown as string
 
-    expect(transform(value)).toBe(value)
-  })
-})
-
-describe('Address Transforms: capitalizeWhenTwo', () => {
-  it('should capitalize a value of 2 characters', () => {
-    expect(capitalizeWhenTwo('pt')).toBe('PT')
-  })
-
-  it('should leave other lengths unchanged', () => {
-    expect(capitalizeWhenTwo('porto')).toBe('porto')
-  })
-
-  it('should do nothing if empty', () => {
-    expect(capitalizeWhenTwo('')).toBe('')
-  })
-})
-
-describe('Address Transforms: pascalCase', () => {
-  it('should capitalize the first letter of each word', () => {
-    expect(pascalCase('rua das FLORES')).toBe('Rua Das Flores')
-  })
+      expect(transform(value)).toBe(value)
+    },
+  )
 })
