@@ -46,7 +46,7 @@ To compare the built-in formats with Google's latest data:
 pnpm formats:update
 ```
 
-This fetches Google's data into `scripts/.cache/`, transforms it to the library's format and prints a diff that shows matches, differences and missing countries. It changes no file in `lib/`. Apply the changes you want to `lib/formats/index.ts` by hand, and add a test for each country you change.
+This fetches Google's data into `scripts/.cache/`, transforms it to the library's format and prints a diff that shows matches, differences and missing countries. It compares `local` with Google's local-script format, and `latin` with Google's Latin-script format where the library has one. It changes no file in `lib/`. Apply the changes you want to `lib/formats/index.ts` by hand, and add a test for each country you change.
 
 ### Sources
 
@@ -65,19 +65,19 @@ The formats leave out Google's literal text, such as `〒` or the `CH-` prefix, 
 `pnpm formats:update` reports these differences. They stay:
 
 - Name lines: the library splits the name into more parts and orders them per country, such as `title` in `DE` and 2 surnames in `AR` and `ES`.
-- `CN`, `JP`, `KP` and `KR` default to the local order. The script compares them with Google's Latin-script format.
+- The local order of `CN`, `JP`, `KP`, `HK`, `MO` and `TW` prints the country on the first line, because the address starts with the largest area, and `address1` and `address2` on 1 line.
+- `HK` defaults to the Latin order. Hongkong Post asks for an address in Roman letters and accepts Chinese characters for local mail. Google's local-script format is the Chinese order.
 - Level-1 attributes: some formats read another attribute than Google's `state`, such as `province` in `CA` and `IT`.
 - `AR`: no province line when the postal code is a full CPA, such as `C1043AAZ`. Correo Argentino: the CPA makes the province unnecessary.
 - `TT`: TTPost prints the postal code on the city line.
 - `RO`: Poșta Română prints the postal code and locality, then the county.
 - `UY` and `RO` leave out the department or county when it repeats the city, ignoring case and accents, as Correo Uruguayo and Poșta Română ask.
-- `CN`: the default type leaves out the province when it repeats the city, such as `上海市`. GB/T 22657.1 starts the address of a municipality with the city.
+- `CN`: the local order leaves out the province when it repeats the city, such as `上海市`. GB/T 22657.1 starts the address of a municipality with the city.
 - `BR`: the postal code, city and state on 1 line, with a slash before the state, as the Correios guide shows: `01311-000 São Paulo/SP`.
 - `RU`: the district (`region`) and the subject (`republic` or `state`) on separate lines, and the postal code after the country, as Order 382 and Russian Post's UPU sheet show.
 - `VE`: the city, state and postal code on separate lines, as IPOSTEL's sample envelope shows.
 - `ES`: the postal code and city on 1 line, then the province, as in common practice. Correos publishes no layout.
 - `EC`: the regulator's example prints the postal code and city on 1 line.
-- `TH`: the subdistrict and district with no comma between them, as in Google's Thai-script format. The script compares `TH` with the Latin-script format.
 - `CA`: `address1` and `address2` on 1 line, which Canada Post accepts with the unit after the street type.
 - `CA`: 2 spaces between the province and the postal code, as Canada Post asks.
 - `MZ`: a space between the city and the province. Google writes none, which would run the 2 names together.

@@ -62,13 +62,26 @@ export type AcceptAddressFormat =
 export interface AddFormatArgs {
   country: string
   format: AcceptAddressFormat
-  type?: FormatTypes
+  type?: 'business'
+  script?: FormatScripts
+}
+
+export type FormatScripts = 'latin' | 'local'
+
+/**
+ * The formats of 1 country. `local` holds the order in the country's own
+ * script, and `latin` the order in Latin script where it differs. `default`
+ * names the one to print when the caller picks no script.
+ */
+export type CountryFormatEntries = {
+  default?: FormatScripts
+  local?: AddressFormat
+  latin?: AddressFormat
+  business?: AddressFormat
 }
 
 export type AddressFormats = DeepReadonly<{
-  [key: string]: {
-    [key: string]: AddressFormat
-  }
+  [key: string]: CountryFormatEntries
 }>
 
 export type AddressOutputFormat = string[][]
@@ -81,12 +94,13 @@ export interface ParserInterface {
   ): AddressOutputFormat
 }
 
-export type FormatTypes =
-  'business' | 'chinese' | 'default' | 'english' | 'french' | 'personal'
+/** The layout. `personal` prints the normal layout, as does no type. */
+export type FormatTypes = 'business' | 'personal'
 
 export type ClassProperties = {
   formatForCountry: string
   formatForType: FormatTypes
+  formatScript: FormatScripts
 }
 
 export interface PostalAddressOptions {

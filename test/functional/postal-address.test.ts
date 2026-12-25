@@ -93,14 +93,14 @@ describe('dist', () => {
       .addFormat({
         country: 'GB',
         format: [['address1'], ['city', 'postalCode']],
-        type: 'personal',
+        type: 'business',
       })
 
     expect(address.toString()).toBe(
       "Prime Minister's Office\n10 Downing Street\nLONDON\nSW1A 2AA\nUNITED KINGDOM",
     )
 
-    address.setFormat({ country: 'GB', type: 'personal' })
+    address.setFormat({ country: 'GB', type: 'business' })
 
     expect(address.toString()).toBe('10 Downing Street\nLondon SW1A 2AA')
   })

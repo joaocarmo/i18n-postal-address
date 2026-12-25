@@ -1,25 +1,18 @@
 import { addressFormats } from './index.js'
 
 describe('Address Formats', () => {
-  it('should contain a "default" key', () => {
-    const countryKeys = Object.keys(addressFormats) as Array<
-      keyof typeof addressFormats
-    >
-    const numCountries = countryKeys.length
-    const numDefaults = countryKeys.reduce((acc: number, val) => {
-      if (addressFormats[val].default) {
-        return acc + 1
-      }
-      return acc
-    }, 0)
+  it('should have the entry that default names in every country', () => {
+    const missing = Object.entries(addressFormats)
+      .filter(([, entries]) => !entries[entries.default ?? 'local'])
+      .map(([country]) => country)
 
-    expect(numDefaults).toBe(numCountries)
+    expect(missing).toEqual([])
   })
 
   it('should print additionalName right after givenName in every format', () => {
     const missing = Object.entries(addressFormats).flatMap(([country, types]) =>
-      Object.entries(types).flatMap(([type, { array }]) =>
-        (array ?? [])
+      Object.entries(types).flatMap(([type, entry]) =>
+        (typeof entry === 'object' ? (entry.array ?? []) : [])
           .map((line) =>
             line.map((part) =>
               typeof part === 'object' ? part.attribute : part,

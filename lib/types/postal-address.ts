@@ -3,11 +3,12 @@ import type {
   AddressFormatPart,
   AddressObject,
   AddressOutputFormat,
+  FormatScripts,
   FormatTypes,
 } from './address-format.js'
 
 export default interface PostalAddressInterface {
-  addFormat({ country, format, type }: AddFormatArgs): this
+  addFormat({ country, format, type, script }: AddFormatArgs): this
   fromObject(presetState: Partial<AddressObject>): this
   getCountryCode(): string | null
   getFormat({
@@ -16,6 +17,7 @@ export default interface PostalAddressInterface {
   }?: {
     country?: string
     type?: FormatTypes
+    script?: FormatScripts
   }): AddressFormatPart[][] | null
   setAdditionalName(newValue: string): this
   setAddress(newValue: string): this
@@ -48,10 +50,14 @@ export default interface PostalAddressInterface {
   setFormat({
     country,
     type,
+    script,
+    language,
     useTransforms,
   }: {
     country?: string
     type?: FormatTypes
+    script?: FormatScripts | null
+    language?: string
     useTransforms?: boolean
   }): this
   toArray(): AddressOutputFormat

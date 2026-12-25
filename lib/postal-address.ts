@@ -9,6 +9,7 @@ import type {
   AddressOutputFormat,
   ClassProperties,
   DeepReadonly,
+  FormatScripts,
   FormatTypes,
   PostalAddressOptions,
 } from './types/address-format.js'
@@ -17,6 +18,7 @@ import {
   assertValidFormat,
   constructInitialObject,
   copyFormat,
+  scriptOfLanguage,
 } from './utils.js'
 import { countryCodesByKey, toCountryKey } from './data/countries.js'
 
@@ -44,6 +46,19 @@ const toCheckedCopy = (
   return copy
 }
 
+/** Throws when a country's `default` is not `local` or `latin`. */
+const assertDefaultScript = (
+  entries: AddressFormats[string] | undefined,
+  country: string,
+): void => {
+  const pointer = entries?.default
+  if (pointer !== undefined && pointer !== 'local' && pointer !== 'latin') {
+    throw new PostalAddressError(
+      `Format "default" of "${country}" must be "local" or "latin"`,
+    )
+  }
+}
+
 const adminAreas = [
   'do',
   'prefecture',
@@ -66,7 +81,10 @@ class PostalAddress implements PostalAddressInterface {
 
   private defaultFormat: string
 
-  private formatForType: FormatTypes
+  private formatForType: FormatTypes | undefined
+
+  // Unset means the script that the country's `default` names.
+  private formatScript: FormatScripts | undefined
 
   private useTransforms: boolean
 
@@ -110,8 +128,9 @@ class PostalAddress implements PostalAddressInterface {
 
     if (!checkedSets.has(options.formats)) {
       Object.entries(formats).forEach(([country, types]) => {
+        assertDefaultScript(types, country)
         Object.entries(types ?? {}).forEach(([type, format]) => {
-          if (format?.array !== undefined) {
+          if (typeof format === 'object' && format?.array !== undefined) {
             toCheckedCopy(format, `Format "${type}" of "${country}"`)
           }
         })
@@ -120,39 +139,51 @@ class PostalAddress implements PostalAddressInterface {
     }
 
     this.defaultFormat = defaultFormat ?? formatKeys[0]
-    this.formatForType = 'default'
     this.useTransforms = true
     this.object = constructInitialObject()
     this.allowed = {
       formatForCountry: formatKeys,
-      formatForType: [
-        'business',
-        'chinese',
-        'default',
-        'english',
-        'french',
-        'personal',
-      ],
+      formatForType: ['business', 'personal'],
+      formatScript: ['latin', 'local'],
     }
     this.addressFormats = { ...formats }
   }
 
   /**
-   * Returns the checked copy of the format for a country and type, or of the
-   * country's `default` format. A format added or replaced after construction
-   * is checked when it is first used.
+   * Returns the checked copy of the format for a country, type and script.
+   * With no script, uses the one that the country's `default` names, else
+   * `local`. A country with only 1 of `local` and `latin` prints it for both
+   * scripts, and a type applies only to `local`. A format added or replaced after
+   * construction is checked when it is first used.
    */
   private findFormat(
     country: string,
-    type: FormatTypes,
+    type: FormatTypes | undefined,
+    script: FormatScripts | undefined,
   ): DeepReadonly<AddressFormatPart[][]> | null {
-    const formatsAvailable = this.addressFormats[country]
-    const found = formatsAvailable?.[type] ? type : 'default'
-    const format = formatsAvailable?.[found]
+    const entries = this.addressFormats[country]
+    // A country added to the formats after they were checked skips the constructor.
+    assertDefaultScript(entries, country)
+    const wanted = script ?? entries?.default ?? 'local'
+    const found =
+      wanted === 'latin' && entries?.latin
+        ? 'latin'
+        : type === 'business' && entries?.business
+          ? 'business'
+          : entries?.local
+            ? 'local'
+            : 'latin'
+    const format = entries?.[found]
 
     return format?.array === undefined
       ? null
       : toCheckedCopy(format, `Format "${found}" of "${country}"`)
+  }
+
+  private assertScript(script: FormatScripts): void {
+    if (!this.allowed.formatScript.includes(script)) {
+      throw new PostalAddressError(`Format script "${script}" is not valid`)
+    }
   }
 
   /**
@@ -165,7 +196,7 @@ class PostalAddress implements PostalAddressInterface {
 
     return (
       this.formatForCountry ??
-      (code && this.findFormat(code, this.formatForType)
+      (code && this.findFormat(code, this.formatForType, this.formatScript)
         ? code
         : this.defaultFormat)
     )
@@ -220,7 +251,11 @@ class PostalAddress implements PostalAddressInterface {
   }
 
   private format(): AddressOutputFormat | null {
-    const format = this.findFormat(this.formatCountry(), this.formatForType)
+    const format = this.findFormat(
+      this.formatCountry(),
+      this.formatForType,
+      this.formatScript,
+    )
 
     if (format) {
       return arrayParser(
@@ -389,12 +424,26 @@ class PostalAddress implements PostalAddressInterface {
   public setFormat({
     country,
     type,
+    script,
+    language,
     useTransforms,
   }: {
     country?: string
     type?: FormatTypes
+    script?: FormatScripts | null
+    language?: string
     useTransforms?: boolean
   }): this {
+    // Checked first, so an invalid tag changes nothing.
+    let newScript = this.formatScript
+    if (typeof script === 'string') {
+      this.assertScript(script)
+      newScript = script
+    } else if (script === null) {
+      newScript = undefined
+    } else if (typeof language === 'string') {
+      newScript = scriptOfLanguage(language)
+    }
     if (typeof country === 'string') {
       const countryAlpha2 = country.toUpperCase()
       if (!this.allowed.formatForCountry.includes(countryAlpha2)) {
@@ -410,6 +459,7 @@ class PostalAddress implements PostalAddressInterface {
       }
       this.formatForType = type
     }
+    this.formatScript = newScript
     if (typeof useTransforms === 'boolean') {
       this.useTransforms = useTransforms
     }
@@ -417,7 +467,12 @@ class PostalAddress implements PostalAddressInterface {
     return this
   }
 
-  public addFormat({ country, format, type = 'default' }: AddFormatArgs): this {
+  /**
+   * Adds or replaces a format after checking it. A `business` type stores the
+   * business layout. Otherwise the format goes to the entry for `script`, or
+   * to the one that the country's `default` names, else `local`.
+   */
+  public addFormat({ country, format, type, script }: AddFormatArgs): this {
     if (!country) {
       throw new PostalAddressError('Country is not specified, but is required')
     }
@@ -430,22 +485,30 @@ class PostalAddress implements PostalAddressInterface {
       throw new PostalAddressError('Format is not specified, but is required')
     }
 
-    if (
-      typeof type === 'string' &&
-      !this.allowed.formatForType.includes(type)
-    ) {
+    if (type !== undefined && type !== 'business') {
       throw new PostalAddressError(`Format type "${type}" is not valid`)
+    }
+
+    if (script !== undefined) {
+      this.assertScript(script)
+      if (script === 'latin' && type === 'business') {
+        throw new PostalAddressError(
+          `Format type "${type}" has no Latin-script variant`,
+        )
+      }
     }
 
     assertValidFormat(format, 'Format')
 
     const countryAlpha2 = country.toUpperCase()
+    const key =
+      type ?? script ?? this.addressFormats[countryAlpha2]?.default ?? 'local'
 
     this.addressFormats = {
       ...this.addressFormats,
       [countryAlpha2]: {
         ...this.addressFormats[countryAlpha2],
-        [type]: {
+        [key]: {
           array: copyFormat(format),
         },
       },
@@ -463,21 +526,23 @@ class PostalAddress implements PostalAddressInterface {
   }
 
   /**
-   * Returns a copy of the format for a country and type. A type that the
-   * country does not have falls back to the country's `default` format. With
-   * no country or type, uses the ones that `toArray()` uses. Returns `null`
-   * when no format exists for the country.
+   * Returns a copy of the format for a country, type and script, picked as
+   * `toArray()` picks it. With no country, type or script, uses the ones that
+   * `toArray()` uses. Returns `null` when no format exists for the country.
    */
   public getFormat({
     country,
     type,
+    script,
   }: {
     country?: string
     type?: FormatTypes
+    script?: FormatScripts
   } = {}): AddressFormatPart[][] | null {
     const format = this.findFormat(
       country?.toUpperCase() ?? this.formatCountry(),
       type ?? this.formatForType,
+      script ?? this.formatScript,
     )
 
     // Every instance shares the checked copy.
