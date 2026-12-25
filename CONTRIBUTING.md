@@ -69,8 +69,8 @@ The formats leave out Google's literal text, such as `〒` or the `CH-` prefix, 
 - `KR`: `jobTitle` before the name in the local order, as Korea Post's layout shows: `연구원 임꺽정`.
 - The local order of `CN`, `JP`, `KP`, `HK`, `MO` and `TW` prints the country on the first line, because the address starts with the largest area. All except `KP` print `address1` and `address2` on 1 line.
 - `HK` defaults to the Latin order. Hongkong Post asks for an address in Roman letters and accepts Chinese characters for local mail. Google's local-script format is the Chinese order.
-- Level-1 attributes: some formats read another attribute than Google's `state`, such as `province` in `CA` and `IT`, and `do` in `KR` and `KP`.
-- `KR` and `KP`: `si` in place of Google's `city`, `gu` for the district, and `dong` and `addressNum` (the road and the building number) in place of `address1`. The README's field mapping lists them.
+- Level-1 attributes: some formats read another attribute than Google's `state`, such as `province` in `CA` and `IT`, and `do` in `KP`.
+- `KR` and `KP`: `si` in place of Google's `city`, and `dong` and `addressNum` (the road and the building number) in place of `address1`. `KP` also prints `gu` for the district, which Google's format for it lacks. The README's field mapping lists them.
 - `AR`: no province line when the postal code is a full CPA, such as `C1043AAZ`. Correo Argentino: the CPA makes the province unnecessary.
 - `TT`: TTPost prints the postal code on the city line.
 - `RO`: Poșta Română prints the postal code and locality, then the county.
