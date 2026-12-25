@@ -82,7 +82,10 @@ export const isValidFormat = (format: AcceptAddressFormat): boolean =>
 const invalidFormatMessage =
   'each part must be a string or an object with a string attribute, an optional string separator and an optional array of functions as transforms'
 
-// An assertion function needs an explicit type on the const.
+/**
+ * Throws a `PostalAddressError` when a format is invalid or contains invalid
+ * tokens.
+ */
 export const assertValidFormat: (
   format: AcceptAddressFormat,
   label: string,
