@@ -152,8 +152,8 @@ class PostalAddress implements PostalAddressInterface {
   /**
    * Returns the checked copy of the format for a country, type and script.
    * With no script, uses the one that the country's `default` names, else
-   * `local`. A country with no `latin` entry prints `local` for both scripts,
-   * and a type applies only to `local`. A format added or replaced after
+   * `local`. A country with only 1 of `local` and `latin` prints it for both
+   * scripts, and a type applies only to `local`. A format added or replaced after
    * construction is checked when it is first used.
    */
   private findFormat(
@@ -170,7 +170,9 @@ class PostalAddress implements PostalAddressInterface {
         ? 'latin'
         : type === 'business' && entries?.business
           ? 'business'
-          : 'local'
+          : entries?.local
+            ? 'local'
+            : 'latin'
     const format = entries?.[found]
 
     return format?.array === undefined

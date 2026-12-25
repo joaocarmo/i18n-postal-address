@@ -2574,7 +2574,20 @@ describe('Country', () => {
 })
 
 describe('Format without a matching type', () => {
-  it('should output nothing when the country has no format for the type', () => {
+  it('should output nothing when the country has only a business format and no type', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'US',
+    })
+      .addFormat({ country: 'ZZ', format: [['city']], type: 'business' })
+      .setCity('Porto')
+      .setFormat({ country: 'ZZ' })
+
+    expect(myAddress.toArray()).toEqual([])
+    expect(myAddress.toString()).toBe('')
+  })
+
+  it('should print the latin format when the country has no local format', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
       defaultFormat: 'US',
@@ -2583,8 +2596,7 @@ describe('Format without a matching type', () => {
       .setCity('Porto')
       .setFormat({ country: 'ZZ', type: 'business' })
 
-    expect(myAddress.toArray()).toEqual([])
-    expect(myAddress.toString()).toBe('')
+    expect(myAddress.toArray()).toEqual([['Porto']])
   })
 })
 

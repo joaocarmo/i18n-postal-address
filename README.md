@@ -163,7 +163,7 @@ postalAddress.setFormat({ country, type, script, language, useTransforms })
 
 The format comes from the country given to `setFormat()`. Without one, it comes from the address's country, when a format exists for it, else from `defaultFormat`.
 
-`script` picks the order for the script the address is written in. It does not transliterate the values. `'local'` is the order of the country's own script, and `'latin'` the order for an address in Latin script. Without a script, each country prints the order its `default` names. A country with no Latin-script order prints its local order for both, and a type such as `business` applies only to the local order.
+`script` picks the order for the script the address is written in. It does not transliterate the values. `'local'` is the order of the country's own script, and `'latin'` the order for an address in Latin script. Without a script, each country prints the order its `default` names. A country with only 1 of the 2 orders prints it for both scripts, and a type such as `business` applies only to the local order.
 
 `language` sets the script from a BCP 47 tag, for callers who store a locale with each address. A tag whose likely script is Latin, such as `ja-Latn`, `en-HK` or `fr-CA`, gives `'latin'`. Any other script gives `'local'`, such as `zh-Hant` or `ja`. When a call sets both, `script` wins. A tag that is not valid throws a `PostalAddressError`.
 
