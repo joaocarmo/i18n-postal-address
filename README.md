@@ -330,6 +330,8 @@ state
 title
 ```
 
+In TypeScript, a name outside this list fails the type check, in `fromObject()` and in a format.
+
 Only the `KR` and `KP` formats print `addressNum`. Other formats ignore it.
 
 Only the `KR` default format prints `jobTitle`, before the name, as Korea Post asks.

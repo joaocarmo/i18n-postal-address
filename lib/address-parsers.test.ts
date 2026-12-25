@@ -3,6 +3,7 @@ import { addCommaAfter } from './address-transforms.js'
 import objectInitialState from './object-initial-state.js'
 import type {
   AcceptAddressFormat,
+  AddressFormatOptions,
   AddressObject,
 } from './types/address-format.js'
 
@@ -83,7 +84,10 @@ describe('arrayParser', () => {
     ).toEqual([['Porto']])
   })
 
-  const cityWithComma = { attribute: 'city', transforms: [addCommaAfter] }
+  const cityWithComma: AddressFormatOptions = {
+    attribute: 'city',
+    transforms: [addCommaAfter],
+  }
 
   it('should keep an added comma when another part follows', () => {
     expect(parse([[cityWithComma, 'postalCode']])).toEqual([
@@ -125,7 +129,7 @@ describe('arrayParser', () => {
     prefecture: '東京都',
     city: '中央区',
   }
-  const glued = { attribute: 'city', separator: '' }
+  const glued: AddressFormatOptions = { attribute: 'city', separator: '' }
 
   it('should join a part to the part before it with its separator', () => {
     expect(
