@@ -176,7 +176,10 @@ class PostalAddress implements PostalAddressInterface {
   private withRelatedValues(format: AddressFormatPart[][]): AddressObject {
     const { object } = this
     const { familyName, firstFamilyName, secondFamilyName } = object
-    const filled = { ...object, countryAlpha2: this.getCountryCode() ?? '' }
+    const filled = {
+      ...object,
+      countryAlpha2: object.countryAlpha2 || (this.getCountryCode() ?? ''),
+    }
 
     relatedAttributes.forEach(([first, second]) => {
       filled[first] ||= object[second]

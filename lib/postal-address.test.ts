@@ -2442,6 +2442,16 @@ describe('Country', () => {
     ).toBe('BR')
   })
 
+  it('should print a countryAlpha2 the caller set as it is', () => {
+    expect(
+      create()
+        .addFormat({ country: 'XX', format: [['countryAlpha2']] })
+        .setFormat({ country: 'XX' })
+        .fromObject({ country: 'Portugal', countryAlpha2: 'br' })
+        .toArray(),
+    ).toEqual([['br']])
+  })
+
   it('should print countryAlpha2 in a format that reads it', () => {
     expect(
       create()
