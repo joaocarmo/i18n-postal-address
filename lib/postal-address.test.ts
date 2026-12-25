@@ -367,6 +367,19 @@ describe('Postal Address', () => {
     )
   })
 
+  it('should print a full state name in capitals (BR)', () => {
+    const myAddress = new PostalAddress({
+      formats: addressFormats,
+      defaultFormat: 'BR',
+    })
+    myAddress
+      .setPostalCode('01311-000')
+      .setCity('São Paulo')
+      .setState('São Paulo')
+
+    expect(myAddress.toString()).toBe('01311-000 SÃO PAULO/SÃO PAULO')
+  })
+
   it('should print the state with no slash when the city is empty (BR)', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
