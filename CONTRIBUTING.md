@@ -24,6 +24,7 @@ CI runs the smoke test on Node.js 18 and 22, the oldest version `engines` allows
 
 - The library formats a complete mailing label from structured parts: the recipient block ordered per country, the format variants and formats checked against the postal operators. Keep these over a smaller package, a bare function or Google's literal text.
 - The library does not validate addresses, parse address strings or rename its attributes to another model. Form libraries and geocoding services do the first 2. A rename would break every caller.
+- The output reads a value under the name each format uses, such as `si` from `city`, or `familyName` from the 2 surnames. A whole value, such as `familyName`, wins over its parts. The library does not split a value or guess what it means.
 - Semantic versioning:
   - patch: a bug fix, including a fix to a country's format;
   - minor: new API, a new country or format type, or a deprecation;

@@ -1291,7 +1291,7 @@ describe('Korean Address Format', () => {
     ])
   })
 
-  it('should output a valid formatted postal address (KR) with generic fields via propagation', () => {
+  it('should output a valid formatted postal address (KR) with generic fields filled into related attributes', () => {
     const myAddress = new PostalAddress({
       formats: addressFormats,
       defaultFormat: 'US',
@@ -1557,7 +1557,7 @@ describe('Chinese type', () => {
   })
 })
 
-describe('fromObject propagation', () => {
+describe('fromObject', () => {
   const create = () =>
     new PostalAddress({ formats: addressFormats, defaultFormat: 'KR' })
 
@@ -1581,26 +1581,36 @@ describe('fromObject propagation', () => {
     )
   })
 
-  // Every setter named after an attribute, so a new propagation shows here.
+  // Every setter named after an attribute, so a new fill shows here.
   const setters = Object.getOwnPropertyNames(PostalAddress.prototype)
     .filter((name) => name.startsWith('set'))
     .map((name) => [name, name[3].toLowerCase() + name.slice(4)])
     .filter(([, attribute]) => attribute in objectInitialState)
 
-  it.each(setters)('should fill what %s fills', (setter, attribute) => {
-    const viaSetter = create()
+  // Reads every attribute, 1 per line, so the output shows every fill.
+  const everyAttribute = Object.keys(objectInitialState).map((attribute) => [
+    attribute,
+  ])
+
+  it.each(setters)('should print what %s prints', (setter, attribute) => {
+    const viaSetter = create().addFormat({
+      country: 'XX',
+      format: everyAttribute,
+    })
     ;(viaSetter as unknown as Record<string, (value: string) => unknown>)[
       setter
     ]('Portugal')
 
     expect(
       create()
+        .addFormat({ country: 'XX', format: everyAttribute })
         .fromObject({ [attribute]: 'Portugal' })
-        .toObject(),
-    ).toEqual(viaSetter.toObject())
+        .setFormat({ country: 'XX' })
+        .toArray(),
+    ).toEqual(viaSetter.setFormat({ country: 'XX' }).toArray())
   })
 
-  it('should keep both surnames in familyName when a first surname is set (ES)', () => {
+  it('should print familyName in place of the 2 surnames (ES)', () => {
     expect(
       new PostalAddress({ formats: addressFormats, defaultFormat: 'ES' })
         .fromObject({
@@ -1610,7 +1620,7 @@ describe('fromObject propagation', () => {
           city: 'Madrid',
         })
         .toArray(),
-    ).toEqual([['Ana', 'García'], ['MADRID']])
+    ).toEqual([['Ana', 'García López'], ['MADRID']])
   })
 
   it('should keep a value the caller sets', () => {
@@ -1626,21 +1636,21 @@ describe('fromObject propagation', () => {
     ).toMatchObject({ city: 'A', si: 'B', countryAlpha2: 'BR' })
   })
 
-  it('should restore an object exactly while propagation is off', () => {
-    const object = create().setPropagation(false).setCity('Seoul').toObject()
-
-    expect(
-      create().setPropagation(false).fromObject(object).toObject(),
-    ).toEqual(object)
-  })
-
-  it('should fill nothing while propagation is off', () => {
+  it('should store only the values it is given and countryAlpha2', () => {
     expect(
       create()
-        .setPropagation(false)
-        .fromObject({ city: 'Porto', country: 'Portugal' })
+        .fromObject({
+          city: 'Porto',
+          familyName: 'Carter',
+          country: 'Portugal',
+        })
         .toObject(),
-    ).toMatchObject({ si: '', countryAlpha2: '' })
+    ).toMatchObject({
+      si: '',
+      firstFamilyName: '',
+      secondFamilyName: '',
+      countryAlpha2: 'PT',
+    })
   })
 
   it('should give back the same object', () => {
@@ -2070,12 +2080,6 @@ describe('Administrative Area', () => {
     expect(caAddress().toObject().province).toBe('')
   })
 
-  it('should not fall back when propagation is off', () => {
-    expect(caAddress().setPropagation(false).toArray()).toEqual([
-      ['OTTAWA', 'K1A 0A6'],
-    ])
-  })
-
   it('should print the value the format reads when it is set', () => {
     expect(caAddress().setState('Ontario').setProvince('ON').toArray()).toEqual(
       [['OTTAWA', 'ON  K1A 0A6']],
@@ -2303,76 +2307,47 @@ describe('Setters', () => {
   })
 })
 
-describe('Propagation', () => {
+describe('Related attributes', () => {
   const setters = [
     ['setAddress1', 'address1', 'dong'],
     ['setCity', 'city', 'si'],
     ['setDependentLocality', 'dependentLocality', 'gu'],
     ['setDo', 'do', 'province'],
     ['setDong', 'dong', 'address1'],
-    ['setFamilyName', 'familyName', 'secondFamilyName'],
+    ['setFamilyName', 'familyName', 'firstFamilyName'],
+    ['setFirstFamilyName', 'firstFamilyName', 'familyName'],
     ['setGu', 'gu', 'dependentLocality'],
     ['setProvince', 'province', 'do'],
     ['setSecondFamilyName', 'secondFamilyName', 'familyName'],
     ['setSi', 'si', 'city'],
   ] as const
 
-  it('should stop propagating changes when propagation is disabled', () => {
-    const myAddress = new PostalAddress({
-      formats: addressFormats,
-      defaultFormat: 'US',
-    })
-
-    myAddress.setFamilyName('Carter')
-    expect(myAddress.toObject().familyName).toBe('Carter')
-    expect(myAddress.toObject().secondFamilyName).toBe('Carter')
-
-    myAddress.setPropagation(false)
-
-    myAddress.setFamilyName('Mitchell')
-    expect(myAddress.toObject().familyName).toBe('Mitchell')
-    expect(myAddress.toObject().secondFamilyName).toBe('Carter')
-  })
+  const create = (related: AddressFormatPart) =>
+    new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
+      .addFormat({ country: 'XX', format: [[related]] })
+      .setFormat({ country: 'XX' })
 
   it.each(setters)(
-    'should propagate %s when propagation is on',
+    'should print the value of %s (%s) where a format reads %s',
     (setter, property, related) => {
-      const myAddress = new PostalAddress({
-        formats: addressFormats,
-        defaultFormat: 'US',
-      })
+      const myAddress = create(related)[setter]('value')
 
-      myAddress[setter]('value')
-
-      expect(myAddress.toObject()[property]).toBe('value')
-      expect(myAddress.toObject()[related]).toBe('value')
-    },
-  )
-
-  it.each(setters)(
-    'should not propagate %s when propagation is off',
-    (setter, property, related) => {
-      const myAddress = new PostalAddress({
-        formats: addressFormats,
-        defaultFormat: 'US',
-      }).setPropagation(false)
-
-      myAddress[setter]('value')
-
+      expect(myAddress.toArray()).toEqual([['value']])
       expect(myAddress.toObject()[property]).toBe('value')
       expect(myAddress.toObject()[related]).toBe('')
     },
   )
 
-  it('should not set countryAlpha2 when propagation is off', () => {
-    const myAddress = new PostalAddress({
-      formats: addressFormats,
-      defaultFormat: 'US',
-    })
-      .setPropagation(false)
-      .setCountry('Portugal')
+  it('should print the value set over the related one', () => {
+    expect(create('si').setCity('Seoul').setSi('서울').toArray()).toEqual([
+      ['서울'],
+    ])
+  })
 
-    expect(myAddress.toObject().countryAlpha2).toBe('')
+  it('should fill an attribute that was set to an empty string', () => {
+    expect(create('si').setCity('Seoul').setSi('').toArray()).toEqual([
+      ['Seoul'],
+    ])
   })
 
   it.each([
@@ -2585,5 +2560,115 @@ describe('Values that are not strings', () => {
     }).setCity(42 as unknown as string)
 
     expect(myAddress.toObject().city).toBe('')
+  })
+})
+
+describe('Surnames', () => {
+  type Surnames = Partial<
+    Record<'familyName' | 'firstFamilyName' | 'secondFamilyName', string>
+  >
+
+  const create = (country: string) =>
+    new PostalAddress({ formats: addressFormats, defaultFormat: country })
+
+  const name = (country: string, surnames: Surnames) =>
+    create(country)
+      .fromObject({ givenName: 'Ana', ...surnames })
+      .toString()
+
+  const setterOrders = [
+    ['setFamilyName', 'setFirstFamilyName', 'setSecondFamilyName'],
+    ['setFamilyName', 'setSecondFamilyName', 'setFirstFamilyName'],
+    ['setFirstFamilyName', 'setFamilyName', 'setSecondFamilyName'],
+    ['setFirstFamilyName', 'setSecondFamilyName', 'setFamilyName'],
+    ['setSecondFamilyName', 'setFamilyName', 'setFirstFamilyName'],
+    ['setSecondFamilyName', 'setFirstFamilyName', 'setFamilyName'],
+  ] as const
+
+  const values = {
+    setFamilyName: 'familyName',
+    setFirstFamilyName: 'firstFamilyName',
+    setSecondFamilyName: 'secondFamilyName',
+  } as const
+
+  const mixedSurnames: Surnames[] = [
+    { firstFamilyName: 'García', familyName: 'García López' },
+    { firstFamilyName: 'García', secondFamilyName: 'López' },
+    { familyName: 'García López', secondFamilyName: 'López' },
+  ]
+
+  it.each(
+    setterOrders.flatMap((order) =>
+      mixedSurnames.flatMap((surnames) =>
+        ['ES', 'US'].map((country) => ({ order, surnames, country })),
+      ),
+    ),
+  )(
+    'should print the same as fromObject() with the setters in any order (%j)',
+    ({ order, surnames, country }) => {
+      const myAddress = create(country).setGivenName('Ana')
+      order.forEach((setter) => {
+        myAddress[setter](surnames[values[setter]] ?? '')
+      })
+
+      expect(myAddress.toString()).toBe(name(country, surnames))
+    },
+  )
+
+  it.each([
+    [
+      'ES',
+      { firstFamilyName: 'García', familyName: 'García López' },
+      'Ana García López',
+    ],
+    [
+      'US',
+      { firstFamilyName: 'García', familyName: 'García López' },
+      'Ana García López',
+    ],
+    [
+      'ES',
+      { firstFamilyName: 'García', secondFamilyName: 'López' },
+      'Ana García López',
+    ],
+    [
+      'US',
+      { firstFamilyName: 'García', secondFamilyName: 'López' },
+      'Ana García López',
+    ],
+    [
+      'ES',
+      { familyName: 'García López', secondFamilyName: 'López' },
+      'Ana García López',
+    ],
+    ['ES', { familyName: 'Carter', secondFamilyName: 'López' }, 'Ana Carter'],
+    ['ES', { familyName: 'Carter' }, 'Ana Carter'],
+    ['US', { firstFamilyName: 'García' }, 'Ana García'],
+    ['US', { secondFamilyName: 'López' }, 'Ana López'],
+  ])(
+    'should print the surnames in %s for %j',
+    (country, surnames, expected) => {
+      expect(name(country, surnames)).toBe(expected)
+    },
+  )
+
+  it('should follow a familyName that changes (ES)', () => {
+    expect(
+      create('ES')
+        .setGivenName('Ana')
+        .setFamilyName('Carter')
+        .setFamilyName('Mitchell')
+        .toString(),
+    ).toBe('Ana Mitchell')
+  })
+
+  it('should clear the surname when familyName is set to an empty string (ES)', () => {
+    expect(
+      create('ES')
+        .setGivenName('Ana')
+        .setFamilyName('Carter')
+        .setFamilyName('')
+        .toString(),
+    ).toBe('Ana')
   })
 })

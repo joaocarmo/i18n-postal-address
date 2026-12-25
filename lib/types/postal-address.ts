@@ -44,7 +44,6 @@ export default interface PostalAddressInterface {
   setSi(newValue: string): this
   setState(newValue: string): this
   setTitle(newValue: string): this
-  setPropagation(propagate: boolean): this
   setFormat({
     country,
     type,
