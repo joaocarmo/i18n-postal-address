@@ -39,7 +39,7 @@ The scripts in `scripts/` compare the built-in formats with Google's data. `pnpm
 
 1. `fetch-google-formats.ts`: downloads Google's data into `scripts/.cache/`.
 2. `transform-google-formats.ts`: turns it into the library's format.
-3. `diff-formats.ts`: compares the result with `lib/formats/index.ts` and prints the differences.
+3. `diff-formats.ts`: compares the result with `lib/formats/index.ts`, each script with Google's format for it, and prints the differences.
 
 ## Tests
 

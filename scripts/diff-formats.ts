@@ -12,11 +12,9 @@ const PROPOSED_PATH = resolve(SCRIPT_DIR, '.cache/proposed-formats.json')
 type FormatPart =
   string | { attribute: string; transforms?: unknown[]; separator?: string }
 
-interface FormatEntry {
-  default: {
-    array: FormatPart[][]
-  }
-}
+type Script = 'local' | 'latin'
+
+type FormatEntry = Partial<Record<Script, { array: FormatPart[][] }>>
 
 function normalizeTransform(t: unknown): string {
   if (typeof t === 'string') return t
@@ -107,17 +105,14 @@ function printFormat(label: string, format: FormatPart[][]) {
   }
 }
 
-function getExistingDefaultArray(cc: string): FormatPart[][] | null {
+function getExistingArray(cc: string, script: Script): FormatPart[][] | null {
   const country = (
-    addressFormats as Record<
+    addressFormats as unknown as Record<
       string,
-      { default?: string } & Record<string, { array?: FormatPart[][] }>
+      Record<string, { array?: FormatPart[][] }>
     >
   )[cc]
-  if (!country) return null
-  const defaultFmt = country[country.default ?? 'local']
-  if (!defaultFmt?.array) return null
-  return defaultFmt.array
+  return country?.[script]?.array ?? null
 }
 
 function main() {
@@ -133,21 +128,32 @@ function main() {
   const differs: string[] = []
   const missing: string[] = []
   const extra: string[] = []
+  // Each script compares with Google's format for it: local with fmt, latin with lfmt.
+  const pairs = new Map<
+    string,
+    { google?: FormatPart[][]; existing: FormatPart[][] | null }
+  >()
 
   for (const cc of [...allCodes].sort()) {
-    const google = transformed[cc]?.default?.array
-    const existing = getExistingDefaultArray(cc)
+    for (const script of ['local', 'latin'] as const) {
+      const google = transformed[cc]?.[script]?.array
+      const existing = getExistingArray(cc, script)
+      // A Latin-script format compares only where both sides have one.
+      if (script === 'latin' && !(google && existing)) continue
+      const label = script === 'local' ? cc : `${cc} latin`
+      pairs.set(label, { google, existing })
 
-    if (google && existing) {
-      if (formatsMatch(google, existing)) {
-        matches.push(cc)
-      } else {
-        differs.push(cc)
+      if (google && existing) {
+        if (formatsMatch(google, existing)) {
+          matches.push(label)
+        } else {
+          differs.push(label)
+        }
+      } else if (google && !existing) {
+        missing.push(label)
+      } else if (!google && existing) {
+        extra.push(label)
       }
-    } else if (google && !existing) {
-      missing.push(cc)
-    } else if (!google && existing) {
-      extra.push(cc)
     }
   }
 
@@ -165,10 +171,9 @@ function main() {
 
   if (differs.length > 0) {
     console.log(`--- DIFFERS (${differs.length}) ---`)
-    for (const cc of differs) {
-      console.log(`\n[${cc}]`)
-      const existing = getExistingDefaultArray(cc)
-      const google = transformed[cc]?.default?.array
+    for (const label of differs) {
+      console.log(`\n[${label}]`)
+      const { existing, google } = pairs.get(label) ?? { existing: null }
       if (existing) printFormat('Existing', existing)
       if (google) printFormat('Google', google)
     }
@@ -177,9 +182,9 @@ function main() {
 
   if (missing.length > 0) {
     console.log(`--- MISSING (${missing.length}) ---`)
-    for (const cc of missing) {
-      console.log(`\n[${cc}]`)
-      const google = transformed[cc]?.default?.array
+    for (const label of missing) {
+      console.log(`\n[${label}]`)
+      const { google } = pairs.get(label) ?? { existing: null }
       if (google) printFormat('Google', google)
     }
     console.log()

@@ -20,9 +20,9 @@ interface GoogleAddressData {
 }
 
 interface TransformedFormat {
-  default: {
-    array: AddressFormatPart[][]
-  }
+  default: 'local'
+  local: { array: AddressFormatPart[][] }
+  latin?: { array: AddressFormatPart[][] }
 }
 
 const STATE_TYPE_MAP: Record<string, string> = {
@@ -174,10 +174,24 @@ export function parseFmtLine(
 export function transformCountry(
   data: GoogleAddressData,
 ): TransformedFormat | null {
-  // Prefer Latin format for non-Latin script countries
-  const fmt = data.lfmt ?? data.fmt
-  if (!fmt) return null
+  if (!data.fmt) return null
 
+  const latin =
+    data.lfmt && data.lfmt !== data.fmt
+      ? { latin: { array: transformFmt(data.lfmt, data) } }
+      : {}
+
+  return {
+    default: 'local',
+    local: { array: transformFmt(data.fmt, data) },
+    ...latin,
+  }
+}
+
+function transformFmt(
+  fmt: string,
+  data: GoogleAddressData,
+): AddressFormatPart[][] {
   const lines = fmt.split('%n')
   const result: AddressFormatPart[][] = []
 
@@ -223,11 +237,9 @@ export function transformCountry(
         p === 'country' || (typeof p === 'object' && p.attribute === 'country'),
     ),
   )
-  const final = hasCountry
+  return hasCountry
     ? withCareOf
     : [...withCareOf, [{ attribute: 'country', transforms: ['capitalize'] }]]
-
-  return { default: { array: final } }
 }
 
 function main() {

@@ -129,7 +129,7 @@ describe('transformCountry', () => {
     const result = transformCountry(data)
 
     expect(result).not.toBeNull()
-    const lines = result!.default.array
+    const lines = result!.local.array
 
     // Should have: name, company, careOf, address1, address2, city/state/zip, country
     expect(lines).toEqual([
@@ -147,7 +147,7 @@ describe('transformCountry', () => {
     ])
   })
 
-  it('should use lfmt when available and map Korean fields correctly', () => {
+  it('should put fmt in local and lfmt in latin, and map Korean fields', () => {
     const data = {
       key: 'KR',
       fmt: '%S %C%D%n%A%n%O%n%N%n%Z',
@@ -159,7 +159,11 @@ describe('transformCountry', () => {
     const result = transformCountry(data)
 
     expect(result).not.toBeNull()
-    expect(result!.default.array).toEqual([
+    expect(result!.local.array.slice(0, 2)).toEqual([
+      ['do', 'city', { attribute: 'gu', separator: '' }],
+      ['careOf'],
+    ])
+    expect(result!.latin?.array).toEqual([
       ['honorificPrefix', 'givenName', 'additionalName', 'familyName'],
       ['companyName'],
       ['careOf'],
@@ -173,6 +177,14 @@ describe('transformCountry', () => {
     ])
   })
 
+  it('should leave out latin when lfmt equals fmt', () => {
+    const fmt = '%N%n%O%n%A%n%C%n%S%n%Z'
+    const result = transformCountry({ key: 'RU', fmt, lfmt: fmt })
+
+    expect(result).not.toBeNull()
+    expect(result!.latin).toBeUndefined()
+  })
+
   it('should print a sublocality on the city line where Google does', () => {
     const data = {
       key: 'TH',
@@ -182,7 +194,7 @@ describe('transformCountry', () => {
     }
     const result = transformCountry(data)
 
-    expect(result!.default.array).toEqual([
+    expect(result!.latin?.array).toEqual([
       ['honorificPrefix', 'givenName', 'additionalName', 'familyName'],
       ['companyName'],
       ['careOf'],
@@ -204,7 +216,7 @@ describe('transformCountry', () => {
       upper: 'CZ',
     }
     const result = transformCountry(data)
-    const lines = result!.default.array
+    const lines = result!.local.array
 
     const careOfIdx = lines.findIndex(
       (line) => line.length === 1 && line[0] === 'careOf',
@@ -224,7 +236,7 @@ describe('transformCountry', () => {
       state_name_type: 'emirate',
     }
     const result = transformCountry(data)
-    const lastLine = result!.default.array.at(-1)
+    const lastLine = result!.local.array.at(-1)
 
     expect(lastLine).toEqual([
       { attribute: 'country', transforms: ['capitalize'] },
