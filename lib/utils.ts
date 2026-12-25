@@ -15,6 +15,14 @@ import type {
 export const toComparable = (value: string): string =>
   value.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase()
 
+/**
+ * Checks that a value is an array. Unlike `Array.isArray()`, keeps the element
+ * type of a read-only array.
+ */
+export const isArray = Array.isArray as (
+  value: unknown,
+) => value is readonly unknown[]
+
 export const allowedTokens = Object.keys(objectInitialState)
 
 export const constructInitialObject = (
@@ -33,9 +41,9 @@ export const constructInitialObject = (
 }
 
 export const containsValidTokens = (format: AcceptAddressFormat): boolean =>
-  Array.isArray(format)
+  isArray(format)
     ? format.every((row) =>
-        row.every((cell: DeepReadonly<AddressFormatPart>) => {
+        row.every((cell) => {
           const attribute = typeof cell === 'object' ? cell.attribute : cell
           return allowedTokens.includes(attribute as string)
         }),
@@ -65,7 +73,7 @@ const isValidPart = (part: unknown): boolean => {
     typeof attribute === 'string' &&
     (separator == null || typeof separator === 'string') &&
     (transforms == null ||
-      (Array.isArray(transforms) &&
+      (isArray(transforms) &&
         Array.from(transforms).every(
           (transform) => transform == null || typeof transform === 'function',
         )))
@@ -73,12 +81,12 @@ const isValidPart = (part: unknown): boolean => {
 }
 
 export const isValidFormat = (format: AcceptAddressFormat): boolean =>
-  Array.isArray(format) &&
-  Array.isArray(format[0]) &&
+  isArray(format) &&
+  isArray(format[0]) &&
   format[0].length > 0 &&
   // Array.from() turns holes into undefined, which every() would skip.
   Array.from(format).every(
-    (line) => Array.isArray(line) && Array.from(line).every(isValidPart),
+    (line) => isArray(line) && Array.from(line).every(isValidPart),
   )
 
 const invalidFormatMessage =
@@ -117,7 +125,7 @@ export const copyFormat = (
         ? // The type does not show that a `transforms` array is replaced by a copy.
           ({
             ...part,
-            ...(Array.isArray(part.transforms) && {
+            ...(isArray(part.transforms) && {
               transforms: [...part.transforms],
             }),
           } as AddressFormatOptions)
