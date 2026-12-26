@@ -28,7 +28,7 @@ CI runs the tests on Node.js 22, 24 and 26, the maintained LTS lines. 22 is the 
 - Semantic versioning:
   - patch: a bug fix, including a fix to a country's format;
   - minor: new API, a new country or format type, or a deprecation;
-  - major: a removal. Deprecate first.
+  - major: a removal. Deprecate first, and add a section to `MIGRATION.md`.
 - Code, comments and commit messages use American English. Docs, PRs and issues use British English, short sentences and digits for quantities.
 - A comment says only what the code cannot show. Leave ticket IDs, dates and history out of comments and test names, except in `TODO(#123)`. A reason for leaving something out goes in the commit or PR, not in a comment.
 - A comment that documents a function or method uses JSDoc (`/** */`), with no types or `@param` and `@returns` that repeat the signature. A function's comment starts with a verb in the third person. A comment about the implementation uses `//`.
@@ -112,6 +112,7 @@ Release notes live in the GitHub releases. `CHANGELOG.md` covers the versions be
 - `README.md`: what the library does, installation, usage and the API. It links to the rest.
 - `ARCHITECTURE.md`: the source layout and how an address is built.
 - `AGENTS.md`: instructions for coding agents. It imports this file and `ARCHITECTURE.md`.
+- `MIGRATION.md`: how to move from one major version to the next.
 - `SECURITY.md`: supported versions and how to report a vulnerability.
 
 Markdown files keep link references at the end, after a `<!-- References -->` comment, and use no em dashes.
