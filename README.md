@@ -154,9 +154,9 @@ An option that is not valid throws a `PostalAddressError` and changes nothing.
 
 `HK` prints the Latin order by default, as Hongkong Post asks. For an address written in Chinese, call `setFormat({ script: 'local' })`.
 
-In the local order of `CN`, `JP`, `KR` and `KP`, `honorificPrefix` and `honorificSuffix` both print after the name, in that order, because these languages put honorifics there: `郵政 太郎 様`, `李志敏 先生 收`. The Latin order prints `honorificPrefix` before the name.
+In the local order of `CN`, `JP`, `KR`, `KP`, `TW`, `MO` and `HK`, `honorificPrefix` and `honorificSuffix` both print after the name, in that order, because these languages put honorifics there: `郵政 太郎 様`, `李志敏 先生 收`. The Latin order prints `honorificPrefix` before the name.
 
-The local order of `CN` prints the name without spaces, and that of `JP` prints the prefecture and city without a space, as the postal operators write them: `東京都中央区`. A name in Latin script belongs in the Latin order.
+The local order of `CN`, `TW`, `MO` and `HK` prints the name without spaces, and that of `JP` prints the prefecture and city without a space, as the postal operators write them: `東京都中央区`. A name in Latin script belongs in the Latin order.
 
 ### Related attributes
 
