@@ -19,6 +19,8 @@ pnpm add i18n-postal-address
 
 > **Note:** This package is ESM-only and needs Node.js 22 or later.
 
+Coming from v1? See the [migration guide](MIGRATION.md).
+
 ## Usage
 
 The constructor needs a `formats` object. `addressFormats` holds every format:
