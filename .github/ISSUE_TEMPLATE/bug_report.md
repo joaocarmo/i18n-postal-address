@@ -3,20 +3,14 @@ name: Bug report
 about: An address is formatted wrong or the library fails
 ---
 
-### Expected Behavior
+### Expected behaviour
 
-<!-- {Please write here} -->
+### Actual behaviour
 
-### Actual Behavior
+### Steps to reproduce
 
-<!-- {Please write here} -->
+<!-- Include the country code, the format type, the script and a code sample with its output -->
 
-### Steps to Reproduce
+### Your environment
 
-<!-- {Please write here, including precondition(s)} -->
-<!-- Include the country code, the format type and a code sample with its output -->
-
-### Your Environment
-
-<!-- {Add all relevant specs} -->
 <!-- Include the i18n-postal-address version and the Node.js or browser version -->
