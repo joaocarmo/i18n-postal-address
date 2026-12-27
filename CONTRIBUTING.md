@@ -102,7 +102,9 @@ Other reports are not reviewed yet.
 The release tag is the only source of the version. On `main`, `package.json` stays at `0.0.0-development`.
 
 1. Create a GitHub release on `main` with tag `vX.Y.Z` and publish it. A tag on another branch fails the workflow. A pre-release publishes with the npm dist-tag `next`, a release with `latest`.
-2. The `Publish` workflow runs all checks on the tagged commit, writes the version from the tag into `package.json`, builds and publishes to npm. It removes the `prepare` script before it publishes, so the package on npm does not set up Git hooks.
+2. The `Publish` workflow runs all checks on the tagged commit. Then 2 jobs run:
+   - `build` writes the version from the tag into `package.json`, builds, removes the `prepare` script (it sets up Git hooks) and packs the package.
+   - `publish` sends that package to npm. It uses the `npm` environment, which only `v*` tags can use, and runs no code from the repository.
 3. Check the workflow run and the version on npm. If the publish step fails for an external reason, use "Re-run failed jobs", which runs on the same commit. If a check fails, fix it on `main` and release a new version.
 
 Release notes live in the GitHub releases. `CHANGELOG.md` covers the versions before them and is no longer updated.
