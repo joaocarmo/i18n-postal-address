@@ -92,13 +92,13 @@ function shouldUppercase(token: string, upperStr: string): boolean {
 function wrapField(
   field: string,
   transforms: string[],
-  joined: boolean,
+  separator: string | undefined,
 ): AddressFormatPart {
-  if (transforms.length === 0 && !joined) return field
+  if (transforms.length === 0 && separator === undefined) return field
   return {
     attribute: field,
     ...(transforms.length > 0 && { transforms }),
-    ...(joined && { separator: '' }),
+    ...(separator !== undefined && { separator }),
   }
 }
 
@@ -143,17 +143,21 @@ export function parseFmtLine(
   const upperStr = data.upper ?? ''
   // A part joins the one before only if the token before printed a part.
   let previousPrinted = false
+  // A comma after a field prints as the separator of the next part.
+  let commaBefore = false
 
   for (const { token, trailingLiteral, joined } of tokenize(segment)) {
-    const join = joined && previousPrinted
+    const separator =
+      joined && previousPrinted ? '' : commaBefore ? ', ' : undefined
     previousPrinted = false
+    commaBefore = false
 
     if (token === '%X') continue // skip sorting code
 
     const fixed = FIXED_PARTS[token]
     if (fixed) {
       const [first, ...rest] = fixed
-      parts.push(wrapField(first, [], join), ...rest)
+      parts.push(wrapField(first, [], separator), ...rest)
       previousPrinted = true
       continue
     }
@@ -163,10 +167,10 @@ export function parseFmtLine(
 
     const transforms: string[] = []
     if (shouldUppercase(token, upperStr)) transforms.push('capitalize')
-    if (trailingLiteral.startsWith(',')) transforms.push('addCommaAfter')
 
-    parts.push(wrapField(field, transforms, join))
+    parts.push(wrapField(field, transforms, separator))
     previousPrinted = true
+    commaBefore = trailingLiteral.startsWith(',')
   }
 
   return parts

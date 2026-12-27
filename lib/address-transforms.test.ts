@@ -1,24 +1,9 @@
 import {
-  addCommaAfter,
   capitalize,
   omitIfArgentineCpa,
   omitIfSameAsCity,
 } from './address-transforms.js'
 import objectInitialState from './object-initial-state.js'
-
-describe('Address Transforms: addCommaAfter', () => {
-  it('should accept "Porto" and output "Porto,"', () => {
-    expect(addCommaAfter('Porto')).toBe('Porto,')
-  })
-
-  it('should do nothing if empty', () => {
-    expect(addCommaAfter('')).toBe('')
-  })
-
-  it('should not add a 2nd comma to a value that ends with one', () => {
-    expect(addCommaAfter('114,')).toBe('114,')
-  })
-})
 
 describe('Address Transforms: capitalize', () => {
   it('should accept "Porto" and output "PORTO"', () => {
@@ -115,7 +100,7 @@ describe('Address Transforms: omitIfSameAsCity', () => {
 })
 
 describe('Address Transforms: values that are not strings', () => {
-  it.each([addCommaAfter, capitalize, omitIfArgentineCpa, omitIfSameAsCity])(
+  it.each([capitalize, omitIfArgentineCpa, omitIfSameAsCity])(
     'should return the value unchanged from %o',
     (transform) => {
       const value = 42 as unknown as string

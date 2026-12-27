@@ -6,8 +6,8 @@ describe('parseFmtLine', () => {
     const parts = parseFmtLine('%C, %S %Z', data)
 
     expect(parts).toEqual([
-      { attribute: 'city', transforms: ['capitalize', 'addCommaAfter'] },
-      { attribute: 'state', transforms: ['capitalize'] },
+      { attribute: 'city', transforms: ['capitalize'] },
+      { attribute: 'state', transforms: ['capitalize'], separator: ', ' },
       'postalCode',
     ])
   })
@@ -93,13 +93,13 @@ describe('parseFmtLine', () => {
     ])
   })
 
-  it('should set no separator for tokens with text between them', () => {
+  it('should set a separator only for a comma between tokens', () => {
     const parts = parseFmtLine('%Z %C, %S', { key: 'XX' })
 
     expect(parts).toEqual([
       'postalCode',
-      { attribute: 'city', transforms: ['addCommaAfter'] },
-      'state',
+      'city',
+      { attribute: 'state', separator: ', ' },
     ])
   })
 
@@ -139,8 +139,8 @@ describe('transformCountry', () => {
       ['address1'],
       ['address2'],
       [
-        { attribute: 'city', transforms: ['capitalize', 'addCommaAfter'] },
-        { attribute: 'state', transforms: ['capitalize'] },
+        { attribute: 'city', transforms: ['capitalize'] },
+        { attribute: 'state', transforms: ['capitalize'], separator: ', ' },
         'postalCode',
       ],
       [{ attribute: 'country', transforms: ['capitalize'] }],
@@ -200,10 +200,7 @@ describe('transformCountry', () => {
       ['careOf'],
       ['address1'],
       ['address2'],
-      [
-        { attribute: 'dependentLocality', transforms: ['addCommaAfter'] },
-        'city',
-      ],
+      ['dependentLocality', { attribute: 'city', separator: ', ' }],
       [{ attribute: 'state', transforms: ['capitalize'] }, 'postalCode'],
       [{ attribute: 'country', transforms: ['capitalize'] }],
     ])

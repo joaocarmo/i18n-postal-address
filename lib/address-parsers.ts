@@ -40,10 +40,13 @@ const arrayParser: ParserInterface = (object, format, useTransforms = true) => {
                 }
               }
               if (value) {
-                const printed =
-                  typeof part.separator === 'string' && previousPrinted
-                    ? `${subResult.pop()}${part.separator}${value}`
-                    : value
+                let printed = value
+                if (typeof part.separator === 'string' && previousPrinted) {
+                  const before = `${subResult.pop()}`
+                  // A value that already ends with the separator's mark, such as "Austin,", keeps 1 mark.
+                  const mark = part.separator.trim()
+                  printed = `${mark && before.endsWith(mark) ? before.slice(0, -mark.length) : before}${part.separator}${value}`
+                }
                 subResult.push(printed)
                 lastWithoutComma =
                   value.endsWith(',') && !object[part.attribute]?.endsWith(',')

@@ -1,14 +1,6 @@
 import type { TransformFunction } from './types/address-format.js'
 import { toComparable } from './utils.js'
 
-export const addCommaAfter: TransformFunction = (value) => {
-  if (value && typeof value === 'string' && !value.endsWith(',')) {
-    return `${value},`
-  }
-
-  return value
-}
-
 // Ignores case and accents, so a Romanian cedilla matches the comma below.
 export const omitIfSameAsCity: TransformFunction = (value, address) => {
   if (

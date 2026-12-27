@@ -1,4 +1,4 @@
-import { addCommaAfter, capitalize } from '../lib/address-transforms.js'
+import { capitalize, omitIfSameAsCity } from '../lib/address-transforms.js'
 import {
   compareFormats,
   formatLine,
@@ -16,15 +16,15 @@ describe('normalizePart', () => {
     expect(
       normalizePart({
         attribute: 'city',
-        transforms: ['capitalize', 'addCommaAfter'],
+        transforms: ['omitIfSameAsCity', 'capitalize'],
       }),
-    ).toBe('city[addCommaAfter,capitalize]')
+    ).toBe('city[capitalize,omitIfSameAsCity]')
     expect(
       normalizePart({
         attribute: 'city',
-        transforms: [capitalize, addCommaAfter],
+        transforms: [omitIfSameAsCity, capitalize],
       }),
-    ).toBe('city[addCommaAfter,capitalize]')
+    ).toBe('city[capitalize,omitIfSameAsCity]')
   })
 
   it('should tell an empty separator from no separator', () => {
