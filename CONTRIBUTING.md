@@ -4,19 +4,19 @@ Use the Node.js version in `.nvmrc` (Node.js 26). Install [pnpm][pnpm], which No
 
 ## Checks
 
-Run these before you open a PR. CI runs the same checks.
+Run `pnpm check` before you open a PR. It runs the same checks as CI, in this order:
 
 ```sh
+pnpm lint             # oxlint; pnpm lint:fix fixes what it can
+pnpm pretty           # oxfmt; pnpm pretty:fix formats every file
+pnpm type-check
 pnpm build
 pnpm test:coverage    # unit tests; coverage of lib/ must stay at 100%
 pnpm test:functional  # type checks and runs the tests against dist/
 pnpm test:smoke       # runs dist/ with plain node
-pnpm lint
-pnpm type-check
-pnpm pretty
 ```
 
-`pnpm test:unit` runs the unit tests without coverage, so a filtered run such as `pnpm test:unit lib/utils.test.ts` works.
+`pnpm test` runs the unit tests without coverage, so a filtered run such as `pnpm test lib/utils.test.ts` works.
 
 CI runs the tests on Node.js 22, 24 and 26, the maintained LTS lines. 22 is the oldest version `engines` allows. `tsconfig.build.json` targets ES2022 so that `dist/` runs there.
 
@@ -33,7 +33,7 @@ CI runs the tests on Node.js 22, 24 and 26, the maintained LTS lines. 22 is the 
 - A comment says only what the code cannot show. Leave ticket IDs, dates and history out of comments and test names, except in `TODO(#123)`. A reason for leaving something out goes in the commit or PR, not in a comment.
 - A comment that documents a function or method uses JSDoc (`/** */`), with no types or `@param` and `@returns` that repeat the signature. A function's comment starts with a verb in the third person. A comment about the implementation uses `//`.
 - Test names start with "should".
-- A new dependency needs a reason that a few lines of code cannot cover, and a healthy project: recent releases, active maintenance and wide use on GitHub and npm.
+- A new dependency needs a reason that a few lines of code cannot cover, and a healthy project: recent releases, active maintenance and wide use on GitHub and npm. `pnpm-workspace.yaml` makes pnpm reject a version that is less than 1 day old, or that has weaker proof of origin than an earlier version.
 - GitHub Actions use a full version tag, such as `uses: actions/checkout@v7.0.1`. `.github/workflows/actions.lock` pins each action to a commit. After you change a `uses:` line, run [`gh actions-lock`][gh-actions-lock] and commit the lockfile.
 
 ## Address formats
@@ -111,9 +111,10 @@ Release notes live in the GitHub releases. `CHANGELOG.md` covers the versions be
 
 - `README.md`: what the library does, installation, usage and the API. It links to the rest.
 - `ARCHITECTURE.md`: the source layout and how an address is built.
-- `AGENTS.md`: instructions for coding agents. It imports this file and `ARCHITECTURE.md`.
+- `AGENTS.md`: instructions for coding agents.
 - `MIGRATION.md`: how to move from one major version to the next.
-- `SECURITY.md`: supported versions and how to report a vulnerability.
+
+The [security policy][security] is shared by all joaocarmo repositories.
 
 Markdown files keep link references at the end, after a `<!-- References -->` comment, and use no em dashes.
 
@@ -129,4 +130,5 @@ This repo follows the setup of [vcard-creator][vcard-creator], with these delibe
 [gh-actions-lock]: https://github.com/github/gh-actions-lock
 [google-address-data]: https://chromium-i18n.appspot.com/ssl-address
 [pnpm]: https://pnpm.io/installation
+[security]: https://github.com/joaocarmo/.github/blob/main/SECURITY.md
 [vcard-creator]: https://github.com/joaocarmo/vcard-creator

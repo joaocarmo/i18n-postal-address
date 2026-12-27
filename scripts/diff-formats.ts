@@ -10,7 +10,8 @@ const TRANSFORMED_PATH = resolve(SCRIPT_DIR, '.cache/transformed-formats.json')
 const PROPOSED_PATH = resolve(SCRIPT_DIR, '.cache/proposed-formats.json')
 
 type FormatPart =
-  string | { attribute: string; transforms?: unknown[]; separator?: string }
+  | string
+  | { attribute: string; transforms?: unknown[]; separator?: string }
 
 type Script = 'local' | 'latin'
 
@@ -26,7 +27,7 @@ export function normalizePart(part: FormatPart): string {
   if (typeof part === 'string') return part
   const transforms = (part.transforms ?? [])
     .map(normalizeTransform)
-    .sort()
+    .toSorted()
     .join(',')
   const separator =
     part.separator === undefined
@@ -128,7 +129,7 @@ export function compareFormats(
     { google?: FormatPart[][]; existing: FormatPart[][] | null }
   >()
 
-  for (const cc of [...allCodes].sort()) {
+  for (const cc of [...allCodes].toSorted()) {
     for (const script of ['local', 'latin'] as const) {
       const google = transformed[cc]?.[script]?.array
       const existing = library[cc]?.[script]?.array ?? null

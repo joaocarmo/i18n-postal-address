@@ -16,6 +16,8 @@ const object: AddressObject = {
 const parse = (format: unknown, useTransforms = true) =>
   arrayParser(object, format as AcceptAddressFormat, useTransforms)
 
+const toUpperCase = (value: string) => value.toUpperCase()
+
 describe('arrayParser', () => {
   it('should return no lines when the format is not an array', () => {
     expect(parse('city')).toEqual([])
@@ -77,8 +79,6 @@ describe('arrayParser', () => {
   })
 
   it('should not apply the transforms when they are disabled', () => {
-    const toUpperCase = (value: string) => value.toUpperCase()
-
     expect(
       parse([[{ attribute: 'city', transforms: [toUpperCase] }]], false),
     ).toEqual([['Porto']])

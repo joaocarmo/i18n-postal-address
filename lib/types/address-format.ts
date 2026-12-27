@@ -57,7 +57,8 @@ export type DeepReadonly<T> = T extends (...args: never[]) => unknown
   : { readonly [K in keyof T]: DeepReadonly<T[K]> }
 
 export type AcceptAddressFormat =
-  DeepReadonly<AddressFormatPart[][]> | undefined
+  | DeepReadonly<AddressFormatPart[][]>
+  | undefined
 
 export interface AddFormatArgs {
   country: string
