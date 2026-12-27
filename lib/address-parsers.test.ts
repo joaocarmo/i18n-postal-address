@@ -1,11 +1,14 @@
 import arrayParser from './address-parsers.js'
-import { addCommaAfter } from './address-transforms.js'
 import objectInitialState from './object-initial-state.js'
 import type {
   AcceptAddressFormat,
   AddressFormatOptions,
   AddressObject,
 } from './types/address-format.js'
+
+// A caller's own transform: the parser drops its comma at the end of a line.
+const addCommaAfter = (value: string) =>
+  value && !value.endsWith(',') ? `${value},` : value
 
 const object: AddressObject = {
   ...objectInitialState,

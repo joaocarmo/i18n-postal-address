@@ -55,7 +55,7 @@ describe('dist', () => {
     expect(address.toArray()).toEqual([
       ['Mr.', 'Michael', 'James', 'Carter'],
       ['1100 Congress Ave'],
-      ['AUSTIN,', 'TX', '78701'],
+      ['AUSTIN, TX', '78701'],
       ['UNITED STATES'],
     ])
 
@@ -64,7 +64,7 @@ describe('dist', () => {
     expect(address.toArray()).toEqual([
       ['Mr.', 'Michael', 'James', 'Carter'],
       ['1100 Congress Ave'],
-      ['Austin', 'TX', '78701'],
+      ['Austin, TX', '78701'],
       ['United States'],
     ])
   })

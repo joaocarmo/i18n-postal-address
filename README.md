@@ -148,7 +148,7 @@ postalAddress.setFormat({ country, type, script, language, useTransforms })
 - `type`: `'business'` prints the business layout of a country that has one, such as `NO`. `'personal'` prints the normal layout. A type applies only to the local order.
 - `script`: the order for the script the address is written in. `'local'` is the order of the country's own script, and `'latin'` the order for an address in Latin script. It does not transliterate the values. Without a script, each country prints the order its `default` names, and `null` goes back to that. A country with only 1 of the 2 orders prints it for both scripts.
 - `language`: a BCP 47 tag that sets the script, for callers who store a locale with each address. A tag whose likely script is Latin, such as `ja-Latn`, `en-HK` or `fr-CA`, gives `'latin'`. Any other script gives `'local'`, such as `zh-Hant` or `ja`. When a call sets both, `script` wins.
-- `useTransforms`: `false` turns off the transforms of a format, such as capitals.
+- `useTransforms`: `false` turns off the transforms of a format, such as capitals. Separators, such as the comma between the city and the state, still print.
 
 An option that is not valid throws a `PostalAddressError` and changes nothing.
 
@@ -237,12 +237,10 @@ The built-in formats are frozen. A change to `addressFormats`, or to a format ex
 `addFormat()` adds a format or replaces one.
 
 ```js
-const addCommaAfter = (value) => `${value},`
-
 postalAddress.addFormat({
   country: 'PT',
   format: [
-    [{ attribute: 'familyName', transforms: [addCommaAfter] }, 'givenName'],
+    ['familyName', { attribute: 'givenName', separator: ', ' }],
     ['city', 'postalCode'],
     ['country'],
   ],

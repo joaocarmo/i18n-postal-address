@@ -1,7 +1,6 @@
 import PostalAddress, { addressFormats } from './index.js'
 import PostalAddressError from './postal-address-error.js'
 import objectInitialState from './object-initial-state.js'
-import { addCommaAfter } from './address-transforms.js'
 import type {
   AddFormatArgs,
   AddressFormatPart,
@@ -21,7 +20,7 @@ const expectedOutputRUBusiness = `\
 
 const expectedOutputUSWithoutTransforms = `\
 1100 Congress Ave
-Austin TX 78701`
+Austin, TX 78701`
 
 const expectedOutputUSWithTransforms = `\
 1100 Congress Ave
@@ -30,7 +29,7 @@ AUSTIN, TX 78701`
 const customFormatOverwrite: AddFormatArgs = {
   country: 'RU',
   format: [
-    [{ attribute: 'familyName', transforms: [addCommaAfter] }, 'givenName'],
+    ['familyName', { attribute: 'givenName', separator: ', ' }],
     ['city', 'postalCode'],
     ['country'],
   ],
@@ -515,7 +514,7 @@ describe('Postal Address', () => {
 
     expect(myAddress.toArray()).toEqual([
       ['Malacañang Palace, J.P. Laurel Street'],
-      ['San Miguel,', 'Manila'],
+      ['San Miguel, Manila'],
       ['1005', 'Metro Manila'],
     ])
     expect(
@@ -532,7 +531,7 @@ describe('Postal Address', () => {
     [
       'CO',
       ['Carrera 8 # 7-26', 'La Candelaria', 'Bogotá', '', '111711'],
-      [['Carrera 8 # 7-26'], ['La Candelaria'], ['BOGOTÁ,', '111711']],
+      [['Carrera 8 # 7-26'], ['La Candelaria'], ['BOGOTÁ, 111711']],
     ],
     [
       'IE',
@@ -542,7 +541,7 @@ describe('Postal Address', () => {
     [
       'IR',
       ['Golestan Street', 'Pasdaran', 'Tehran', 'Tehran Province', ''],
-      [['Tehran Province'], ['Tehran,', 'Pasdaran'], ['Golestan Street']],
+      [['Tehran Province'], ['Tehran, Pasdaran'], ['Golestan Street']],
     ],
     [
       'MX',
@@ -556,7 +555,7 @@ describe('Postal Address', () => {
       [
         ['Plaza de la Constitución S/N'],
         ['Centro'],
-        ['06000', 'CIUDAD DE MÉXICO,', 'CDMX'],
+        ['06000', 'CIUDAD DE MÉXICO, CDMX'],
       ],
     ],
     [
@@ -657,7 +656,7 @@ describe('Postal Address', () => {
       .setCity('Madrid')
 
     expect(myAddress.toArray()).toEqual([
-      ['Calle Huertas 18,', '4º, C'],
+      ['Calle Huertas 18, 4º, C'],
       ['28014', 'MADRID'],
     ])
   })
@@ -1241,7 +1240,7 @@ UNITED STATES\
       ['Lone Star Survey Co.'],
       ['1100 Congress Ave'],
       ['Capitol Extension'],
-      ['AUSTIN,', 'TX', '78701'],
+      ['AUSTIN, TX', '78701'],
       ['UNITED STATES'],
     ])
   })
@@ -1289,7 +1288,7 @@ UNITED STATES\
       ['Lone Star Survey Co.'],
       ['1100 Congress Ave'],
       ['Capitol Extension'],
-      ['AUSTIN,', 'TX', '78701'],
+      ['AUSTIN, TX', '78701'],
       ['UNITED STATES'],
     ])
   })
@@ -1371,8 +1370,8 @@ describe('Korean Address Format', () => {
       .setFormat({ country: 'KR', script: 'latin' })
 
     expect(myAddress.toArray()).toEqual([
-      ['Kim,', 'Minjun'],
-      ['110,', 'Sejong-daero,', 'Jung-gu'],
+      ['Kim, Minjun'],
+      ['110, Sejong-daero, Jung-gu'],
       ['SEOUL', '04524'],
       ['SOUTH KOREA'],
     ])
@@ -1441,7 +1440,7 @@ describe('Korean Address Format', () => {
       .setFormat({ script: 'latin' })
 
     expect(myAddress.toArray()).toEqual([
-      ['50,', 'Sicheong-ro,', 'Paju-si'],
+      ['50, Sicheong-ro, Paju-si'],
       ['GYEONGGI-DO', '10932'],
     ])
   })
@@ -1472,7 +1471,7 @@ describe('Korean Address Format', () => {
       .setFormat({ script: 'latin' })
 
     expect(myAddress.toArray()).toEqual([
-      ['6,', 'Jong-ro,', 'Changnyeong-eup,', 'Changnyeong-gun'],
+      ['6, Jong-ro, Changnyeong-eup, Changnyeong-gun'],
       ['GYEONGSANGNAM-DO', '50329'],
     ])
   })
@@ -1764,7 +1763,7 @@ describe('Care Of', () => {
       ['Michael', 'Carter'],
       ['c/o Sarah Mitchell'],
       ['1100 Congress Ave'],
-      ['AUSTIN,', 'TX', '78701'],
+      ['AUSTIN, TX', '78701'],
     ])
   })
 
@@ -1827,7 +1826,7 @@ describe('Honorific Suffix', () => {
     expect(myAddress.toArray()).toEqual([
       ['Michael', 'Carter', 'Jr.'],
       ['1100 Congress Ave'],
-      ['AUSTIN,', 'TX', '78701'],
+      ['AUSTIN, TX', '78701'],
     ])
   })
 
@@ -1951,7 +1950,7 @@ describe('Honorific Suffix', () => {
   )
 
   it.each([
-    ['CO', 'Carrera 8 # 7-26', 'Bogotá', '', '111711', [['BOGOTÁ,', '111711']]],
+    ['CO', 'Carrera 8 # 7-26', 'Bogotá', '', '111711', [['BOGOTÁ, 111711']]],
     [
       'PE',
       'Av. Larco 1301, Miraflores',
@@ -2021,7 +2020,7 @@ describe('Region Same As City', () => {
       'Punta del Este',
       'Maldonado',
       '20100',
-      [['20100', 'PUNTA DEL ESTE,', 'MALDONADO']],
+      [['20100', 'PUNTA DEL ESTE, MALDONADO']],
     ],
     ['UY', 'Canelones', 'Canelones', '90000', [['90000', 'CANELONES']]],
     ['UY', 'Paysandu', 'Paysandú', '60000', [['60000', 'PAYSANDU']]],
@@ -2054,7 +2053,7 @@ describe('Region Same As City', () => {
       addressInCity('UY', 'Montevideo', 'Montevideo', '11800')
         .setFormat({ country: 'UY', useTransforms: false })
         .toArray(),
-    ).toEqual([['11800', 'Montevideo', 'Montevideo']])
+    ).toEqual([['11800', 'Montevideo, Montevideo']])
   })
 })
 
@@ -2102,7 +2101,7 @@ describe('Province With A Full CPA', () => {
 
 describe('Upper Case', () => {
   it.each([
-    ['US', 'austin', 'tx', '78701', [['AUSTIN,', 'TX', '78701']]],
+    ['US', 'austin', 'tx', '78701', [['AUSTIN, TX', '78701']]],
     ['AU', 'canberra', 'act', '2600', [['CANBERRA', 'ACT', '2600']]],
     ['CA', 'ottawa', 'on', 'k1a 0a6', [['OTTAWA', 'ON  K1A 0A6']]],
     [
@@ -2137,6 +2136,47 @@ describe('Upper Case', () => {
       expect(myAddress.toArray()).toEqual(expected)
     },
   )
+})
+
+describe('Comma Separators', () => {
+  it.each([
+    ['US', 'local', 'Austin', '78701', 'AUSTIN 78701'],
+    ['BB', 'local', 'Bridgetown', 'BB11000', 'Bridgetown BB11000'],
+    ['SO', 'local', 'Mogadishu', '09010', 'MOGADISHU 09010'],
+    ['TW', 'latin', 'Taipei City', '100', 'Taipei City 100'],
+  ] as const)(
+    'should print no comma before the postal code when the state is empty in %s',
+    (country, script, city, postalCode, expected) => {
+      expect(
+        create()
+          .setCity(city)
+          .setPostalCode(postalCode)
+          .setFormat({ country, script })
+          .toString(),
+      ).toBe(expected)
+    },
+  )
+
+  it('should keep the commas when transforms are off', () => {
+    expect(
+      create()
+        .setCity('Austin')
+        .setState('TX')
+        .setPostalCode('78701')
+        .setFormat({ useTransforms: false })
+        .toArray(),
+    ).toEqual([['Austin, TX', '78701']])
+  })
+
+  it('should print no comma after the family name when the given name is empty (KR, latin)', () => {
+    expect(
+      create('KR')
+        .setFamilyName('Hong')
+        .setAdditionalName('Min')
+        .setFormat({ script: 'latin' })
+        .toString(),
+    ).toBe('Hong Min')
+  })
 })
 
 const caAddress = () =>
@@ -2566,7 +2606,7 @@ describe('Country', () => {
   const usLines = [
     ['Ana'],
     ['Avenida da Liberdade 10'],
-    ['LISBOA,', '1250-142'],
+    ['LISBOA', '1250-142'],
     ['PORTUGAL'],
   ]
 
