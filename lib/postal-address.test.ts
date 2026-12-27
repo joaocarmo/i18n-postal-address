@@ -55,6 +55,19 @@ const customFormatOutputNew = `\
 10 Downing Street
 London SW1A 2AA`
 
+const create = (defaultFormat = 'US') =>
+  new PostalAddress({ formats: addressFormats, defaultFormat })
+
+const porto = (defaultFormat: string) =>
+  new PostalAddress({
+    formats: { US: formats.US, PT: formats.PT },
+    defaultFormat,
+  })
+    .setCity('Porto')
+    .setPostalCode('4049-001')
+    .setState('Porto District')
+    .toArray()
+
 describe('Constructor', () => {
   it('should throw when no formats are provided', () => {
     expect(() => new PostalAddress({ formats: {} })).toThrow(
@@ -98,16 +111,6 @@ describe('Constructor', () => {
   })
 
   it('should accept a defaultFormat in any case', () => {
-    const porto = (defaultFormat: string) =>
-      new PostalAddress({
-        formats: { US: formats.US, PT: formats.PT },
-        defaultFormat,
-      })
-        .setCity('Porto')
-        .setPostalCode('4049-001')
-        .setState('Porto District')
-        .toArray()
-
     expect(porto('pt')).toEqual(porto('PT'))
     expect(porto('pt')).not.toEqual(porto('US'))
   })
@@ -1546,16 +1549,14 @@ describe('Korean Address Format', () => {
   })
 })
 
-describe('Local script', () => {
-  const create = () =>
-    new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
-  const chinese = (country: string) =>
-    create()
-      .setFormat({ country, script: 'local' })
-      .setFamilyName('陳')
-      .setGivenName('大文')
-      .setCompanyName('中華郵政')
+const chinese = (country: string) =>
+  create()
+    .setFormat({ country, script: 'local' })
+    .setFamilyName('陳')
+    .setGivenName('大文')
+    .setCompanyName('中華郵政')
 
+describe('Local script', () => {
   it('should print the postal code first and the county and district on 1 line (TW)', () => {
     expect(
       chinese('TW')
@@ -1640,9 +1641,6 @@ describe('Local script', () => {
 })
 
 describe('fromObject', () => {
-  const create = () =>
-    new PostalAddress({ formats: addressFormats, defaultFormat: 'KR' })
-
   it('should print the same as the setters (KR)', () => {
     const address = {
       province: '경기도',
@@ -1652,8 +1650,8 @@ describe('fromObject', () => {
       postalCode: '13494',
     }
 
-    expect(create().fromObject(address).toString()).toBe(
-      create()
+    expect(create('KR').fromObject(address).toString()).toBe(
+      create('KR')
         .setProvince(address.province)
         .setCity(address.city)
         .setAddress1(address.address1)
@@ -1675,7 +1673,7 @@ describe('fromObject', () => {
   ).map((attribute) => [attribute])
 
   it.each(setters)('should print what %s prints', (setter, attribute) => {
-    const viaSetter = create().addFormat({
+    const viaSetter = create('KR').addFormat({
       country: 'XX',
       format: everyAttribute,
     })
@@ -1684,7 +1682,7 @@ describe('fromObject', () => {
     ]('Portugal')
 
     expect(
-      create()
+      create('KR')
         .addFormat({ country: 'XX', format: everyAttribute })
         .fromObject({ [attribute]: 'Portugal' })
         .setFormat({ country: 'XX' })
@@ -1707,7 +1705,7 @@ describe('fromObject', () => {
 
   it('should keep a value the caller sets', () => {
     expect(
-      create()
+      create('KR')
         .fromObject({
           city: 'A',
           si: 'B',
@@ -1720,7 +1718,7 @@ describe('fromObject', () => {
 
   it('should store only the values it is given', () => {
     expect(
-      create()
+      create('KR')
         .fromObject({
           city: 'Porto',
           familyName: 'Carter',
@@ -1736,13 +1734,13 @@ describe('fromObject', () => {
   })
 
   it('should give back the same object', () => {
-    const object = create()
+    const object = create('KR')
       .setCity('Porto')
       .setAddress1('Rua de Santa Catarina')
       .setCountry('Portugal')
       .toObject()
 
-    expect(create().fromObject(object).toObject()).toEqual(object)
+    expect(create('KR').fromObject(object).toObject()).toEqual(object)
   })
 })
 
@@ -2004,19 +2002,19 @@ describe('Honorific Suffix', () => {
   )
 })
 
-describe('Region Same As City', () => {
-  const address = (
-    country: string,
-    city: string,
-    state: string,
-    postalCode: string,
-  ) =>
-    new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
-      .setCity(city)
-      .setState(state)
-      .setPostalCode(postalCode)
-      .setFormat({ country })
+const addressInCity = (
+  country: string,
+  city: string,
+  state: string,
+  postalCode: string,
+) =>
+  new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
+    .setCity(city)
+    .setState(state)
+    .setPostalCode(postalCode)
+    .setFormat({ country })
 
+describe('Region Same As City', () => {
   it.each([
     [
       'UY',
@@ -2039,35 +2037,35 @@ describe('Region Same As City', () => {
   ])(
     'should print the region only when it differs from the city in %s (%s, %s)',
     (country, city, state, postalCode, expected) => {
-      expect(address(country, city, state, postalCode).toArray()).toEqual(
+      expect(addressInCity(country, city, state, postalCode).toArray()).toEqual(
         expected,
       )
     },
   )
 
   it('should treat a county with a cedilla as the same as the city in RO', () => {
-    expect(address('RO', 'Brașov', 'Braşov', '500030').toArray()).toEqual([
-      ['500030', 'BRAȘOV'],
-    ])
+    expect(addressInCity('RO', 'Brașov', 'Braşov', '500030').toArray()).toEqual(
+      [['500030', 'BRAȘOV']],
+    )
   })
 
   it('should print the region without transforms', () => {
     expect(
-      address('UY', 'Montevideo', 'Montevideo', '11800')
+      addressInCity('UY', 'Montevideo', 'Montevideo', '11800')
         .setFormat({ country: 'UY', useTransforms: false })
         .toArray(),
     ).toEqual([['11800', 'Montevideo', 'Montevideo']])
   })
 })
 
-describe('Province With A Full CPA', () => {
-  const address = (country: string, postalCode: string) =>
-    new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
-      .setCity('Buenos Aires')
-      .setState('Ciudad Autónoma de Buenos Aires')
-      .setPostalCode(postalCode)
-      .setFormat({ country })
+const addressInBuenosAires = (country: string, postalCode: string) =>
+  new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
+    .setCity('Buenos Aires')
+    .setState('Ciudad Autónoma de Buenos Aires')
+    .setPostalCode(postalCode)
+    .setFormat({ country })
 
+describe('Province With A Full CPA', () => {
   it.each([
     ['AR', 'C1064AAB', [['C1064AAB', 'BUENOS AIRES']]],
     ['AR', 'C1064 AAB', [['C1064 AAB', 'BUENOS AIRES']]],
@@ -2084,13 +2082,15 @@ describe('Province With A Full CPA', () => {
   ])(
     'should print the province only when needed in %s with %s',
     (country, postalCode, expected) => {
-      expect(address(country, postalCode).toArray()).toEqual(expected)
+      expect(addressInBuenosAires(country, postalCode).toArray()).toEqual(
+        expected,
+      )
     },
   )
 
   it('should print the province without transforms', () => {
     expect(
-      address('AR', 'C1064AAB')
+      addressInBuenosAires('AR', 'C1064AAB')
         .setFormat({ country: 'AR', useTransforms: false })
         .toArray(),
     ).toEqual([
@@ -2139,14 +2139,14 @@ describe('Upper Case', () => {
   )
 })
 
-describe('Administrative Area', () => {
-  const caAddress = () =>
-    new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
-      .setCity('Ottawa')
-      .setState('ON')
-      .setPostalCode('K1A 0A6')
-      .setFormat({ country: 'CA' })
+const caAddress = () =>
+  new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
+    .setCity('Ottawa')
+    .setState('ON')
+    .setPostalCode('K1A 0A6')
+    .setFormat({ country: 'CA' })
 
+describe('Administrative Area', () => {
   it('should print a value set as state in a format that reads province', () => {
     expect(caAddress().toArray()).toEqual([['OTTAWA', 'ON  K1A 0A6']])
   })
@@ -2279,9 +2279,7 @@ describe('getFormat', () => {
   })
 
   it('should return a copy that a change cannot leak into any instance', () => {
-    const create = () =>
-      new PostalAddress({ formats: addressFormats, defaultFormat: 'DE' })
-    const changed = create().getFormat({ country: 'DE' })
+    const changed = create('DE').getFormat({ country: 'DE' })
 
     changed?.push(['jobTitle'])
     changed?.flat().forEach((part) => {
@@ -2290,7 +2288,7 @@ describe('getFormat', () => {
       }
     })
 
-    const myAddress = create()
+    const myAddress = create('DE')
       .setCity('Berlin')
       .setCountry('Deutschland')
       .setJobTitle('Ingenieur')
@@ -2365,22 +2363,19 @@ describe('getFormat', () => {
 })
 
 describe('Setters', () => {
-  const usAddress = () =>
-    new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
-
   it('should trim the value', () => {
-    expect(usAddress().setCity('  Austin ').toObject().city).toBe('Austin')
+    expect(create().setCity('  Austin ').toObject().city).toBe('Austin')
   })
 
   it('should print nothing for a value of only spaces', () => {
-    expect(usAddress().setCity('   ').setPostalCode('78701').toArray()).toEqual(
-      [['78701']],
-    )
+    expect(create().setCity('   ').setPostalCode('78701').toArray()).toEqual([
+      ['78701'],
+    ])
   })
 
   it('should print 1 comma for a value that ends with a comma and a space', () => {
     expect(
-      usAddress()
+      create()
         .setCity('Austin, ')
         .setState('TX')
         .setPostalCode('78701')
@@ -2411,6 +2406,11 @@ describe('Setters', () => {
   })
 })
 
+const createWithRelated = (related: AddressFormatPart) =>
+  new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
+    .addFormat({ country: 'XX', format: [[related]] })
+    .setFormat({ country: 'XX' })
+
 describe('Related attributes', () => {
   const setters = [
     ['setAddress1', 'address1', 'dong'],
@@ -2426,15 +2426,10 @@ describe('Related attributes', () => {
     ['setSi', 'si', 'city'],
   ] as const
 
-  const create = (related: AddressFormatPart) =>
-    new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
-      .addFormat({ country: 'XX', format: [[related]] })
-      .setFormat({ country: 'XX' })
-
   it.each(setters)(
     'should print the value of %s (%s) where a format reads %s',
     (setter, property, related) => {
-      const myAddress = create(related)[setter]('value')
+      const myAddress = createWithRelated(related)[setter]('value')
 
       expect(myAddress.toArray()).toEqual([['value']])
       expect(myAddress.toObject()[property]).toBe('value')
@@ -2443,29 +2438,26 @@ describe('Related attributes', () => {
   )
 
   it('should print the value set over the related one', () => {
-    expect(create('si').setCity('Seoul').setSi('서울').toArray()).toEqual([
-      ['서울'],
-    ])
+    expect(
+      createWithRelated('si').setCity('Seoul').setSi('서울').toArray(),
+    ).toEqual([['서울']])
   })
 
   it('should fill an attribute that was set to an empty string', () => {
-    expect(create('si').setCity('Seoul').setSi('').toArray()).toEqual([
-      ['Seoul'],
-    ])
+    expect(
+      createWithRelated('si').setCity('Seoul').setSi('').toArray(),
+    ).toEqual([['Seoul']])
   })
 })
 
+const lisbon = () =>
+  create()
+    .setGivenName('Ana')
+    .setAddress1('Avenida da Liberdade 10')
+    .setPostalCode('1250-142')
+    .setCity('Lisboa')
+
 describe('Country', () => {
-  const create = (defaultFormat = 'US') =>
-    new PostalAddress({ formats: addressFormats, defaultFormat })
-
-  const lisbon = () =>
-    create()
-      .setGivenName('Ana')
-      .setAddress1('Avenida da Liberdade 10')
-      .setPostalCode('1250-142')
-      .setCity('Lisboa')
-
   it.each([
     ['Türkiye', 'TR'],
     ['Turkey', 'TR'],
@@ -2671,16 +2663,16 @@ describe('Format part checks', () => {
   })
 })
 
-describe('Format checks in the constructor', () => {
-  const create = (formats: unknown) =>
-    new PostalAddress({
-      formats: formats as PostalAddressOptions['formats'],
-      defaultFormat: 'ZZ',
-    })
+const createWithFormats = (value: unknown) =>
+  new PostalAddress({
+    formats: value as PostalAddressOptions['formats'],
+    defaultFormat: 'ZZ',
+  })
 
+describe('Format checks in the constructor', () => {
   it('should reject a format part with a wrong option', () => {
     expect(() =>
-      create({
+      createWithFormats({
         ZZ: { local: { array: [[{ attribute: 'city', separator: 5 }]] } },
       }),
     ).toThrow(
@@ -2691,7 +2683,9 @@ describe('Format checks in the constructor', () => {
   })
 
   it('should reject an unknown attribute', () => {
-    expect(() => create({ ZZ: { local: { array: [['town']] } } })).toThrow(
+    expect(() =>
+      createWithFormats({ ZZ: { local: { array: [['town']] } } }),
+    ).toThrow(
       new PostalAddressError('Format "local" of "ZZ" contains invalid tokens'),
     )
   })
@@ -2700,7 +2694,9 @@ describe('Format checks in the constructor', () => {
     'should reject a default that names no script: %o',
     (pointer) => {
       expect(() =>
-        create({ ZZ: { default: pointer, local: { array: [['city']] } } }),
+        createWithFormats({
+          ZZ: { default: pointer, local: { array: [['city']] } },
+        }),
       ).toThrow(
         new PostalAddressError(
           'Format "default" of "ZZ" must be "local" or "latin"',
@@ -2712,31 +2708,36 @@ describe('Format checks in the constructor', () => {
   it.each([[{ local: {} }], [{ local: null }], [null]])(
     'should accept a country with no format array: %o',
     (country) => {
-      expect(create({ ZZ: country }).toArray()).toEqual([])
+      expect(createWithFormats({ ZZ: country }).toArray()).toEqual([])
     },
   )
 
   it('should keep the format it checked when the caller changes it later', () => {
     const format = { array: [['city']] }
-    const formats = { ZZ: { local: format } }
-    const before = create(formats).setCity('Porto').setPostalCode('4000-001')
+    const callerFormats = { ZZ: { local: format } }
+    const before = createWithFormats(callerFormats)
+      .setCity('Porto')
+      .setPostalCode('4000-001')
 
     format.array[0].push('town')
     format.array.push(['postalCode'])
 
     expect(before.toArray()).toEqual([['Porto']])
     expect(
-      create(formats).setCity('Porto').setPostalCode('4000-001').toArray(),
+      createWithFormats(callerFormats)
+        .setCity('Porto')
+        .setPostalCode('4000-001')
+        .toArray(),
     ).toEqual([['Porto']])
   })
 
   it('should check a format that replaces a checked one when it is used', () => {
-    const formats: Record<string, { local: { array: string[][] } }> = {
+    const callerFormats: Record<string, { local: { array: string[][] } }> = {
       ZZ: { local: { array: [['city']] } },
     }
-    const myAddress = create(formats).setCity('Porto')
+    const myAddress = createWithFormats(callerFormats).setCity('Porto')
 
-    formats.ZZ.local = { array: [['town']] }
+    callerFormats.ZZ.local = { array: [['town']] }
 
     expect(() => myAddress.toArray()).toThrow(
       new PostalAddressError('Format "local" of "ZZ" contains invalid tokens'),
@@ -2744,16 +2745,16 @@ describe('Format checks in the constructor', () => {
   })
 
   it('should use a country added to the formats after construction', () => {
-    const formats: Record<string, { local: { array: string[][] } }> = {
+    const callerFormats: Record<string, { local: { array: string[][] } }> = {
       ZZ: { local: { array: [['city']] } },
     }
-    create(formats)
+    createWithFormats(callerFormats)
 
-    formats.YY = { local: { array: [['postalCode']] } }
+    callerFormats.YY = { local: { array: [['postalCode']] } }
 
     expect(
       new PostalAddress({
-        formats: formats as PostalAddressOptions['formats'],
+        formats: callerFormats as PostalAddressOptions['formats'],
         defaultFormat: 'YY',
       })
         .setPostalCode('4000-001')
@@ -2762,16 +2763,16 @@ describe('Format checks in the constructor', () => {
   })
 
   it('should reject a default that names no script in a country added after construction', () => {
-    const formats: Record<string, Record<string, unknown>> = {
+    const callerFormats: Record<string, Record<string, unknown>> = {
       ZZ: { local: { array: [['city']] } },
     }
-    create(formats)
+    createWithFormats(callerFormats)
 
-    formats.YY = { default: { array: [['postalCode']] } }
+    callerFormats.YY = { default: { array: [['postalCode']] } }
 
     expect(() =>
       new PostalAddress({
-        formats: formats as PostalAddressOptions['formats'],
+        formats: callerFormats as PostalAddressOptions['formats'],
         defaultFormat: 'YY',
       }).toArray(),
     ).toThrow(
@@ -2783,9 +2784,6 @@ describe('Format checks in the constructor', () => {
 })
 
 describe('Script', () => {
-  const create = () =>
-    new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
-
   it('should print the local order for a country with no Latin-script format (US)', () => {
     expect(create().getFormat({ country: 'US', script: 'latin' })).toEqual(
       create().getFormat({ country: 'US' }),
@@ -2870,9 +2868,6 @@ describe('Script', () => {
 })
 
 describe('Script reset', () => {
-  const create = () =>
-    new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
-
   it('should print the order that the default names after script null', () => {
     const myAddress = create()
       .setFormat({ script: 'local' })
@@ -2905,9 +2900,6 @@ describe('Script reset', () => {
 })
 
 describe('Language', () => {
-  const create = () =>
-    new PostalAddress({ formats: addressFormats, defaultFormat: 'US' })
-
   it.each([
     ['zh-Hant', 'TW', 'local'],
     ['zh-Latn', 'TW', 'latin'],
@@ -3059,9 +3051,6 @@ describe('Surnames', () => {
     Record<'familyName' | 'firstFamilyName' | 'secondFamilyName', string>
   >
 
-  const create = (country: string) =>
-    new PostalAddress({ formats: addressFormats, defaultFormat: country })
-
   const name = (country: string, surnames: Surnames) =>
     create(country)
       .fromObject({ givenName: 'Ana', ...surnames })
@@ -3204,19 +3193,19 @@ describe('Built-in formats', () => {
   })
 })
 
+// Never called: `tsc` fails if a write stops being a type error.
+const writeToBuiltInFormats = () => {
+  // @ts-expect-error The built-in formats are read-only.
+  addressFormats.US.local?.array?.push(['careOf'])
+  // @ts-expect-error The lines of a built-in format are read-only.
+  addressFormats.US.local?.array?.[0].push('careOf')
+  const part = addressFormats.AR.local?.array?.[5][0]
+  // @ts-expect-error The transforms of a built-in format are read-only.
+  if (typeof part === 'object') part.transforms?.push((value) => value)
+}
+
 describe('Read-only format types', () => {
   it('should reject a write to a built-in format in the type check', () => {
-    // Never called: `tsc` fails if a write stops being a type error.
-    const writeToBuiltInFormats = () => {
-      // @ts-expect-error The built-in formats are read-only.
-      addressFormats.US.local?.array?.push(['careOf'])
-      // @ts-expect-error The lines of a built-in format are read-only.
-      addressFormats.US.local?.array?.[0].push('careOf')
-      const part = addressFormats.AR.local?.array?.[5][0]
-      // @ts-expect-error The transforms of a built-in format are read-only.
-      if (typeof part === 'object') part.transforms?.push((value) => value)
-    }
-
     expect(writeToBuiltInFormats).toBeTypeOf('function')
   })
 })

@@ -17,8 +17,8 @@ if (NODE_MAJOR) {
 }
 
 assert.deepEqual(
-  Object.keys(formats).sort(),
-  Object.keys(addressFormats).sort(),
+  Object.keys(formats).toSorted(),
+  Object.keys(addressFormats).toSorted(),
   'the formats entry point and addressFormats differ',
 )
 

@@ -54,7 +54,7 @@ describe('test the format validator fn', () => {
     ['invalid', [['city'], [null]], false],
     ['invalid', [['city'], 'postalCode'], false],
     ['invalid', [[{ attribute: 'city', transform: [] }]], false],
-    ['invalid', [new Array(1)], false],
+    ['invalid', [Object.assign([], { length: 1 })], false],
     ['invalid', Object.assign([['city']], { 2: ['country'] }), false],
     ['valid', [['string']], true],
     ['valid', [[{ attribute: 'string' }]], true],
@@ -105,9 +105,10 @@ describe('containsValidTokens', () => {
   })
 })
 
+const transform = (value: string) => value.toUpperCase()
+
 describe('copyFormat', () => {
   it('should copy the lines, parts and transform lists and share the functions', () => {
-    const transform = (value: string) => value.toUpperCase()
     const format: AddressFormatPart[][] = [
       ['city', { attribute: 'postalCode', separator: '-' }],
       [{ attribute: 'country', transforms: [transform] }],
@@ -134,7 +135,6 @@ describe('copyFormat', () => {
   })
 
   it('should keep a transforms value that is not an array', () => {
-    const transform = (value: string) => value.toUpperCase()
     const format = [
       [{ attribute: 'city', transforms: transform }],
     ] as unknown as AddressFormatPart[][]

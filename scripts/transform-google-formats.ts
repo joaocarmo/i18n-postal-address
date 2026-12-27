@@ -7,7 +7,8 @@ const INPUT_PATH = resolve(SCRIPT_DIR, '.cache/google-formats.json')
 const OUTPUT_PATH = resolve(SCRIPT_DIR, '.cache/transformed-formats.json')
 
 type AddressFormatPart =
-  string | { attribute: string; transforms?: string[]; separator?: string }
+  | string
+  | { attribute: string; transforms?: string[]; separator?: string }
 
 interface GoogleAddressData {
   key: string

@@ -51,7 +51,7 @@ export const AR: CountryFormat = /*#__PURE__*/ deepFreeze({
   },
 })
 
-const _ar: CountryFormat = /*#__PURE__*/ deepFreeze({
+export const EC: CountryFormat = /*#__PURE__*/ deepFreeze({
   default: 'local',
   local: {
     array: [
@@ -4877,7 +4877,6 @@ export const ZW: CountryFormat = /*#__PURE__*/ deepFreeze({
   },
 })
 
-export { _ar as EC }
 export { HR as RS, HR as SI }
 
 export { NL as AW, NL as BQ, NL as CW, NL as SX }
